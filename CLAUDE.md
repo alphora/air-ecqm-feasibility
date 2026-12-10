@@ -15,9 +15,10 @@ criteria (C1 to C5) and gets a 0 to 100 score calculated from its findings. See
 - `docs/adr/`: architecture decisions; `docs/setup.md`: user setup guide
 - `scripts/`: `build_skill_kbs.py` (builds the cqf-skills knowledge bases;
   `build-skill-kbs.ps1` is the no-bash Windows fallback), `convert_specs.py` (PDF to text
-  with page markers, pypdf), `parse_spec.py` (template parser), `render_page.py` (PDF page to PNG), `vsac.py`, `terminology.py`
-  (C1 evidence from VSAC per extract), `measure_info.py` (measure-list row), `score.py`,
-  `check_extract.py`, and the `feasibility/` package
+  with page markers, pypdf), `parse_spec.py` (template parser), `render_page.py` (PDF
+  page to PNG), `vsac.py`, `terminology.py` (C1 evidence from VSAC per extract),
+  `measure_info.py` (measure-list row), `score.py`, `check_extract.py`, and the
+  `feasibility/` package
 - `.claude/commands/`: `/setup`, `/extract`, `/assess`
 - `inputs/`: user-supplied source documents (git-ignored)
 - `reports/`: generated output; `reports/work/` holds extracts
