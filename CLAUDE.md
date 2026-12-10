@@ -13,12 +13,12 @@ criteria (C1 to C5) and gets a 0 to 100 score calculated from its findings. See
 
 - `rubric/`: criteria, severity and scoring (`scoring.json`), JSON schemas
 - `docs/adr/`: architecture decisions; `docs/setup.md`: user setup guide
-- `scripts/`: `build_skill_kbs.py` (builds the cqf-skills knowledge bases; `build-skill-kbs.ps1`
-  is the no-bash Windows fallback), `convert_specs.py` (PDF to text with page markers, pypdf), `parse_spec.py`
-  (template parser), `render_page.py` (PDF page to PNG), `vsac.py`, `terminology.py`
+- `scripts/`: `build_skill_kbs.py` (builds the cqf-skills knowledge bases;
+  `build-skill-kbs.ps1` is the no-bash Windows fallback), `convert_specs.py` (PDF to text
+  with page markers, pypdf), `parse_spec.py` (template parser), `render_page.py` (PDF page to PNG), `vsac.py`, `terminology.py`
   (C1 evidence from VSAC per extract), `measure_info.py` (measure-list row), `score.py`,
   `check_extract.py`, and the `feasibility/` package
-- `.claude/commands/`: `/setup`, `/extract`
+- `.claude/commands/`: `/setup`, `/extract`, `/assess`
 - `inputs/`: user-supplied source documents (git-ignored)
 - `reports/`: generated output; `reports/work/` holds extracts
 - `tests/`: pytest tests
@@ -68,7 +68,6 @@ Spec PDFs are read with pypdf, not Docling (ADR-0010). Docling is an optional ex
   `python3` is often a Microsoft Store stub).
 - **`/assess` must run `uv run python scripts/build_skill_kbs.py --check` first** and stop
   with a pointer to `docs/setup.md` if it exits non-zero.
-- The `/assess` command is planned, not built yet.
 
 ## Helping a Stuck User
 
