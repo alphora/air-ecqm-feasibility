@@ -121,15 +121,17 @@ uv --version
 
 ## 4. Get the Project
 
-Choose a folder for your projects, then download the repository. Use the repository
-address you were given in place of `<repository-url>`.
+Choose a folder for your projects, then download the repository. It's private, so you
+need access to it on GitHub first: ask a repository admin to add your GitHub account.
+If `git clone` asks you to sign in, follow its prompts. If it fails with "Repository not
+found", your account doesn't have access yet.
 
 ### macOS (the Project)
 
 ```sh
 cd ~/projects
-git clone <repository-url> ecqm-feasibility
-cd ecqm-feasibility
+git clone https://github.com/alphora/air-ecqm-feasibility.git
+cd air-ecqm-feasibility
 ```
 
 If `~/projects` does not exist, run `mkdir -p ~/projects` first.
@@ -139,8 +141,8 @@ If `~/projects` does not exist, run `mkdir -p ~/projects` first.
 ```powershell
 mkdir $HOME\projects -Force
 cd $HOME\projects
-git clone <repository-url> ecqm-feasibility
-cd ecqm-feasibility
+git clone https://github.com/alphora/air-ecqm-feasibility.git
+cd air-ecqm-feasibility
 ```
 
 Keep the folder path short (for example under your user folder, not deep inside

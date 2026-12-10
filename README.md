@@ -36,8 +36,8 @@ Full step-by-step instructions for macOS and Windows are in [docs/setup.md](docs
 Once Git, Claude Code and uv are installed:
 
 ```sh
-git clone <repository-url> ecqm-feasibility
-cd ecqm-feasibility
+git clone https://github.com/alphora/air-ecqm-feasibility.git
+cd air-ecqm-feasibility
 uv sync
 uv run pytest -q
 ```
