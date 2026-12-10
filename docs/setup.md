@@ -195,8 +195,17 @@ Check that both are listed and enabled, at the version `a6b309986960`:
 claude plugin list
 ```
 
-If the marketplace is not found, run `claude plugin marketplace update cqf-skills` and
-try again. Restart Claude Code afterwards. Skills from these plugins are used with the
+If the install says the plugin isn't found in marketplace `cqf-skills`, the marketplace
+hasn't been fetched yet. Add it at the pinned commit (the same value as in
+`.claude/settings.json`), then run the two install commands again:
+
+```sh
+claude plugin marketplace add "cqframework/cqf-skills#a6b3099869600092f627635b53745a4bf787afb4" --scope project
+```
+
+**Then restart Claude Code, or type `/reload-plugins` in a running session.** Plugins
+installed while a session is open aren't available to that session or its sub-agents
+until then. Skills from these plugins are used with the
 plugin name in front, for example `fhir:usqualitycore` and `cql:cms-qmd`, so they are not
 confused with any personal skills of the same name in `~/.claude/skills/` (which this
 project never changes).
