@@ -91,6 +91,7 @@ def render_markdown(report: dict, config: dict) -> str:
             ["MADiE", env["madie"]],
             ["VSAC checked", env.get("vsacAvailable")],
             ["AI model", env["aiModel"]],
+            ["cqf-skills commit", env.get("cqfSkills")],
             ["Run date", env["runDate"]],
         ],
     )

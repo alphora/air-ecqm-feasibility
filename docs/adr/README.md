@@ -25,3 +25,4 @@ Status values: `Proposed`, `Accepted`, `Superseded by ADR-NNNN`, `Deprecated`.
 | [0008](0008-scoring-design.md) | How the scoring scale was designed | Accepted (values to be calibrated) |
 | [0009](0009-reading-specification-pdfs.md) | Reading specification PDFs | Superseded by ADR-0010 |
 | [0010](0010-read-specs-with-pypdf-and-template-parser.md) | Read specs with pypdf and a template parser | Accepted (parser to be validated on all specs) |
+| [0011](0011-depend-on-cqf-skills.md) | Depend on the cqf-skills plugins, pinned to a commit | Accepted |

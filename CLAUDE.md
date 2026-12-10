@@ -13,7 +13,8 @@ criteria (C1 to C5) and gets a 0 to 100 score calculated from its findings. See
 
 - `rubric/`: criteria, severity and scoring (`scoring.json`), JSON schemas
 - `docs/adr/`: architecture decisions; `docs/setup.md`: user setup guide
-- `scripts/`: `convert_specs.py` (PDF to text with page markers, pypdf), `parse_spec.py`
+- `scripts/`: `build_skill_kbs.py` (builds the cqf-skills knowledge bases; `build-skill-kbs.ps1`
+  is the no-bash Windows fallback), `convert_specs.py` (PDF to text with page markers, pypdf), `parse_spec.py`
   (template parser), `render_page.py` (PDF page to PNG), `vsac.py`, `terminology.py`
   (C1 evidence from VSAC per extract), `measure_info.py` (measure-list row), `score.py`,
   `check_extract.py`, and the `feasibility/` package
@@ -58,6 +59,15 @@ Spec PDFs are read with pypdf, not Docling (ADR-0010). Docling is an optional ex
 - Handle paths with `pathlib` so code works on macOS, Windows (both slash styles) and
   Linux. Add tests for path changes.
 - After a code change, check that tests cover it; add tests if not.
+- **Use plugin-namespaced skills** from the pinned cqf-skills plugins (ADR-0011):
+  `fhir:usqualitycore`, `fhir:uscore`, `cql:cms-qmd`, `cql:madie`, `cql:cql`,
+  `cql:cql-ig`. Never the bare name: the user may have personal skills with the same
+  names, which must not be used or edited. Do not change the `ref` pin in
+  `.claude/settings.json` without following ADR-0011.
+- When a plugin skill says to run `python3`, run `uv run python` instead (on Windows
+  `python3` is often a Microsoft Store stub).
+- **`/assess` must run `uv run python scripts/build_skill_kbs.py --check` first** and stop
+  with a pointer to `docs/setup.md` if it exits non-zero.
 - The `/assess` command is planned, not built yet.
 
 ## Helping a Stuck User

@@ -24,7 +24,7 @@ New here or stuck? Open Claude Code in this folder and type `/setup`.
 | --- | --- |
 | `rubric/` | Criteria, severity levels, scoring values, JSON schemas |
 | `docs/` | Setup guide and architecture decision records (`docs/adr/`) |
-| `scripts/` | `convert_specs.py`, `parse_spec.py`, `render_page.py`, `vsac.py`, `score.py` and supporting code |
+| `scripts/` | `convert_specs.py`, `parse_spec.py`, `render_page.py`, `vsac.py`, `score.py`, `build_skill_kbs.py` and supporting code |
 | `.claude/commands/` | Claude Code commands: `/setup`, `/extract` |
 | `inputs/` | Your source documents (not stored in the repo) |
 | `reports/` | Generated extracts, reports and summary |
@@ -40,7 +40,15 @@ git clone https://github.com/alphora/air-ecqm-feasibility.git
 cd air-ecqm-feasibility
 uv sync
 uv run pytest -q
+claude plugin install cql@cqf-skills --scope project
+claude plugin install fhir@cqf-skills --scope project
+uv run python scripts/build_skill_kbs.py
 ```
+
+The last three lines install the pinned cqf-skills plugins and build their knowledge bases
+(about 30 seconds; on Windows this needs Git for Windows with Git Bash, or use
+`.\scripts\build-skill-kbs.ps1`). See
+[ADR-0011](docs/adr/0011-depend-on-cqf-skills.md).
 
 Then put the specification PDFs in `inputs/specs/` and the measure list in
 `inputs/measure-list/`, and run:

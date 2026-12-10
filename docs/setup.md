@@ -8,7 +8,7 @@ this with you: once it is installed, open it in the project folder and type `/se
 
 | Item | Why |
 | --- | --- |
-| Git | Downloads the project |
+| Git (on Windows: Git for Windows **with Git Bash**) | Downloads the project; Git Bash runs the skill build scripts |
 | Claude Code | The AI assistant that runs the `/extract` command and helps with setup |
 | uv | Installs Python and the project's libraries |
 | A Claude account | Claude Code needs a Pro, Max, Ultra, Team, Enterprise or Console account |
@@ -51,8 +51,9 @@ winget install --id Git.Git -e --source winget
 ```
 
 If `winget` is not available, download the installer from
-<https://git-scm.com/download/win>. Claude Code on Windows works best with Git for
-Windows installed because it provides Git Bash.
+<https://git-scm.com/download/win>. **Git for Windows, including Git Bash, is required**
+(it is installed by default). Claude Code uses it, and the skill knowledge-base build in
+step 7 needs the `bash`, `curl` and `tar` that come with it.
 
 Check it worked in a new terminal:
 
@@ -171,11 +172,59 @@ slow connection). If you need it:
 uv sync --extra docling
 ```
 
-then add `--engine docling` when converting (see step 9).
+then add `--engine docling` when converting (see step 11).
 
 The `uv sync` command is the same on both systems; on Windows run it in PowerShell.
 
-## 6. Set the VSAC API Key
+## 6. Install the cqf-skills Plugins
+
+The assessment uses reference skills from the open-source `cqframework/cqf-skills`
+marketplace (see [ADR-0011](adr/0011-depend-on-cqf-skills.md)). The project pins the exact
+version in `.claude/settings.json`. Start Claude Code once in the project folder
+(`claude`) and **trust the folder** when asked, so the project settings apply. Then
+install the two plugins at project scope:
+
+```sh
+claude plugin install cql@cqf-skills --scope project
+claude plugin install fhir@cqf-skills --scope project
+```
+
+Check that both are listed and enabled, at the version `a6b309986960`:
+
+```sh
+claude plugin list
+```
+
+If the marketplace is not found, run `claude plugin marketplace update cqf-skills` and
+try again. Restart Claude Code afterwards. Skills from these plugins are used with the
+plugin name in front, for example `fhir:usqualitycore` and `cql:cms-qmd`, so they are not
+confused with any personal skills of the same name in `~/.claude/skills/` (which this
+project never changes).
+
+## 7. Build the Skill Knowledge Bases
+
+Four of those skills (`usqualitycore`, `uscore`, `cql`, `cql-ig`) need a one-time build
+that downloads US Quality Core, US Core and the CQL specification and turns them into local
+Markdown. It needs an internet connection and takes about 30 seconds.
+
+```sh
+uv run python scripts/build_skill_kbs.py
+```
+
+It skips anything already built; add `--force` to rebuild, or `--check` to only report
+what is built. On Windows it uses Git Bash (step 1). If Git Bash is not available, use the
+PowerShell version instead, which does the same without bash:
+
+```powershell
+.\scripts\build-skill-kbs.ps1
+```
+
+If PowerShell says scripts are disabled, run it as
+`powershell -ExecutionPolicy Bypass -File .\scripts\build-skill-kbs.ps1` (this applies to
+that one run). The PowerShell version has not yet been tested on Windows. Rebuild after
+reinstalling a plugin or changing the pinned version.
+
+## 8. Set the VSAC API Key
 
 The VSAC API key lets the tool look up codes and value sets. It is personal to you.
 
@@ -231,7 +280,7 @@ if ($env:VSAC_API_KEY) { "VSAC_API_KEY is set" } else { "VSAC_API_KEY is NOT set
 
 Restart Claude Code too, so it sees the new variable.
 
-## 7. Add Your Source Documents
+## 9. Add Your Source Documents
 
 Get the MIPS CQM specification PDFs and the measure list spreadsheet from the official
 source. Copy them (do not use shortcuts or symlinks, which behave badly on Windows) into:
@@ -245,7 +294,7 @@ inputs/
 These files are ignored by Git on purpose and must never be committed
 ([ADR-0005](adr/0005-source-documents-not-in-repo.md)). See also `inputs/README.md`.
 
-## 8. Verify the Install
+## 10. Verify the Install
 
 Run the tests:
 
@@ -260,7 +309,7 @@ code):
 uv run python scripts/vsac.py lookup http://snomed.info/sct 13645005
 ```
 
-## 9. Run the Workflow
+## 11. Run the Workflow
 
 1. **Convert** the PDFs to text (about a second per spec):
 
@@ -312,6 +361,9 @@ How the scores work: [rubric/severity-and-scoring.md](../rubric/severity-and-sco
 | VSAC returns 401 or "unauthorized" | The key is wrong, not set in this terminal, or your UMLS license is not approved yet. |
 | `uv sync` is very slow | Unusual: the default install is under 100 MB. Check your connection or proxy. With `--extra docling` it is several GB and slow on the first run. |
 | Docling is slow or runs out of memory | Docling is optional and runs on CPU. Close other programs, convert one PDF at a time, or use the default pypdf engine. |
+| `build_skill_kbs.py` says Git Bash was not found | Install Git for Windows (step 1), open a new terminal, and run it again. Or use `.\scripts\build-skill-kbs.ps1`. |
+| `build_skill_kbs.py` says a plugin is not installed or is at a different version | Do step 6, then run `claude plugin marketplace update cqf-skills` and reinstall the plugin. |
+| Skill build fails while downloading | Check your connection and proxy (`packages.fhir.org` and `codeload.github.com` must be reachable), then run it again. |
 | "Docling is not installed" | Run `uv sync --extra docling`, or use the default engine (no `--engine` option). |
 | Windows "path too long" errors | Use a short folder path, or enable long paths (below). |
 

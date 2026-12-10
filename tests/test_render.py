@@ -57,6 +57,11 @@ class RenderMarkdownTests(unittest.TestCase):
         h1 = [l for l in self.lines if l.startswith("# ")]
         self.assertEqual(h1, ["# Measure 052: Test Measure"])
 
+    def test_header_shows_cqf_skills_commit(self):
+        self.assertIn("| cqf-skills commit | — |", self.md)  # absent → dash
+        report = dict(self.report, environment={**self.report["environment"], "cqfSkills": "a6b309986960"})
+        self.assertIn("| cqf-skills commit | a6b309986960 |", render_markdown(report, CONFIG))
+
     def test_sections(self):
         for heading in ("## Score", "## Findings", "## Items to Verify"):
             self.assertIn(heading, self.lines)

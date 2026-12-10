@@ -1,0 +1,11 @@
+# Normalize line endings to LF in the repository and in working copies, so the shell
+# scripts and Markdown behave the same on macOS, Linux and Windows.
+* text=auto eol=lf
+
+# PowerShell 5.1 reads LF scripts fine; keep them ASCII-only (no BOM needed).
+*.ps1 text eol=lf
+
+# Binary files: never touch line endings.
+*.png binary
+*.pdf binary
+*.xlsx binary
