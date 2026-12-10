@@ -177,6 +177,32 @@ def parser_agreement(extract: dict, parse: SpecParse) -> tuple[list[str], list[s
     return errors, warnings
 
 
+def pdf_check_pages(parse: SpecParse) -> set[int]:
+    """Pages ADR-0010 requires checking in the PDF: flagged by the parser, or image-only."""
+    return {f.page for f in parse.flags} | set(parse.image_only_pages)
+
+
+def unverified_warnings(codes: list[dict], parse: SpecParse | None) -> list[str]:
+    """Warn about codes without pdfVerified, but only where a PDF check is required.
+
+    Under ADR-0010 only parser-flagged blocks and image-only pages must be checked in the
+    PDF, so an unverified code elsewhere is expected. Without the spec text (no parse) we
+    can't tell which pages need checking, so every unverified code is reported.
+    """
+    must_check = pdf_check_pages(parse) if parse is not None else None
+    warnings = []
+    for i, code in enumerate(codes):
+        if code.get("pdfVerified") is True:
+            continue
+        if must_check is None:
+            warnings.append(f"$.codes[{i}]: {code['id']} {code['code']} is not pdfVerified")
+        elif must_check & set(code.get("pages", [])):
+            pages = sorted(must_check & set(code["pages"]))
+            warnings.append(f"$.codes[{i}]: {code['id']} {code['code']} is not pdfVerified, and page(s) "
+                            f"{pages} need a PDF check (flagged by the parser or image-only)")
+    return warnings
+
+
 def schema_errors(extract: object, schema: dict) -> list[str]:
     validator = ReportValidator(schema)
     return [f"{_path(e)}: {e.message}" for e in sorted(validator.iter_errors(extract), key=_path)]
@@ -229,10 +255,6 @@ def check_extract(extract: object, schema: dict, file_stem: str | None = None,
     if "pdf" in source["readFrom"] and not source.get("pdfPagesChecked"):
         errors.append("$.source.pdfPagesChecked: required (non-empty) when readFrom includes 'pdf'")
 
-    for i, code in enumerate(codes):
-        if code.get("pdfVerified") is not True:
-            warnings.append(f"$.codes[{i}]: {code['id']} {code['code']} is not pdfVerified")
-
     md_name = source.get("markdownFile")
     pages: dict[int, str] | None = None
     md_text: str | None = None
@@ -246,10 +268,13 @@ def check_extract(extract: object, schema: dict, file_stem: str | None = None,
             md_text = md.read_text(encoding="utf-8")
             pages = split_pages(md_text)
 
-    if md_text is not None:
-        agree_errors, agree_warnings = parser_agreement(extract, parse_spec_text(md_text))
+    parse = parse_spec_text(md_text) if md_text is not None else None
+    if parse is not None:
+        agree_errors, agree_warnings = parser_agreement(extract, parse)
         errors.extend(agree_errors)
         warnings.extend(agree_warnings)
+
+    warnings.extend(unverified_warnings(codes, parse))
 
     if pages is not None:
         last = max(pages)

@@ -209,11 +209,37 @@ class WarningTests(TempRepoCase):
     def test_html_escaped_text_is_unescaped(self):
         self.assertEqual(ce.code_tokens("a &lt; G1234 &amp; x"), {"G1234"})
 
-    def test_not_pdf_verified(self):
+    # ADR-0010: a PDF check is required only on parser-flagged and image-only pages, so
+    # "not pdfVerified" is reported only for codes on those pages (or when there's no text).
+    def test_not_pdf_verified_on_unflagged_page_is_not_reported(self):
+        parse = ce.parse_spec_text("<!-- page: 1 -->\nCover\n<!-- page: 2 -->\nDenominator: J44.9\n")
+        self.assertEqual(parse.flags, [])
+        self.assertEqual(ce.unverified_warnings([{"id": "K001", "code": "J44.9", "pages": [2]}], parse), [])
+
+    def test_not_pdf_verified_on_image_only_page_is_reported(self):
+        md = self.root.joinpath(*ce.SPECS_MD_DIR) / "spec.md"
+        md.write_text("<!-- image-only pages: 2 -->\n" + MARKDOWN, encoding="utf-8")
         extract = make_extract()
         del extract["codes"][0]["pdfVerified"]
         _, warnings = self.check(extract)
-        self.assertAny(warnings, "K001 J44.9 is not pdfVerified")
+        self.assertAny(warnings, "K001 J44.9 is not pdfVerified, and page(s) [2] need a PDF check")
+        self.assertFalse(any("K002" in w and "pdfVerified" in w for w in warnings), warnings)
+
+    def test_not_pdf_verified_on_flagged_page_is_reported(self):
+        parse = ce.parse_spec_text(MARKDOWN)
+        flag = type("Flag", (), {"page": 2})()
+        flagged = type(parse)(**{**vars(parse), "flags": [flag]})
+        codes = [{"id": "K001", "code": "J44.9", "pages": [2]},
+                 {"id": "K002", "code": "99213", "pages": [3]}]
+        warnings = ce.unverified_warnings(codes, flagged)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("K001 J44.9 is not pdfVerified", warnings[0])
+
+    def test_not_pdf_verified_without_text_reports_all(self):
+        codes = [{"id": "K001", "code": "J44.9", "pages": [2]},
+                 {"id": "K002", "code": "99213", "pages": [3], "pdfVerified": True}]
+        self.assertEqual(ce.unverified_warnings(codes, None),
+                         ["$.codes[0]: K001 J44.9 is not pdfVerified"])
 
     def test_discrepancy_reported(self):
         extract = make_extract(discrepancies=[{"page": 2, "markdown": "m", "pdf": "p", "resolution": "r"}])
