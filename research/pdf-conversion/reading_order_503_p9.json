@@ -1,0 +1,11 @@
+{
+  "note": "Consecutive sentences of the Rationale on PDF page 9 of measure 503, checked against a rendered image of the page (mutool draw).",
+  "sentences": [
+    "The PAM® surveys the knowledge, skill, and confidence necessary for self-management on a 0-100-point scale that can be broken down into 4 levels from low activation to high activation.",
+    "The 13 (or 10) item survey has strong measurement properties and is predictive of most health behaviors and many clinical outcomes.",
+    "PAM® scores are also predictive of health care costs, with lower scores predictive of higher costs.",
+    "A performance measure assessing average changes in PAM® scores has been endorsed by CBE (CBE#2483).",
+    "The Patient Activation Measure-Performance Measure, the PAM®-PM, requires that PAM® be measured at two points in time.",
+    "The difference in PAM® score from time 1 to time 2, or the change score is the PAM®-PM."
+  ]
+}

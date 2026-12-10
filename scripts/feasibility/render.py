@@ -1,0 +1,199 @@
+"""Render a scored report as Markdown, and as a row of the summary CSV.
+
+Output follows rubric/report-format.md and passes the repo's markdownlint config.
+"""
+
+from __future__ import annotations
+
+import textwrap
+
+from .scoring import SEVERITIES, severity_counts
+
+WRAP = 100
+
+SUMMARY_COLUMNS = [
+    "measure",
+    "title",
+    "status",
+    "overall",
+    "band",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    *SEVERITIES,
+    "unverified",
+    "specFile",
+    "aiModel",
+    "runDate",
+]
+
+
+def cell(value: object) -> str:
+    """Make a value safe inside a Markdown table cell."""
+    if value is None or value == "":
+        return "—"
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    text = " ".join(str(value).split())  # collapse newlines and runs of spaces
+    return text.replace("|", "\\|")
+
+
+def table(headers: list[str], rows: list[list[object]]) -> list[str]:
+    lines = ["| " + " | ".join(headers) + " |", "| " + " | ".join("---" for _ in headers) + " |"]
+    lines += ["| " + " | ".join(cell(v) for v in row) + " |" for row in rows]
+    return lines
+
+
+def paragraph(text: str) -> list[str]:
+    return textwrap.wrap(" ".join(text.split()), WRAP) or [""]
+
+
+def bullet(text: str) -> list[str]:
+    return textwrap.wrap(" ".join(text.split()), WRAP, initial_indent="- ", subsequent_indent="  ")
+
+
+def format_evidence(items: list[dict]) -> str:
+    parts = []
+    for e in items:
+        text = f"{e['type']}: {e['ref']}"
+        if "page" in e:
+            text += f" (p. {e['page']})"
+        if e.get("note"):
+            text += f" — {e['note']}"
+        parts.append(text)
+    return "; ".join(parts)
+
+
+def _severity_rank(finding: dict) -> int:
+    return SEVERITIES.index(finding["severity"])
+
+
+def render_markdown(report: dict, config: dict) -> str:
+    m, src, env = report["measure"], report["source"], report["environment"]
+    out: list[str] = [f"# Measure {m['number']}: {m['title']}", ""]
+
+    out += ["## Header", ""]
+    out += table(
+        ["Item", "Value"],
+        [
+            ["Measure", m["number"]],
+            ["Title", m["title"]],
+            ["Steward", m.get("steward")],
+            ["Scoring type", m.get("scoringType")],
+            ["Basis", m.get("basis")],
+            ["Spec file", src.get("specFile")],
+            ["Spec year", src.get("specYear")],
+            ["Target program year", src["targetProgramYear"]],
+            ["Substantive changes in target year", src.get("substantiveChangesInTargetYear")],
+            ["US Quality Core", env["usQualityCore"]],
+            ["MADiE", env["madie"]],
+            ["VSAC checked", env.get("vsacAvailable")],
+            ["AI model", env["aiModel"]],
+            ["Run date", env["runDate"]],
+        ],
+    )
+    out.append("")
+    if src.get("notes"):
+        out += paragraph(src["notes"]) + [""]
+
+    if report["status"] == "no-specification":
+        out += ["## Status", ""]
+        out += paragraph(
+            "No specification document was available for this measure. "
+            "It was not assessed and has no score."
+        )
+        out.append("")
+        return "\n".join(out)
+
+    scores = report["scores"]
+    out += ["## Score", ""]
+    out += [f"**{scores['overall']} / {config['maxScore']}** — {scores['band']}", ""]
+    out += table(
+        ["Criterion", "Sub-score"],
+        [[f"{c}. {name}", scores["byCriterion"][c]] for c, name in config["criteria"].items()],
+    )
+    out.append("")
+
+    out += ["## Summary", ""]
+    out += paragraph(report.get("summary") or "No summary provided.") + [""]
+
+    out += ["## Findings", ""]
+    findings = report["findings"]
+    if not findings:
+        out += ["No findings.", ""]
+    for criterion, name in config["criteria"].items():
+        group = sorted(
+            (f for f in findings if f["criterion"] == criterion),
+            key=lambda f: (-_severity_rank(f), f["id"]),
+        )
+        if not group:
+            continue
+        out += [f"### {criterion}. {name}", ""]
+        out += table(
+            ["ID", "Severity", "Finding", "Evidence", "Recommendation", "Confidence"],
+            [
+                [
+                    f["id"],
+                    f["severity"].capitalize(),
+                    f["finding"],
+                    format_evidence(f["evidence"]),
+                    f.get("recommendation"),
+                    f["confidence"],
+                ]
+                for f in group
+            ],
+        )
+        out.append("")
+
+    elements = report.get("dataElements", [])
+    if elements:
+        out += ["## Data Element Mapping", ""]
+        out += table(
+            ["Data element", "Spec ref", "Profile", "Element", "Code systems", "Value sets", "Status", "Findings"],
+            [
+                [
+                    d["name"],
+                    d.get("specRef"),
+                    d.get("profile"),
+                    d.get("element"),
+                    ", ".join(d.get("codeSystems", [])),
+                    ", ".join(d.get("valueSets", [])),
+                    d["status"],
+                    ", ".join(d.get("findingIds", [])),
+                ]
+                for d in elements
+            ],
+        )
+        out.append("")
+
+    verify = list(report.get("itemsToVerify", []))
+    verify += [f"{f['id']}: {f['finding']}" for f in findings if f["confidence"] == "unverified"]
+    out += ["## Items to Verify", ""]
+    if verify:
+        for item in verify:
+            out += bullet(item)
+    else:
+        out.append("None.")
+    out.append("")
+
+    return "\n".join(out)
+
+
+def summary_row(report: dict) -> dict:
+    m, src, env = report["measure"], report["source"], report["environment"]
+    row: dict = {
+        "measure": m["number"],
+        "title": m["title"],
+        "status": report["status"],
+        "specFile": src.get("specFile") or "",
+        "aiModel": env["aiModel"],
+        "runDate": env["runDate"],
+    }
+    if report["status"] == "assessed":
+        scores = report["scores"]
+        row.update(overall=scores["overall"], band=scores["band"], **scores["byCriterion"])
+        row.update(severity_counts(report["findings"]))
+        row["unverified"] = sum(1 for f in report["findings"] if f["confidence"] == "unverified")
+    return {col: row.get(col, "") for col in SUMMARY_COLUMNS}

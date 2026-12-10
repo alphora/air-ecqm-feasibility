@@ -1,0 +1,37 @@
+# Secrets — VSAC/UMLS API keys must come from the environment, never from files
+.env
+.env.*
+!.env.example
+*.key
+secrets/
+
+# Source documents — supplied by each user, never committed
+# (spec PDFs, measure list spreadsheets, and anything placed in inputs/)
+*.pdf
+*.xlsx
+*.xls
+*.zip
+inputs/*
+!inputs/README.md
+
+# Spec extracts contain verbatim criteria text and code lists (ADR-0005); rebuild with /extract
+reports/work/
+
+# Claude Code per-user settings (may contain local paths or permissions)
+.claude/settings.local.json
+
+# Local working files
+.cache/
+tmp/
+*.log
+
+# OS / editor
+.DS_Store
+__MACOSX/
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+.venv/

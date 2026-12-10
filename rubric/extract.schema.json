@@ -1,0 +1,357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "extract.schema.json",
+  "title": "Specification Extract",
+  "description": "Facts transcribed from one MIPS CQM specification, with page numbers. No judgments; see docs/adr/0009.",
+  "type": "object",
+  "required": [
+    "measure",
+    "source",
+    "submissionCriteria",
+    "codes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "measure": {
+      "type": "object",
+      "required": [
+        "number",
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "type": "string",
+          "pattern": "^[0-9]{3}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "steward": {
+          "type": "string"
+        },
+        "measureType": {
+          "type": "string"
+        },
+        "highPriority": {
+          "type": "boolean"
+        },
+        "reportingFrequency": {
+          "type": "string"
+        },
+        "inverseMeasure": {
+          "type": "boolean"
+        },
+        "pages": {
+          "$ref": "#/$defs/pages"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "specFile",
+        "readFrom"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "specFile": {
+          "type": "string"
+        },
+        "specYear": {
+          "type": "integer"
+        },
+        "markdownFile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "readFrom": {
+          "type": "string",
+          "enum": [
+            "markdown",
+            "pdf",
+            "markdown+pdf"
+          ]
+        },
+        "pdfPagesChecked": {
+          "$ref": "#/$defs/pages"
+        }
+      }
+    },
+    "submissionCriteria": {
+      "description": "MIPS CQMs may define one or more submission criteria, each with its own populations.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "populations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "populations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "text",
+                "pages"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "initial-population",
+                    "denominator",
+                    "denominator-exclusion",
+                    "denominator-exception",
+                    "numerator",
+                    "numerator-exclusion",
+                    "performance-met",
+                    "performance-not-met",
+                    "other"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "description": "The spec's own heading, verbatim."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Criteria text, transcribed (lightly normalized whitespace only)."
+                },
+                "pages": {
+                  "$ref": "#/$defs/pages"
+                },
+                "codeIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "codes": {
+      "description": "Every code in the spec, transcribed exactly. Ranges are listed as one entry with isRange true.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "codeSystem",
+          "code",
+          "pages"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^K[0-9]{3}$"
+          },
+          "codeSystem": {
+            "type": "string",
+            "description": "As named in the spec, e.g. 'ICD-10-CM', 'CPT', 'HCPCS', 'CPT II', 'SNOMED CT', 'LOINC'. If the spec doesn't name it, use 'Not named in spec'; don't infer."
+          },
+          "code": {
+            "type": "string"
+          },
+          "display": {
+            "type": "string"
+          },
+          "isRange": {
+            "type": "boolean"
+          },
+          "modifier": {
+            "type": "string",
+            "description": "e.g. CPT II modifier 1P, 2P, 3P, 8P"
+          },
+          "qualityDataCode": {
+            "type": "boolean",
+            "description": "true for codes that exist for quality reporting rather than as clinical or billing terminology: HCPCS Level II M-codes, quality-reporting G-codes (G8000–G9999), and CPT Category II codes (with 1P/2P/3P/8P modifiers). Includes such codes used to identify the denominator (e.g. G8924). Billing G-codes such as G0438 (annual wellness visit) are NOT quality-data codes."
+          },
+          "meaning": {
+            "type": "string",
+            "description": "For quality-data codes: what the code reports, verbatim from the spec (e.g. 'Performance Met: ...')."
+          },
+          "usedIn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Population types (and submission criteria id) where the code appears."
+          },
+          "pages": {
+            "$ref": "#/$defs/pages"
+          },
+          "pdfVerified": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "dataElements": {
+      "description": "Clinical concepts the measure depends on (diagnoses, encounters, procedures, results, assessments...).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "pages"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "patient-characteristic",
+              "encounter",
+              "diagnosis",
+              "procedure",
+              "medication",
+              "laboratory-result",
+              "assessment",
+              "device",
+              "communication",
+              "care-goal",
+              "other"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "codeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timing": {
+            "type": "string",
+            "description": "Timing relative to the encounter or performance period, verbatim."
+          },
+          "pages": {
+            "$ref": "#/$defs/pages"
+          }
+        }
+      }
+    },
+    "instruments": {
+      "description": "Named assessment tools, surveys or scales (e.g. ACT, PAM).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "pages"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "pages": {
+            "$ref": "#/$defs/pages"
+          }
+        }
+      }
+    },
+    "definitions": {
+      "description": "Terms the spec defines, verbatim.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "term",
+          "text",
+          "pages"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "term": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "pages": {
+            "$ref": "#/$defs/pages"
+          }
+        }
+      }
+    },
+    "riskAdjustment": {
+      "type": "string"
+    },
+    "stratification": {
+      "type": "string"
+    },
+    "discrepancies": {
+      "description": "Places where the Markdown and the PDF disagree.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "page",
+          "markdown",
+          "pdf"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "pdf": {
+            "type": "string"
+          },
+          "resolution": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 1
+    }
+  }
+}

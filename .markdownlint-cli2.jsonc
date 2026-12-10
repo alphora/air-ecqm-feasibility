@@ -1,0 +1,12 @@
+// markdownlint-cli2 configuration — for people editing the docs; not needed to run the tool.
+// Run from the repo root:  markdownlint-cli2
+{
+  "config": {
+    "default": true,
+    "MD013": { "line_length": 100, "tables": false, "code_blocks": false },
+    // Tables use compact style: "| a | b |" with one space; no column padding.
+    "MD060": { "style": "compact" }
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["inputs/**", ".venv/**"]
+}

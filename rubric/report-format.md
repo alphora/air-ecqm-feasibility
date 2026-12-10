@@ -1,0 +1,42 @@
+# Report Format
+
+Each measure gets two files in `reports/`:
+
+- `<measure>.json` — the findings, in the structure defined by
+  [`report.schema.json`](report.schema.json). This is the source of truth.
+- `<measure>.md` — a readable report generated from the JSON.
+
+A roll-up file, `reports/summary.csv`, has one row per measure: the scores, the band,
+and the number of findings at each severity.
+
+## Markdown Report Sections
+
+1. **Header** — measure number, title, steward, the spec document and year used, whether
+   the measure has substantive changes for the target program year, the target
+   environment versions, the AI model and the run date.
+2. **Score** — overall score, band, and C1–C5 sub-scores.
+3. **Summary** — 3–5 plain-language sentences for a non-technical reader.
+4. **Findings** — grouped by criterion, sorted by severity:
+
+   | ID | Severity | Finding | Evidence | Recommendation | Confidence |
+   | --- | --- | --- | --- | --- | --- |
+
+5. **Data element mapping** — spec data element → US Quality Core profile and element →
+   code system / value set → status.
+6. **Items to verify** — every `unverified` finding, and every assumption about MADiE
+   support.
+
+## Evidence Rule
+
+Every finding must cite evidence:
+
+- the spec page or section it comes from, and
+- where relevant, the specific code, value set (OID), US Quality Core profile, or
+  existing eCQM.
+
+A finding without evidence is not included in the report.
+
+## Measures Without a Specification
+
+If no spec document is available for a measure, the report records that and contains no
+findings or score. The AI must not guess at the measure's logic.

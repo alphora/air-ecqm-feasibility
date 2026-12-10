@@ -1,0 +1,318 @@
+# Setup Guide
+
+This guide takes you from a blank computer to a working copy of this tool, on **macOS**
+or **Windows**. You do not need programming experience. Claude Code can also do much of
+this with you: once it is installed, open it in the project folder and type `/setup`.
+
+## What You Need
+
+| Item | Why |
+| --- | --- |
+| Git | Downloads the project |
+| Claude Code | The AI assistant that runs the `/extract` command and helps with setup |
+| uv | Installs Python and the project's libraries |
+| A Claude account | Claude Code needs a Pro, Max, Ultra, Team, Enterprise or Console account |
+| A UMLS account and API key | Lets the tool check codes against VSAC (optional, recommended) |
+| Source documents | MIPS CQM specification PDFs and the measure list, from the official source |
+
+Without a UMLS key the tool still runs, but terminology findings are marked
+`unverified` (see [ADR-0006](adr/0006-vsac-access.md)).
+
+## Opening a Terminal
+
+- **macOS:** press Command+Space, type `Terminal`, press Enter.
+- **Windows:** press the Windows key, type `PowerShell`, press Enter. The prompt should
+  start with `PS`. All Windows commands in this guide are for PowerShell.
+
+After installing any tool below, **close the terminal and open a new one** so it is
+found.
+
+## 1. Install Git
+
+### macOS (Git)
+
+```sh
+git --version
+```
+
+If Git is missing, macOS offers to install the Command Line Tools. You can also start it
+yourself:
+
+```sh
+xcode-select --install
+```
+
+Or, if you use Homebrew: `brew install git`.
+
+### Windows (Git)
+
+```powershell
+winget install --id Git.Git -e --source winget
+```
+
+If `winget` is not available, download the installer from
+<https://git-scm.com/download/win>. Claude Code on Windows works best with Git for
+Windows installed because it provides Git Bash.
+
+Check it worked in a new terminal:
+
+```powershell
+git --version
+```
+
+## 2. Install Claude Code
+
+Official page: <https://code.claude.com/docs/en/setup>
+
+### macOS (Claude Code)
+
+```sh
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Homebrew users can run `brew install --cask claude-code` instead.
+
+### Windows (Claude Code)
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
+
+Alternative: `winget install Anthropic.ClaudeCode`. The installer shows no progress while
+it downloads; wait for the prompt to return.
+
+### Check and log in (both systems)
+
+Open a new terminal, then:
+
+```sh
+claude --version
+```
+
+You will log in the first time you run `claude` (it opens your browser). The free
+claude.ai plan does not include Claude Code.
+
+## 3. Install uv
+
+uv installs the right Python version for you; you do not need to install Python
+separately. Official page: <https://docs.astral.sh/uv/getting-started/installation/>
+
+### macOS (uv)
+
+```sh
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Or with Homebrew: `brew install uv`.
+
+### Windows (uv)
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Or: `winget install --id=astral-sh.uv -e`.
+
+Open a new terminal and check:
+
+```sh
+uv --version
+```
+
+## 4. Get the Project
+
+Choose a folder for your projects, then download the repository. Use the repository
+address you were given in place of `<repository-url>`.
+
+### macOS (the Project)
+
+```sh
+cd ~/projects
+git clone <repository-url> ecqm-feasibility
+cd ecqm-feasibility
+```
+
+If `~/projects` does not exist, run `mkdir -p ~/projects` first.
+
+### Windows (the Project)
+
+```powershell
+mkdir $HOME\projects -Force
+cd $HOME\projects
+git clone <repository-url> ecqm-feasibility
+cd ecqm-feasibility
+```
+
+Keep the folder path short (for example under your user folder, not deep inside
+OneDrive) to avoid Windows path-length problems.
+
+## 5. Install the Project's Libraries
+
+From the project folder:
+
+```sh
+uv sync
+```
+
+This downloads Python 3.12 (from `.python-version`) and all libraries into a private
+`.venv` folder.
+
+**Warning:** the first run is large. It downloads PyTorch for Docling (the PDF
+converter), several gigabytes, and can take 10 minutes or more on a slow connection. Let
+it finish. Later runs are fast. Docling also downloads layout models the first time it
+converts a PDF.
+
+The `uv sync` command is the same on both systems; on Windows run it in PowerShell.
+
+## 6. Set the VSAC API Key
+
+The VSAC API key lets the tool look up codes and value sets. It is personal to you.
+
+1. Create a UMLS account at <https://uts.nlm.nih.gov/> and accept the license. Approval
+   can take time (the NLM pages do not state how long), so do this early.
+2. Sign in to UTS and open your profile (My Profile). Your API key is shown there.
+3. Save it as an environment variable named `VSAC_API_KEY`, as shown below.
+
+Never paste the key into a file in this project, into a chat, or into a commit. The
+tool reads it only from the environment.
+
+### macOS (the VSAC API Key)
+
+Run this, paste your key when asked (it won't be shown), then press Enter:
+
+```sh
+read -rs "k?Paste your VSAC API key, then press Enter: " && echo "export VSAC_API_KEY=\"$k\"" >> ~/.zshrc && unset k
+```
+
+The key is never typed into the command itself, so it doesn't end up in your shell
+history. If your shell is bash, use this instead:
+
+```sh
+read -rsp "Paste your VSAC API key, then press Enter: " k && echo "export VSAC_API_KEY=\"$k\"" >> ~/.bash_profile && unset k
+```
+
+Then open a **new terminal**. To check it is set without showing it:
+
+```sh
+[ -n "$VSAC_API_KEY" ] && echo "VSAC_API_KEY is set" || echo "VSAC_API_KEY is NOT set"
+```
+
+### Windows (the VSAC API Key)
+
+The simplest way: open Start, search **"Edit environment variables for your account"**,
+choose **New** under User variables, enter the name `VSAC_API_KEY`, paste the key as the
+value, and click OK.
+
+Or, in PowerShell, run this and paste your key when asked (it is shown as `*`):
+
+```powershell
+$s = Read-Host "Paste your VSAC API key" -AsSecureString
+[Environment]::SetEnvironmentVariable("VSAC_API_KEY", [System.Net.NetworkCredential]::new("", $s).Password, "User")
+Remove-Variable s
+```
+
+Don't use `setx VSAC_API_KEY "<your key>"`: the key would be saved in your PowerShell
+history. Either way, open a **new terminal** afterwards. To check without showing it:
+
+```powershell
+if ($env:VSAC_API_KEY) { "VSAC_API_KEY is set" } else { "VSAC_API_KEY is NOT set" }
+```
+
+Restart Claude Code too, so it sees the new variable.
+
+## 7. Add Your Source Documents
+
+Get the MIPS CQM specification PDFs and the measure list spreadsheet from the official
+source. Copy them (do not use shortcuts or symlinks, which behave badly on Windows) into:
+
+```text
+inputs/
+├── specs/          # e.g. 2026_Measure_052_MIPSCQM.pdf
+└── measure-list/   # the measure list (.xlsx or .csv)
+```
+
+These files are ignored by Git on purpose and must never be committed
+([ADR-0005](adr/0005-source-documents-not-in-repo.md)). See also `inputs/README.md`.
+
+## 8. Verify the Install
+
+Run the tests:
+
+```sh
+uv run pytest -q
+```
+
+If you have set the VSAC key, run a lookup (it should print details for the SNOMED CT
+code):
+
+```sh
+uv run python scripts/vsac.py lookup http://snomed.info/sct 13645005
+```
+
+## 9. Run the Workflow
+
+1. **Convert** the PDFs to Markdown (slow the first time):
+
+   ```sh
+   uv run python scripts/convert_specs.py
+   ```
+
+   Add file names to convert only some, or `--force` to redo existing ones.
+
+2. **Extract.** Start Claude Code in the project folder (`claude`) and type:
+
+   ```text
+   /extract 052
+   ```
+
+   Use your measure number, several numbers (`/extract 052 277`), or `all`. This writes
+   `reports/work/052-extract.json`.
+
+3. **Check** an extract (`/extract` runs this for you too):
+
+   ```sh
+   uv run python scripts/check_extract.py reports/work/052-extract.json
+   ```
+
+4. **Assess:** the `/assess` command is coming soon.
+5. **Score** the reports once they exist:
+
+   ```sh
+   uv run python scripts/score.py
+   ```
+
+How the scores work: [rubric/severity-and-scoring.md](../rubric/severity-and-scoring.md).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| `uv` or `claude` not found after install | Close and reopen the terminal. If still missing, sign out and in again, or add the install folder to PATH. |
+| PowerShell says scripts are disabled | Use the exact uv command above, which sets the policy for that one run. Or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
+| Download or SSL errors at work | A corporate proxy may block downloads. Ask IT for the proxy settings and certificate. |
+| VSAC returns 401 or "unauthorized" | The key is wrong, not set in this terminal, or your UMLS license is not approved yet. |
+| `uv sync` is very slow | Normal on the first run (several GB). Keep the computer awake. |
+| Docling is slow or runs out of memory | It runs on CPU. Close other programs, convert one PDF at a time. |
+| Windows "path too long" errors | Use a short folder path, or enable long paths (below). |
+
+To enable long paths on Windows, run PowerShell as Administrator:
+
+```powershell
+New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" `
+  -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force
+```
+
+For proxy or SSL problems with uv see <https://docs.astral.sh/uv/>; for Claude Code see
+<https://code.claude.com/docs/en/troubleshoot-install>.
+
+## Optional: Tools for Contributors
+
+Markdown files must pass `markdownlint-cli2` with the repo's `.markdownlint-cli2.jsonc`.
+It needs Node.js. Install it, then run from the project root:
+
+```sh
+npm install -g markdownlint-cli2
+markdownlint-cli2
+```
+
+On macOS you can use `brew install markdownlint-cli2` instead.

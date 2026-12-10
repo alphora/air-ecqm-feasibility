@@ -1,0 +1,26 @@
+# Architecture Decision Records
+
+This folder records the significant decisions behind this tool: what was decided, why,
+and what follows from it. Each record is short and is not rewritten once accepted. If a
+decision changes, a new record supersedes the old one.
+
+## Format
+
+Each ADR has a **Status**, **Context**, **Decision** and **Consequences** section. New
+ADRs copy [`template.md`](template.md) and take the next number.
+
+Status values: `Proposed`, `Accepted`, `Superseded by ADR-NNNN`, `Deprecated`.
+
+## Index
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-python-with-uv.md) | Use Python, managed with uv | Accepted |
+| [0003](0003-report-validation-with-jsonschema.md) | Validate reports with `jsonschema` | Accepted |
+| [0004](0004-scores-calculated-from-findings.md) | Calculate scores from findings, not by the AI | Accepted |
+| [0005](0005-source-documents-not-in-repo.md) | Keep source documents out of the repository | Accepted |
+| [0006](0006-vsac-access.md) | Check terminology against VSAC, with a fallback when no key is set | Accepted |
+| [0007](0007-additional-checks-beyond-criteria.md) | Add checks beyond the AIR criteria | Accepted |
+| [0008](0008-scoring-design.md) | How the scoring scale was designed | Accepted (values to be calibrated) |
+| [0009](0009-reading-specification-pdfs.md) | Reading specification PDFs | Accepted (Docling accuracy being confirmed) |

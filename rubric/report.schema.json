@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "report.schema.json",
+  "title": "CQM-to-eCQM Feasibility Report",
+  "type": "object",
+  "required": ["measure", "source", "environment", "status", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "measure": {
+      "type": "object",
+      "required": ["number", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "number": { "type": "string", "pattern": "^[0-9]{3}$" },
+        "title": { "type": "string" },
+        "steward": { "type": "string" },
+        "scoringType": {
+          "type": "string",
+          "enum": ["proportion", "ratio", "continuous-variable", "cohort", "unknown"]
+        },
+        "basis": { "type": "string", "enum": ["patient", "episode", "unknown"] }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["specFile", "specYear", "targetProgramYear"],
+      "additionalProperties": false,
+      "properties": {
+        "specFile": { "type": ["string", "null"] },
+        "specYear": { "type": ["integer", "null"] },
+        "targetProgramYear": { "type": "integer" },
+        "substantiveChangesInTargetYear": { "type": ["boolean", "null"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": ["usQualityCore", "madie", "aiModel", "runDate"],
+      "additionalProperties": false,
+      "properties": {
+        "usQualityCore": { "type": "string" },
+        "madie": { "type": "string" },
+        "vsacAvailable": { "type": "boolean" },
+        "aiModel": { "type": "string" },
+        "runDate": { "type": "string", "format": "date" }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["assessed", "no-specification"],
+      "description": "no-specification: no spec document was available; findings must be empty and no score is calculated."
+    },
+    "summary": { "type": "string" },
+    "scores": {
+      "description": "Filled in by the scoring script, never by the AI.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "overall": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "band": { "type": "string" },
+        "byCriterion": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "C1": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "C2": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "C3": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "C4": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "C5": { "type": "integer", "minimum": 0, "maximum": 100 }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "criterion", "severity", "finding", "evidence", "confidence"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^C[1-5]-[0-9]{2}$" },
+          "criterion": { "type": "string", "enum": ["C1", "C2", "C3", "C4", "C5"] },
+          "severity": {
+            "type": "string",
+            "enum": ["trivial", "minor", "moderate", "major", "severe"]
+          },
+          "finding": { "type": "string" },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["type", "ref"],
+              "additionalProperties": false,
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["spec", "code", "value-set", "profile", "ecqm", "madie", "other"]
+                },
+                "ref": { "type": "string" },
+                "page": { "type": ["integer", "string"] },
+                "note": { "type": "string" }
+              }
+            }
+          },
+          "recommendation": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["verified", "inferred", "unverified"] }
+        }
+      }
+    },
+    "dataElements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "specRef": { "type": "string" },
+          "profile": { "type": ["string", "null"] },
+          "element": { "type": ["string", "null"] },
+          "codeSystems": { "type": "array", "items": { "type": "string" } },
+          "valueSets": { "type": "array", "items": { "type": "string" } },
+          "status": {
+            "type": "string",
+            "enum": ["mapped", "partial", "unmapped", "quality-data-code"]
+          },
+          "findingIds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "itemsToVerify": { "type": "array", "items": { "type": "string" } }
+  }
+}

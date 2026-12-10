@@ -1,0 +1,24 @@
+{
+  "maxScore": 100,
+  "deductions": {
+    "trivial": 1,
+    "minor": 3,
+    "moderate": 8,
+    "major": 15,
+    "severe": 30
+  },
+  "severeCap": 40,
+  "bands": [
+    { "min": 80, "label": "High feasibility" },
+    { "min": 60, "label": "Moderate feasibility" },
+    { "min": 40, "label": "Low feasibility" },
+    { "min": 0, "label": "Not feasible without significant change" }
+  ],
+  "criteria": {
+    "C1": "Terminology (VSAC)",
+    "C2": "Data Model (US Quality Core 0.5.0)",
+    "C3": "CQL Expressibility",
+    "C4": "MADiE / Tooling",
+    "C5": "Other Concerns"
+  }
+}
