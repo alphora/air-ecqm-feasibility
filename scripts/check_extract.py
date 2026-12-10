@@ -22,6 +22,7 @@ from typing import TypeVar
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from feasibility.report import ReportValidator, load_json  # noqa: E402
+from feasibility.template_parser import LABEL_TYPES, SpecParse, parse_spec_text  # noqa: E402
 
 P = TypeVar("P", bound=PurePath)
 
@@ -115,6 +116,67 @@ def _cited_pages(extract: dict) -> list[int]:
     return pages
 
 
+def use_label(used_in: str) -> str | None:
+    """Population label in a usedIn entry: '1:denominator-exception' -> 'denominator-exception'.
+
+    Notes after the label ('1:denominator-exclusion (reference coding)') are ignored; coarse
+    uses such as '1:numerator' or '1:denominator' give None.
+    """
+    use = used_in.partition(":")[2].strip().lower()
+    for label in LABEL_TYPES:
+        if use == label or re.match(re.escape(label) + r"\b(?!-)", use):
+            return label
+    return None
+
+
+def extract_labels(extract: dict) -> dict[str, set[str]]:
+    """Population labels each code id is used under: its usedIn entries, plus the populations
+    (of a labelled type) that list it in codeIds."""
+    labels: dict[str, set[str]] = {c["id"]: set() for c in extract["codes"]}
+    for code in extract["codes"]:
+        labels[code["id"]].update(filter(None, map(use_label, code.get("usedIn", []))))
+    for sc in extract["submissionCriteria"]:
+        for pop in sc["populations"]:
+            if pop["type"] in LABEL_TYPES:
+                for cid in pop.get("codeIds", []):
+                    if cid in labels:
+                        labels[cid].add(pop["type"])
+    return labels
+
+
+def parser_agreement(extract: dict, parse: SpecParse) -> tuple[list[str], list[str]]:
+    """Compare each code's population labels with the template parser's assignment.
+
+    For a code with labelled uses, the parser's blocks that hold the code on its cited pages
+    give the labels the spec prints it under. A used label the parser never sees the code
+    under is a disagreement: an ERROR when none of those pages has a flagged block (the
+    parser is trusted there), a WARNING when one does (the text is suspect: check the PDF).
+    Codes the parser cannot find (image-only pages, ranges) are skipped.
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    labels = extract_labels(extract)
+    flagged = parse.flagged_blocks()
+    flagged_pages = {f.page for f in parse.flags}
+    for i, code in enumerate(extract["codes"]):
+        expected = labels[code["id"]]
+        pages = set(code["pages"])
+        holding = [b for b in parse.blocks
+                   if any(c.code == code["code"] and c.page in pages for c in b.codes)]
+        seen = {b.label for b in holding}
+        missing = expected - seen
+        if not expected or not seen or not missing:
+            continue
+        suspect = any(b.index in flagged for b in holding) or bool(pages & flagged_pages)
+        text = (f"$.codes[{i}]: {code['id']} {code['code']}: usedIn lists {sorted(missing)} but the "
+                f"template parser finds it only under {sorted(seen)} on page(s) {sorted(pages)}")
+        if suspect:
+            warnings.append(f"{text}; a block there is flagged by the parser, check the PDF")
+        else:
+            errors.append(f"{text}; extract disagrees with template parser")
+    return errors, warnings
+
+
 def schema_errors(extract: object, schema: dict) -> list[str]:
     validator = ReportValidator(schema)
     return [f"{_path(e)}: {e.message}" for e in sorted(validator.iter_errors(extract), key=_path)]
@@ -173,6 +235,7 @@ def check_extract(extract: object, schema: dict, file_stem: str | None = None,
 
     md_name = source.get("markdownFile")
     pages: dict[int, str] | None = None
+    md_text: str | None = None
     if not md_name:
         warnings.append("no source.markdownFile; Markdown-based checks skipped")
     else:
@@ -180,7 +243,13 @@ def check_extract(extract: object, schema: dict, file_stem: str | None = None,
         if not md.is_file():
             warnings.append(f"Markdown file not found ({md}); Markdown-based checks skipped")
         else:
-            pages = split_pages(md.read_text(encoding="utf-8"))
+            md_text = md.read_text(encoding="utf-8")
+            pages = split_pages(md_text)
+
+    if md_text is not None:
+        agree_errors, agree_warnings = parser_agreement(extract, parse_spec_text(md_text))
+        errors.extend(agree_errors)
+        warnings.extend(agree_warnings)
 
     if pages is not None:
         last = max(pages)

@@ -348,6 +348,136 @@ class CliTests(TempRepoCase):
         self.assertIn("cannot read JSON", out)
 
 
+LABELLED_MARKDOWN = """<!-- source: spec.pdf; engine: pypdf 7.3.1 -->
+
+<!-- page: 1 -->
+Cover page
+<!-- page: 2 -->
+DENOMINATOR EXCLUSIONS:
+Patient died: M1458 or J44.9
+NUMERATOR:
+Performance Met: Good result documented (G9001)
+OR
+Denominator Exception: Medical reason (G9003)
+OR
+Performance Not Met: Result not documented (G9002)
+"""
+
+
+def labelled_extract(**overrides) -> dict:
+    def code(n, value, used_in, **kw):
+        return {"id": f"K00{n}", "codeSystem": "HCPCS", "code": value, "pages": [2],
+                "qualityDataCode": True, "pdfVerified": True, "usedIn": used_in, **kw}
+
+    extract = make_extract()
+    extract["codes"] = [
+        code(1, "G9001", ["1:performance-met"]),
+        code(2, "G9002", ["1:performance-not-met"]),
+        code(3, "G9003", ["1:denominator-exception"]),
+        code(4, "M1458", ["1:denominator-exclusion (reference coding)"]),
+    ]
+    extract["submissionCriteria"][0]["populations"] = [
+        {"type": "performance-met", "text": "t", "pages": [2], "codeIds": ["K001"]}]
+    extract.update(overrides)
+    return extract
+
+
+class ParserAgreementTests(TempRepoCase):
+    def setUp(self):
+        super().setUp()
+        self.md = self.root.joinpath(*ce.SPECS_MD_DIR, "spec.md")
+        self.md.write_text(LABELLED_MARKDOWN, encoding="utf-8")
+
+    def agreement(self, extract):
+        errors, warnings = self.check(extract)
+        return ([e for e in errors if "template parser" in e],
+                [w for w in warnings if "template parser" in w])
+
+    def test_agreeing_extract_is_clean(self):
+        self.assertEqual(self.agreement(labelled_extract()), ([], []))
+        self.assertEqual(self.check(labelled_extract())[0], [])
+
+    def test_wrong_label_is_error_when_parser_block_not_flagged(self):
+        extract = labelled_extract()
+        extract["codes"][0]["usedIn"] = ["1:performance-not-met"]
+        errors, warnings = self.agreement(extract)
+        self.assertEqual(warnings, [])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("K001 G9001", errors[0])
+        self.assertIn("extract disagrees with template parser", errors[0])
+        self.assertIn("['performance-not-met']", errors[0])
+        self.assertIn("['performance-met']", errors[0])
+        self.assertTrue(self.check(extract)[0])
+
+    def test_wrong_label_is_warning_when_a_block_is_flagged(self):
+        # The parser sees two codes in the Performance Met block, so its text is suspect.
+        self.md.write_text(LABELLED_MARKDOWN.replace("(G9001)", "(G9001 and G9005)"), encoding="utf-8")
+        extract = labelled_extract()
+        extract["codes"][0]["usedIn"] = ["1:performance-not-met"]
+        errors, warnings = self.agreement(extract)
+        self.assertEqual(errors, [])
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("check the PDF", warnings[0])
+        self.assertEqual(self.check(extract)[0], [])
+
+    def test_flag_on_another_block_of_the_cited_page_downgrades_to_warning(self):
+        self.md.write_text(LABELLED_MARKDOWN.replace("(G9003)", "(no code)"), encoding="utf-8")
+        extract = labelled_extract()
+        extract["codes"][0]["usedIn"] = ["1:performance-not-met"]
+        errors, warnings = self.agreement(extract)
+        self.assertEqual((len(errors), len(warnings)), (0, 1))
+
+    def test_coarse_use_is_not_compared(self):
+        extract = labelled_extract()
+        extract["codes"][0]["usedIn"] = ["1:numerator"]
+        extract["submissionCriteria"][0]["populations"] = [
+            {"type": "numerator", "text": "t", "pages": [2], "codeIds": ["K001"]}]
+        self.assertEqual(self.agreement(extract), ([], []))
+
+    def test_population_code_ids_count_as_uses(self):
+        extract = labelled_extract()
+        extract["codes"][0]["usedIn"] = ["1:numerator"]
+        extract["submissionCriteria"][0]["populations"] = [
+            {"type": "performance-not-met", "text": "t", "pages": [2], "codeIds": ["K001"]}]
+        errors, _ = self.agreement(extract)
+        self.assertEqual(len(errors), 1)
+
+    def test_code_the_parser_cannot_place_is_skipped(self):
+        extract = labelled_extract()
+        extract["codes"][0]["pages"] = [1]  # cited page has no such code
+        extract["codes"][0]["usedIn"] = ["1:performance-not-met"]
+        self.assertEqual(self.agreement(extract), ([], []))
+
+    def test_extra_parser_label_is_not_a_disagreement(self):
+        # The extract lists only one of the places the code appears.
+        self.md.write_text(LABELLED_MARKDOWN + "OR\nPerformance Met: again (G9002)\n",
+                           encoding="utf-8")
+        self.assertEqual(self.agreement(labelled_extract()), ([], []))
+
+    def test_use_label_table(self):
+        cases = {
+            "1:performance-met": "performance-met",
+            "2:Performance-Not-Met": "performance-not-met",
+            "1:denominator-exclusion (reference coding)": "denominator-exclusion",
+            "1:denominator-exception": "denominator-exception",
+            "1:numerator-exclusion": "numerator-exclusion",
+            "1:numerator": None,
+            "1:denominator": None,
+            "performance-met": None,
+            "1:performance-metric": None,
+        }
+        for used_in, expected in cases.items():
+            with self.subTest(used_in=used_in):
+                self.assertEqual(ce.use_label(used_in), expected)
+
+    def test_old_docling_markdown_is_still_checked(self):
+        # Docling-style page: labels listed without text, so the parser flags and only warns.
+        self.md.write_text("<!-- page: 2 -->\n\nPerformance Not Met:\nPerformance Met:\n"
+                           "G9001 text\nG9002 text\n", encoding="utf-8")
+        errors, warnings = self.agreement(labelled_extract())
+        self.assertEqual(errors, [])
+
+
 class MarkdownPathTests(unittest.TestCase):
     # root                 markdownFile  result
     # /home/u/repo         spec.md       /home/u/repo/inputs/specs-md/spec.md

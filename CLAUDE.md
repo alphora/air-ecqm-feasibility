@@ -13,8 +13,9 @@ criteria (C1 to C5) and gets a 0 to 100 score calculated from its findings. See
 
 - `rubric/`: criteria, severity and scoring (`scoring.json`), JSON schemas
 - `docs/adr/`: architecture decisions; `docs/setup.md`: user setup guide
-- `scripts/`: `convert_specs.py`, `vsac.py`, `score.py`, `check_extract.py`, and the
-  `feasibility/` package
+- `scripts/`: `convert_specs.py` (PDF to text with page markers, pypdf), `parse_spec.py`
+  (template parser), `render_page.py` (PDF page to PNG), `vsac.py`, `score.py`,
+  `check_extract.py`, and the `feasibility/` package
 - `.claude/commands/`: `/setup`, `/extract`
 - `inputs/`: user-supplied source documents (git-ignored)
 - `reports/`: generated output; `reports/work/` holds extracts
@@ -32,6 +33,11 @@ uv run python scripts/score.py
 
 Tests must pass with both runners: `uv run pytest -q` and
 `uv run python -m unittest discover tests`.
+
+Spec PDFs are read with pypdf, not Docling (ADR-0010). Docling is an optional extra
+(`uv sync --extra docling`) for scanned or non-template PDFs only. Do not add AGPL tools
+(PyMuPDF, pymupdf4llm, mutool). Claude Code's Read tool cannot render PDFs here: use
+`scripts/render_page.py` and Read the PNG.
 
 ## Rules
 

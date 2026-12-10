@@ -1,7 +1,6 @@
 # ADR-0009: Reading Specification PDFs
 
-- **Status:** Accepted. Docling's accuracy on code tables is being confirmed on the pilot
-  measures (see Follow-up).
+- **Status:** Superseded by ADR-0010
 - **Date:** 2026-12-10
 
 ## Context

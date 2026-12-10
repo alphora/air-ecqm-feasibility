@@ -159,10 +159,19 @@ uv sync
 This downloads Python 3.12 (from `.python-version`) and all libraries into a private
 `.venv` folder.
 
-**Warning:** the first run is large. It downloads PyTorch for Docling (the PDF
-converter), several gigabytes, and can take 10 minutes or more on a slow connection. Let
-it finish. Later runs are fast. Docling also downloads layout models the first time it
-converts a PDF.
+The first run is small (under 100 MB) and usually takes under a minute. The PDF reader
+(pypdf) and the page renderer (pypdfium2) are light libraries.
+
+**Optional: Docling.** The heavy PDF converter Docling is not installed by default. You
+only need it for scanned PDFs or PDFs that do not follow the standard specification
+layout. It downloads PyTorch and layout models (several gigabytes, 10 minutes or more on a
+slow connection). If you need it:
+
+```sh
+uv sync --extra docling
+```
+
+then add `--engine docling` when converting (see step 9).
 
 The `uv sync` command is the same on both systems; on Windows run it in PowerShell.
 
@@ -253,13 +262,21 @@ uv run python scripts/vsac.py lookup http://snomed.info/sct 13645005
 
 ## 9. Run the Workflow
 
-1. **Convert** the PDFs to Markdown (slow the first time):
+1. **Convert** the PDFs to text (about a second per spec):
 
    ```sh
    uv run python scripts/convert_specs.py
    ```
 
-   Add file names to convert only some, or `--force` to redo existing ones.
+   This writes plain text with page markers to `inputs/specs-md/`. Add file names to
+   convert only some, or `--force` to redo existing ones. For a scanned or non-standard
+   PDF, `--engine docling` uses Docling (needs `uv sync --extra docling`).
+   `/extract` also runs the template parser, `scripts/parse_spec.py`, which you can run
+   yourself to see each measure's population labels, codes and flags:
+
+   ```sh
+   uv run python scripts/parse_spec.py 052
+   ```
 
 2. **Extract.** Start Claude Code in the project folder (`claude`) and type:
 
@@ -293,8 +310,9 @@ How the scores work: [rubric/severity-and-scoring.md](../rubric/severity-and-sco
 | PowerShell says scripts are disabled | Use the exact uv command above, which sets the policy for that one run. Or run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. |
 | Download or SSL errors at work | A corporate proxy may block downloads. Ask IT for the proxy settings and certificate. |
 | VSAC returns 401 or "unauthorized" | The key is wrong, not set in this terminal, or your UMLS license is not approved yet. |
-| `uv sync` is very slow | Normal on the first run (several GB). Keep the computer awake. |
-| Docling is slow or runs out of memory | It runs on CPU. Close other programs, convert one PDF at a time. |
+| `uv sync` is very slow | Unusual: the default install is under 100 MB. Check your connection or proxy. With `--extra docling` it is several GB and slow on the first run. |
+| Docling is slow or runs out of memory | Docling is optional and runs on CPU. Close other programs, convert one PDF at a time, or use the default pypdf engine. |
+| "Docling is not installed" | Run `uv sync --extra docling`, or use the default engine (no `--engine` option). |
 | Windows "path too long" errors | Use a short folder path, or enable long paths (below). |
 
 To enable long paths on Windows, run PowerShell as Administrator:

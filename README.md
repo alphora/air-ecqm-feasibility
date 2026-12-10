@@ -24,7 +24,7 @@ New here or stuck? Open Claude Code in this folder and type `/setup`.
 | --- | --- |
 | `rubric/` | Criteria, severity levels, scoring values, JSON schemas |
 | `docs/` | Setup guide and architecture decision records (`docs/adr/`) |
-| `scripts/` | `convert_specs.py`, `vsac.py`, `score.py` and supporting code |
+| `scripts/` | `convert_specs.py`, `parse_spec.py`, `render_page.py`, `vsac.py`, `score.py` and supporting code |
 | `.claude/commands/` | Claude Code commands: `/setup`, `/extract` |
 | `inputs/` | Your source documents (not stored in the repo) |
 | `reports/` | Generated extracts, reports and summary |
@@ -48,6 +48,12 @@ Then put the specification PDFs in `inputs/specs/` and the measure list in
 ```sh
 uv run python scripts/convert_specs.py
 ```
+
+This reads each PDF into a plain-text file with page markers in `inputs/specs-md/` (the
+`.md` name is kept; the content is plain text), using pypdf. It takes about a second per
+spec. Docling is an optional alternative for scanned or non-standard PDFs
+(`uv sync --extra docling`, then `--engine docling`); see
+[ADR-0010](docs/adr/0010-read-specs-with-pypdf-and-template-parser.md).
 
 In Claude Code, type `/extract 052` (use your measure number). The per-measure
 assessment step (`/assess`) is coming soon. When reports exist, score them with:

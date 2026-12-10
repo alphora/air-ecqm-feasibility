@@ -30,8 +30,11 @@ working on their computer, one step at a time. Reference: `docs/setup.md`.
    libraries, and offer the install command from `docs/setup.md`. After installing,
    tell them to open a new terminal and restart Claude Code.
 5. **Check Python:** `uv run python --version` (expect 3.12.x).
-6. **Install libraries:** with their OK, run `uv sync`. Warn first: the first run
-   downloads several GB (including PyTorch for Docling) and can take 10 minutes or more.
+6. **Install libraries:** with their OK, run `uv sync`. It is small (under 100 MB) and
+   usually takes under a minute. Docling, the heavy PDF converter, is an optional extra
+   that is not installed by default; only mention `uv sync --extra docling` if they need
+   to read PDFs that are scanned or outside the standard template (it downloads several
+   GB, including PyTorch).
 7. **Check the VSAC key without showing it.**
    - macOS: `[ -n "$VSAC_API_KEY" ] && echo set || echo not set`
    - Windows PowerShell: `if ([bool]$env:VSAC_API_KEY) { "set" } else { "not set" }`
@@ -64,5 +67,5 @@ working on their computer, one step at a time. Reference: `docs/setup.md`.
     [ ] VSAC key   [x] Source PDFs   [x] Tests pass
     ```
 
-    Finish with the next step: convert the PDFs with
+    Finish with the next step: read the PDFs into text with
     `uv run python scripts/convert_specs.py`, then `/extract <measure number>`.
