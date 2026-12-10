@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Terminology evidence (C1) for one measure",
+  "description": "Output of scripts/terminology.py. 'unavailable' means VSAC could not be queried and is never the same as 'not-found'. Null counts/flags mean unknown.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "measure", "generatedAt", "caveats", "ecqmLibrary", "summary", "itemsToVerify", "codes", "dataElements"],
+  "$defs": {
+    "status": {"enum": ["ok", "not-found", "unavailable"]},
+    "count": {"type": ["integer", "null"], "minimum": 0}
+  },
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "measure": {"type": "string"},
+    "generatedAt": {"type": "string"},
+    "caveats": {"type": "array", "items": {"type": "string"}},
+    "ecqmLibrary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "message"],
+      "properties": {
+        "id": {"type": ["string", "null"]},
+        "status": {"$ref": "#/$defs/status"},
+        "message": {"type": "string"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codes", "inVsacCodeSystem", "notInVsacCodeSystem", "inAnyValueSet", "inEcqmValueSet", "qualityDataCodes", "qualityDataInEcqmValueSet", "dataElementsWithCodes", "dataElementsEcqmCovered80", "unavailable"],
+      "properties": {
+        "codes": {"$ref": "#/$defs/count"},
+        "inVsacCodeSystem": {"$ref": "#/$defs/count"},
+        "notInVsacCodeSystem": {"$ref": "#/$defs/count"},
+        "inAnyValueSet": {"$ref": "#/$defs/count"},
+        "inEcqmValueSet": {"$ref": "#/$defs/count"},
+        "qualityDataCodes": {"$ref": "#/$defs/count"},
+        "qualityDataInEcqmValueSet": {"$ref": "#/$defs/count"},
+        "dataElementsWithCodes": {"$ref": "#/$defs/count"},
+        "dataElementsEcqmCovered80": {"$ref": "#/$defs/count"},
+        "unavailable": {"$ref": "#/$defs/count"}
+      }
+    },
+    "itemsToVerify": {"type": "array", "items": {"type": "string"}},
+    "codes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "code", "codeSystem", "system", "systemInferred", "inferenceRule", "qualityDataCode", "vsac", "valueSets"],
+        "properties": {
+          "id": {"type": ["string", "null"]},
+          "code": {"type": "string"},
+          "codeSystem": {"type": "string"},
+          "system": {"type": ["string", "null"], "description": "FHIR system URL used for lookup"},
+          "systemInferred": {"type": "boolean"},
+          "inferenceRule": {"type": ["string", "null"]},
+          "qualityDataCode": {"type": "boolean"},
+          "vsac": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "inCodeSystem", "display", "version", "message"],
+            "properties": {
+              "status": {"enum": ["ok", "not-found", "unavailable", "skipped"]},
+              "inCodeSystem": {"type": ["boolean", "null"]},
+              "display": {"type": ["string", "null"]},
+              "version": {"type": ["string", "null"]},
+              "message": {"type": "string"}
+            }
+          },
+          "valueSets": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "total", "ecqmStatus", "ecqmTotal", "sample"],
+            "properties": {
+              "status": {"$ref": "#/$defs/status"},
+              "total": {"$ref": "#/$defs/count"},
+              "ecqmStatus": {"$ref": "#/$defs/status"},
+              "ecqmTotal": {"$ref": "#/$defs/count"},
+              "sample": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["oid", "name", "ecqmRelease"],
+                  "properties": {
+                    "oid": {"type": "string"},
+                    "name": {"type": ["string", "null"]},
+                    "ecqmRelease": {"type": "boolean"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "dataElements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "category", "codesInElement", "complete", "candidates", "bestEcqmCoverage", "ecqmCovered80"],
+        "properties": {
+          "name": {"type": "string"},
+          "category": {"type": ["string", "null"]},
+          "codesInElement": {"type": "integer", "minimum": 0},
+          "complete": {"type": "boolean", "description": "false if any code's lookup was unavailable; coverage is then a lower bound"},
+          "candidates": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["oid", "name", "codesMatched", "codesInElement", "coverage", "ecqmRelease"],
+              "properties": {
+                "oid": {"type": "string"},
+                "name": {"type": ["string", "null"]},
+                "codesMatched": {"type": "integer", "minimum": 0},
+                "codesInElement": {"type": "integer", "minimum": 0},
+                "coverage": {"type": "number", "minimum": 0, "maximum": 1},
+                "ecqmRelease": {"type": "boolean"}
+              }
+            }
+          },
+          "bestEcqmCoverage": {"type": "number", "minimum": 0, "maximum": 1},
+          "ecqmCovered80": {"type": ["boolean", "null"]}
+        }
+      }
+    }
+  }
+}
