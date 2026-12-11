@@ -56,5 +56,20 @@ API answers the question directly, so no index is needed:
   contains the same code string in any code system. A match is therefore not proof that
   the measure's code system is the one in the value set. The terminology file records
   this caveat, and assessors must not treat a match as same-system evidence.
-- The API key is sent only in the request's authorization header. It is never logged,
-  cached or included in an error message.
+- For VSAC calls the API key is sent only in the request's authorization header. It is
+  never logged, cached or included in an error message (search differs: see below).
+- **Search by name** (`vsac.py search TEXT --system LOINC`) uses the **UMLS UTS search
+  API** (`https://uts-ws.nlm.nih.gov/rest/search/current`) with the same API key. VSAC's
+  FHIR API cannot do this: it has no implicit whole-code-system value sets, so
+  `ValueSet/$expand?url=http://loinc.org/vs&filter=...` returns 404. Friendly system
+  names map to UTS source names (LOINC to `LNC`, SNOMED to `SNOMEDCT_US`, plus ICD10CM,
+  ICD10PCS, ICD9CM, CPT, HCPCS and RXNORM). UTS matches records that contain every word
+  of the text, so a long phrase can return nothing, and it also returns
+  Metathesaurus-only records (`MTHU...`), which are dropped. The first `--confirm` hits
+  (default 10, 0 to skip) are looked up in VSAC for its display name and active status.
+- **Key handling for search.** UTS accepts the key only as an `apiKey=` query parameter.
+  The cache key is the request URL with `apiKey` removed, so the key never appears in a
+  cache file name or its content. Responses are scrubbed for the key (plain and
+  URL-encoded) before they are cached or returned, and error messages never include the
+  URL, so the key is not in a message or an exception's text either. Tests check each of
+  these. Results are cached like the other calls, and `--no-cache` bypasses the cache.
