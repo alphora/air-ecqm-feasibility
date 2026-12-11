@@ -12,6 +12,7 @@ from feasibility.scoring import (  # noqa: E402
     band,
     calculate_scores,
     load_config,
+    overall_score,
     score,
     severity_counts,
 )
@@ -34,8 +35,8 @@ class ScoringTests(unittest.TestCase):
     def test_no_findings(self):
         self.assertEqual(score([], self.config), 100)
 
-    def test_worked_examples(self):
-        # ADR-0008 Worked Examples
+    def test_criterion_worked_examples(self):
+        # ADR-0008 Worked Examples: the formula for one criterion's sub-score
         cases = [
             (dict(minor=2, moderate=1), 86, "High feasibility"),
             (dict(minor=3, moderate=2, major=1), 60, "Moderate feasibility"),
@@ -78,14 +79,79 @@ class ScoringTests(unittest.TestCase):
         ]
         result = calculate_scores(fs, self.config)
         self.assertEqual(result["byCriterion"], {"C1": 85, "C2": 94, "C3": 100, "C4": 100, "C5": 100})
-        self.assertEqual(result["overall"], 100 - 15 - 6)
-        self.assertEqual(result["band"], "Moderate feasibility")  # 79
+        self.assertEqual(result["overall"], 96)  # (85 + 94 + 300) / 5 = 95.8
+        self.assertEqual(result["band"], "High feasibility")
 
     def test_by_criterion_severe_cap_is_per_criterion(self):
         fs = [{"severity": "severe", "criterion": "C3"}]
         result = calculate_scores(fs, self.config)
         self.assertEqual(result["byCriterion"]["C3"], 40)
         self.assertEqual(result["byCriterion"]["C1"], 100)
+        self.assertEqual(result["overall"], 40)
+
+    def test_overall_worked_examples(self):
+        # ADR-0012 Worked Examples
+        def spread(**per_criterion):
+            """spread(C1=dict(minor=2), C3=dict(major=1)) -> findings in those criteria."""
+            return [
+                {"severity": sev, "criterion": c}
+                for c, counts in per_criterion.items()
+                for sev, n in counts.items()
+                for _ in range(n)
+            ]
+
+        cases = [
+            # Measure 052 in the pilot: sub-scores 72, 80, 53, 90, 77
+            (
+                spread(
+                    C1=dict(minor=4, moderate=2),
+                    C2=dict(trivial=1, minor=1, moderate=2),
+                    C3=dict(moderate=4, major=1),
+                    C4=dict(trivial=2, moderate=1),
+                    C5=dict(moderate=1, major=1),
+                ),
+                {"C1": 72, "C2": 80, "C3": 53, "C4": 90, "C5": 77},
+                74,
+                "Moderate feasibility",
+            ),
+            # Everything in one criterion: that criterion floors at 0, the rest are 100
+            (spread(C3=dict(major=7)), {"C1": 100, "C2": 100, "C3": 0, "C4": 100, "C5": 100}, 80, "High feasibility"),
+            # One severe anywhere caps the overall score
+            (spread(C1=dict(minor=2), C3=dict(severe=1)), {"C1": 94, "C2": 100, "C3": 40, "C4": 100, "C5": 100}, 40, "Low feasibility"),
+            # Problems everywhere
+            (
+                spread(**{c: dict(major=4) for c in ("C1", "C2", "C3", "C4", "C5")}),
+                {"C1": 40, "C2": 40, "C3": 40, "C4": 40, "C5": 40},
+                40,
+                "Low feasibility",
+            ),
+        ]
+        for fs, by_criterion, expected, label in cases:
+            with self.subTest(expected=expected, by_criterion=by_criterion):
+                result = calculate_scores(fs, self.config)
+                self.assertEqual(result["byCriterion"], by_criterion)
+                self.assertEqual(result["overall"], expected)
+                self.assertEqual(result["band"], label)
+
+    def test_overall_does_not_fall_to_zero_from_many_findings(self):
+        # Under the ADR-0008 formula these 20 findings (128 points) scored 0.
+        fs = [{"severity": "moderate", "criterion": c} for c in ("C1", "C2", "C3", "C4", "C5") for _ in range(3)]
+        self.assertEqual(calculate_scores(fs, self.config)["overall"], 76)
+
+    def test_overall_rounds_half_up(self):
+        self.assertEqual(overall_score({"C1": 70, "C2": 71}, [], self.config), 71)  # 70.5
+        self.assertEqual(overall_score({"C1": 70, "C2": 70, "C3": 71}, [], self.config), 70)  # 70.33
+        self.assertEqual(overall_score({"C1": 70, "C2": 71, "C3": 71}, [], self.config), 71)  # 70.67
+
+    def test_overall_severe_cap_does_not_raise(self):
+        fs = [{"severity": "severe", "criterion": "C1"}]
+        self.assertEqual(overall_score({"C1": 10, "C2": 20}, fs, self.config), 15)
+        self.assertEqual(overall_score({"C1": 90, "C2": 100}, fs, self.config), 40)
+
+    def test_calculate_scores_accepts_generator(self):
+        gen = ({"severity": "severe", "criterion": "C2"} for _ in range(1))
+        result = calculate_scores(gen, self.config)
+        self.assertEqual(result["byCriterion"]["C2"], 40)
         self.assertEqual(result["overall"], 40)
 
     def test_calculate_scores_empty(self):

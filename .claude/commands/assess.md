@@ -9,8 +9,8 @@ Assess each measure in `$ARGUMENTS` (`all` means every `reports/work/*-extract.j
 produce `reports/<n>.json` and `reports/<n>.md`.
 
 Read first: `rubric/criteria.md`, `rubric/severity-and-scoring.md`,
-`rubric/report-format.md`, `rubric/report.schema.json`, and ADRs 0004, 0007, 0008
-and 0011.
+`rubric/report-format.md`, `rubric/report.schema.json`, and ADRs 0004, 0007, 0008,
+0011 and 0012.
 
 ## 1. Preflight (stop on any failure)
 
@@ -105,6 +105,21 @@ in the extract.
   substantive changes (if `substantiveChanges2027` is true, add a finding that the
   2026 spec may not reflect the 2027 measure), inverse measures, anything else.
 
+**One criterion owns each issue.** Never charge the same issue under two criteria. If
+an issue touches several, record it once under its owner and mention it in the others'
+text without a finding:
+
+- C1 owns codes and value sets: which codes or value sets exist, need authoring, or
+  replace a quality-data code.
+- C2 owns where data lives: the profile, element, extension or negation profile.
+- C3 owns logic: timing, judgement, thresholds, episode handling, how the CQL is written.
+- C4 owns MADiE: what it accepts, population and group structure, test cases.
+- C5 owns everything outside the model and tooling: licensing, attestation, 2027 changes,
+  registry-only data, workflow.
+
+For example, "no structured data for 'symptomatic'" is a C2 finding (no element captures
+it) or a C3 finding (it needs clinician judgement), not both: pick the root cause.
+
 **Severity:** apply the definitions in `rubric/severity-and-scoring.md` exactly. Ask
 yourself: is it mechanical (trivial), routine (minor), a design decision with a known
 pattern (moderate), new territory or new EHR data capture (major), or does it block
@@ -121,10 +136,20 @@ faithful conversion (severe)? Use **severe** only for true blockers.
 
 Findings without evidence are not allowed.
 
+- **Cite only what you checked in this run.** An `ecqm` citation (a CMS id) or a named
+  pattern must have been opened in this run, through `cql:cms-qmd` or another skill, and
+  must actually contain what you say it does. Don't cite an eCQM from memory. If you
+  believe a similar eCQM exists but couldn't open it, say so and mark the finding
+  `inferred`.
+- **A search that found nothing is evidence.** When a finding says something doesn't
+  exist (no profile, no value set, no pattern), record where you looked: the skill and
+  file, or the VSAC query, and that it returned nothing.
+
 **Confidence:**
 
 - `verified`: checked against VSAC data, the US Quality Core definitions, MADiE
-  content or a published eCQM
+  content or a published eCQM. Use it only if you **opened that content in this run**
+  (a skill file you read, a terminology-file entry). Knowing it is not enough.
 - `inferred`: domain reasoning only
 - `unverified`: couldn't be checked; list it in `itemsToVerify`
 
@@ -159,8 +184,11 @@ inputs and the rubric, and checks:
 - every finding's evidence (page numbers, codes, OIDs) against the extract, the
   terminology file and the spec text
 - that severities follow the rubric definitions consistently
-- that no issue is split into several findings, and that none is missing (every
-  quality-data code group, every data element, every criterion)
+- that no issue is split into several findings, charged under two criteria (see "One
+  criterion owns each issue" in the brief), or missing (every quality-data code group,
+  every data element, every criterion)
+- that every `ecqm` or pattern citation is real and says what the finding claims, and
+  that `verified` findings point at content that was actually checked
 
 It reports problems as a list. It does **not** edit the report. Fix what's confirmed
 in the main session (or send it back to the assessor), then re-validate.

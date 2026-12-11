@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from feasibility.render import SUMMARY_COLUMNS, cell, render_markdown, summary_row  # noqa: E402
+from feasibility.render import SUMMARY_COLUMNS, bullet, inline, cell, paragraph, render_markdown, summary_row  # noqa: E402
 from feasibility.scoring import SEVERITIES, calculate_scores  # noqa: E402
 from helpers import load_scoring_config, make_finding, make_no_spec_report, make_report  # noqa: E402
 
@@ -36,6 +36,56 @@ class CellTests(unittest.TestCase):
     def test_numbers(self):
         self.assertEqual(cell(0), "0")
         self.assertEqual(cell(86), "86")
+
+
+class InlineTests(unittest.TestCase):
+    URL = "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation"
+
+    def test_bare_url_wrapped(self):
+        self.assertEqual(inline(f"see {self.URL} here"), f"see <{self.URL}> here")
+
+    def test_trailing_punctuation_left_outside(self):
+        for punct in (".", ",", ";", ":", "?", "!"):
+            with self.subTest(punct=punct):
+                self.assertEqual(inline(f"see {self.URL}{punct}"), f"see <{self.URL}>{punct}")
+
+    def test_already_linked_untouched(self):
+        for text in (f"<{self.URL}>", f"[x]({self.URL})", f"`{self.URL}`"):
+            with self.subTest(text=text):
+                self.assertEqual(inline(text), text)
+
+    def test_https_and_multiple(self):
+        text = "a https://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.526.3.1492 b http://loinc.org"
+        self.assertEqual(
+            inline(text),
+            "a <https://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.526.3.1492> b <http://loinc.org>",
+        )
+
+    def test_url_in_parentheses(self):
+        self.assertEqual(inline(f"profile ({self.URL})"), f"profile ({self.URL})")
+
+    def test_angle_brackets_escaped(self):
+        self.assertEqual(inline("[USQualityCore.<Type>]"), "[USQualityCore.\\<Type\\>]")
+        self.assertEqual(inline("age >= 40 and a < b"), "age \\>= 40 and a \\< b")
+
+    def test_code_span_untouched(self):
+        self.assertEqual(inline("use `List<Type>` here"), "use `List<Type>` here")
+        self.assertEqual(inline(f"`{self.URL}` and <x>"), f"`{self.URL}` and \\<x\\>")
+
+    def test_no_url(self):
+        self.assertEqual(inline("Code 3044F, OID 2.16.840.1"), "Code 3044F, OID 2.16.840.1")
+
+    def test_cell_wraps_url_and_escapes_pipe(self):
+        self.assertEqual(cell(f"{self.URL} | x"), f"<{self.URL}> \\| x")
+
+    def test_wrapping_never_splits_url(self):
+        text = "word " * 18 + self.URL + " end"
+        for lines in (paragraph(text), bullet(text)):
+            self.assertTrue(any(f"<{self.URL}>" in line for line in lines), lines)
+
+    def test_wrapping_never_splits_at_hyphen(self):
+        lines = paragraph("x " * 45 + "us-quality-core-observation-clinical-result")
+        self.assertIn("us-quality-core-observation-clinical-result", lines[-1])
 
 
 class RenderMarkdownTests(unittest.TestCase):
@@ -95,6 +145,13 @@ class RenderMarkdownTests(unittest.TestCase):
             if line.startswith("|"):
                 continue
             self.assertLessEqual(len(line), 100, line)
+
+    def test_urls_in_findings_and_summary_are_links(self):
+        url = "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-procedure"
+        f = make_finding("C2-01", finding=f"Use {url}.", evidence=[{"type": "profile", "ref": url}])
+        md = render_markdown(scored(findings=[f], summary=f"See {url}."), CONFIG)
+        self.assertNotIn(f" {url}", md)
+        self.assertIn(f"<{url}>", md)
 
     def test_no_findings(self):
         md = render_markdown(scored(), CONFIG)

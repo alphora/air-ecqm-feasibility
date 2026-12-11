@@ -5,6 +5,7 @@ Output follows rubric/report-format.md and passes the repo's markdownlint config
 
 from __future__ import annotations
 
+import re
 import textwrap
 
 from .scoring import SEVERITIES, severity_counts
@@ -30,6 +31,30 @@ SUMMARY_COLUMNS = [
 ]
 
 
+# Inline text is scanned left to right for, in order: a code span or an existing <url>
+# (kept as is), a bare URL (wrapped in <...>, markdownlint MD034), or a lone < or >
+# (escaped, so text such as List<Type> isn't read as HTML, MD033). A bare URL inside
+# (...) is left alone, and trailing sentence punctuation stays outside the link.
+_INLINE = re.compile(
+    r"(?P<keep>`[^`]*`|<https?://[^\s<>]+>)"
+    r"|(?P<url>(?<![(\w])https?://[^\s<>|`)\]]*[^\s<>|`)\].,;:!?'\"])"
+    r"|(?P<angle>[<>])"
+)
+
+
+def inline(text: str) -> str:
+    """Make free text safe as inline Markdown: link bare URLs, escape stray angle brackets."""
+
+    def fix(m: re.Match) -> str:
+        if m.group("url"):
+            return f"<{m.group('url')}>"
+        if m.group("angle"):
+            return "\\" + m.group("angle")
+        return m.group(0)
+
+    return _INLINE.sub(fix, text)
+
+
 def cell(value: object) -> str:
     """Make a value safe inside a Markdown table cell."""
     if value is None or value == "":
@@ -37,7 +62,7 @@ def cell(value: object) -> str:
     if isinstance(value, bool):
         return "Yes" if value else "No"
     text = " ".join(str(value).split())  # collapse newlines and runs of spaces
-    return text.replace("|", "\\|")
+    return inline(text).replace("|", "\\|")
 
 
 def table(headers: list[str], rows: list[list[object]]) -> list[str]:
@@ -46,12 +71,18 @@ def table(headers: list[str], rows: list[list[object]]) -> list[str]:
     return lines
 
 
+# Never break inside a word or at a hyphen: either would split URLs and codes.
+_WRAP_OPTS = {"break_long_words": False, "break_on_hyphens": False}
+
+
 def paragraph(text: str) -> list[str]:
-    return textwrap.wrap(" ".join(text.split()), WRAP) or [""]
+    return textwrap.wrap(inline(" ".join(text.split())), WRAP, **_WRAP_OPTS) or [""]
 
 
 def bullet(text: str) -> list[str]:
-    return textwrap.wrap(" ".join(text.split()), WRAP, initial_indent="- ", subsequent_indent="  ")
+    return textwrap.wrap(
+        inline(" ".join(text.split())), WRAP, initial_indent="- ", subsequent_indent="  ", **_WRAP_OPTS
+    )
 
 
 def format_evidence(items: list[dict]) -> str:

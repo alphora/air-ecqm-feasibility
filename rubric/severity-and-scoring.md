@@ -18,20 +18,23 @@ The values below are in [`scoring.json`](scoring.json), which the scoring script
 
 ## One Finding per Distinct Issue
 
-Deductions add up, so **each distinct issue is recorded once**. If the same issue
+Deductions add up within each criterion, so **each distinct issue is recorded once**. If the same issue
 appears in several places in the spec, record one finding with several evidence items.
 Don't split it into several findings.
 
 ## Score
 
 ```text
-overall = max(0, 100 − sum of deductions for all findings)
-if any finding is Severe: overall = min(overall, 40)
+sub-score(Ck) = max(0, 100 − sum of deductions for Ck's findings)
+                capped at 40 if Ck has a Severe finding
+overall       = mean of the five sub-scores, rounded half up
+                capped at 40 if any finding is Severe
 ```
 
 - **Range:** 0 = impossible, 100 = trivial / automatic.
-- **Per-criterion sub-scores:** C1–C5 each get a sub-score, using the same formula over
-  that criterion's findings only.
+- **Per-criterion sub-scores:** C1–C5 each get a sub-score from that criterion's
+  findings only. The overall score is their mean, so every criterion counts equally
+  ([ADR-0012](../docs/adr/0012-overall-score-is-mean-of-criteria.md)).
 - **Bands** (for summaries only):
 
   | Score | Band |

@@ -1,6 +1,8 @@
 # ADR-0008: How the Scoring Scale Was Designed
 
 - **Status:** Accepted. The values are starting values, to be calibrated after the pilot.
+  The overall-score formula is replaced by
+  [ADR-0012](0012-overall-score-is-mean-of-criteria.md); the rest stands.
 - **Date:** 2026-12-10
 
 ## Context
