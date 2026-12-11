@@ -210,8 +210,24 @@ class RenderMarkdownTests(unittest.TestCase):
     def test_score_without_class_findings_or_flags(self):
         md = render_markdown(scored(findings=[make_finding("C5-01", "moderate")]), CONFIG)
         score = md.split("## Score")[1].split("## Summary")[0]
-        self.assertIn("No C1–C4 finding is above minor, so the class is High.", score)
+        self.assertIn("There are no C1–C4 findings, so the class is High.", score)
         self.assertNotIn("**Flags**", score)
+
+    def test_minor_only_class_names_the_findings(self):
+        md = render_markdown(scored(findings=[make_finding("C1-01", "minor")]), CONFIG)
+        self.assertIn("most serious C1–C4 finding is minor (C1-01)", " ".join(md.split()))
+
+    def test_unverified_not_duplicated_when_already_listed(self):
+        report = scored(
+            findings=[
+                make_finding("C4-03", "minor", finding="Scoring list", confidence="unverified"),
+                make_finding("C4-13", "minor", finding="Other one", confidence="unverified"),
+            ],
+            itemsToVerify=["Confirm the MADiE scoring list (C4-03)."],
+        )
+        tail = render_markdown(report, CONFIG).split("## Items to Verify")[1]
+        self.assertEqual(tail.count("C4-03"), 1)
+        self.assertIn("C4-13: Other one", tail)  # C4-03 in the text doesn't match C4-13
 
     def test_no_findings(self):
         md = render_markdown(scored(), CONFIG)

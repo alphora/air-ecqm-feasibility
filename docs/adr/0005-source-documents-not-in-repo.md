@@ -38,8 +38,9 @@ Each report records which specification file and year it was based on.
 - Reports can be traced to the exact document used, which matters because the program
   year being assessed may be newer than the latest published specifications.
 - Files the tool generates, such as reports and reference indexes, are committed as
-  normal. The exceptions are **spec extracts** (`reports/work/`) and **converted
-  Markdown** (`inputs/specs-md/`). These copy the criteria text and code lists word for
-  word, so they are treated as source content and not committed. Anyone can rebuild
+  normal. The exceptions are **spec extracts and per-measure working files**
+  (`reports/work/`: extracts, terminology evidence, measure-list rows) and **converted
+  spec text** (`inputs/specs-md/`, plain text since ADR-0010). The extracts and spec text
+  copy the criteria text and code lists word for word, so they are treated as source content and not committed. Anyone can rebuild
   them from the PDFs with `/extract`. Final reports still cite specific codes and pages
   as evidence.

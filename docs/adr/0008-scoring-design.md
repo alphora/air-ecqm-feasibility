@@ -57,7 +57,8 @@ while staying few enough to assign consistently.
 
 Without a cap, a measure with one blocker and nothing else would score 70 ("moderate
 feasibility"), which would mislead. With the cap, any Severe finding keeps the score at
-40 or below. That is the top of the "Low feasibility" band.
+40 or below. That is the bottom of the "Low feasibility" band. (ADR-0013 later set the
+cap to 39, the top of the "Not feasible" band.)
 
 ### Bands for summaries
 

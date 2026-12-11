@@ -25,9 +25,9 @@ New here or stuck? Open Claude Code in this folder and type `/setup`.
 | `rubric/` | Criteria, severity levels, scoring values, JSON schemas |
 | `docs/` | Setup guide and architecture decision records (`docs/adr/`) |
 | `scripts/` | `convert_specs.py`, `parse_spec.py`, `render_page.py`, `vsac.py`, `score.py`, `build_skill_kbs.py` and supporting code |
-| `.claude/commands/` | Claude Code commands: `/setup`, `/extract` |
+| `.claude/commands/` | Claude Code commands: `/setup`, `/extract`, `/assess` |
 | `inputs/` | Your source documents (not stored in the repo) |
-| `reports/` | Generated extracts, reports and summary |
+| `reports/` | Per-measure reports, `summary.csv` and the roll-up report `summary.md`; working files in `reports/work/` |
 | `tests/` | Automated tests |
 
 ## Quick Start
@@ -63,8 +63,9 @@ spec. Docling is an optional alternative for scanned or non-standard PDFs
 (`uv sync --extra docling`, then `--engine docling`); see
 [ADR-0010](docs/adr/0010-read-specs-with-pypdf-and-template-parser.md).
 
-In Claude Code, type `/extract 052` (use your measure number). The per-measure
-assessment step (`/assess`) is coming soon. When reports exist, score them with:
+In Claude Code, type `/extract 052` (use your measure number), then `/assess 052`. The
+assessment writes `reports/052.json` and scores it. To re-score every report, for example
+after a rubric change, run:
 
 ```sh
 uv run python scripts/score.py

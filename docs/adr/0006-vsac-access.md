@@ -1,6 +1,7 @@
 # ADR-0006: Check Terminology Against VSAC, with a Fallback When No Key Is Set
 
-- **Status:** Accepted
+- **Status:** Accepted. Updated 2026-12-10: reverse lookup uses VSAC's live API (see
+  Update).
 - **Date:** 2026-12-10
 
 ## Context
@@ -39,3 +40,21 @@ personal, so each user needs their own key.
   complete report, with the gaps clearly marked.
 - Runs depend on VSAC being reachable. A failed call is treated as "unverified", not as
   "code not found".
+
+## Update (2026-12-10): Live Reverse Lookup
+
+The local code-to-value-set index described in the Decision was not built. VSAC's FHIR
+API answers the question directly, so no index is needed:
+
+- **Reverse lookup** uses `GET /ValueSet?code=<code>` on the VSAC FHIR API, optionally
+  limited to the newest eCQM release library (`ecqm-update-*`). `scripts/vsac.py` makes
+  the calls and `scripts/terminology.py` builds the C1 evidence file for each measure.
+- **Responses are cached locally** in `.cache/vsac/`, keyed by request URL, so reruns are
+  fast and repeatable. The cache is git-ignored and never committed, so the license
+  question about committing VSAC content doesn't arise. Use `--no-cache` to refresh.
+- **The lookup matches by code only, not by code system.** A value set is returned if it
+  contains the same code string in any code system. A match is therefore not proof that
+  the measure's code system is the one in the value set. The terminology file records
+  this caveat, and assessors must not treat a match as same-system evidence.
+- The API key is sent only in the request's authorization header. It is never logged,
+  cached or included in an error message.

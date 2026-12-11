@@ -1,6 +1,7 @@
 # ADR-0002: Use Python, Managed with uv
 
-- **Status:** Accepted
+- **Status:** Accepted. The dependency list was updated by
+  [ADR-0010](0010-read-specs-with-pypdf-and-template-parser.md) (pypdf replaced Docling).
 - **Date:** 2026-12-10
 
 ## Context
@@ -25,15 +26,18 @@ Write all scripts in **Python 3.12 or later**. Manage the project with
 - Setup is one command: `uv sync`. Scripts run with `uv run python scripts/<name>.py`.
 - Use a well-maintained library where one exists, rather than writing our own. Current
   dependencies:
-  - `jsonschema` for report validation ([ADR-0003](0003-custom-report-validator.md))
-  - `docling` for converting specification PDFs
-    ([ADR-0009](0009-reading-specification-pdfs.md))
+  - `jsonschema` for report validation
+    ([ADR-0003](0003-report-validation-with-jsonschema.md))
+  - `pypdf` for reading specification PDFs and `pypdfium2` for rendering a page to an
+    image ([ADR-0010](0010-read-specs-with-pypdf-and-template-parser.md))
+  - `docling` as an optional extra (`uv sync --extra docling`), for scanned or
+    non-template PDFs only
   - `pytest` (development only) for running tests
 
 ### Why Python
 
 - **The best libraries for this work are in Python.** That includes document conversion
-  (Docling), JSON Schema validation and HTTP clients.
+  (pypdf, and Docling for harder documents), JSON Schema validation and HTTP clients.
 - **Readable.** The scoring rules must be checkable by the people relying on the scores.
   Measure developers and informaticists are more likely to know Python than any other
   language.
@@ -46,8 +50,8 @@ Write all scripts in **Python 3.12 or later**. Manage the project with
 - One command creates the environment, installs the right Python, and installs pinned
   dependencies.
 - The lock file makes runs reproducible across machines and over time.
-- Much faster than `pip` with `venv`, which matters for large dependencies such as
-  Docling's.
+- Much faster than `pip` with `venv`, which matters for large optional dependencies such
+  as Docling's.
 
 ## Alternatives Considered
 
@@ -67,6 +71,7 @@ Write all scripts in **Python 3.12 or later**. Manage the project with
 ## Consequences
 
 - Users need uv and Claude Code. uv installs Python itself.
-- The first `uv sync` downloads large packages (Docling depends on PyTorch).
+- The first `uv sync` is small (about 56 MB). Installing the optional Docling extra
+  downloads large packages, because Docling depends on PyTorch.
 - Dependency upgrades go through `uv lock --upgrade`, and the tests must pass before the
   new lock file is committed.

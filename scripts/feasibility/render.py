@@ -171,7 +171,7 @@ def render_markdown(report: dict, config: dict) -> str:
         else:
             why = f"The most serious C1–C4 findings are {worst} ({ids}), which sets the class."
     else:
-        why = "No C1–C4 finding is above minor, so the class is High."
+        why = "There are no C1–C4 findings, so the class is High."
     out += paragraph(
         f"{why} Workload is {scores['workload']} points over the C1–C4 findings; more work places "
         f"the measure lower within its class. C5 (non-technical) findings don't change the score "
@@ -251,7 +251,13 @@ def render_markdown(report: dict, config: dict) -> str:
         out.append("")
 
     verify = list(report.get("itemsToVerify", []))
-    verify += [f"{f['id']}: {f['finding']}" for f in findings if f["confidence"] == "unverified"]
+    # Add each unverified finding, unless the assessor's own items already name it by id.
+    named = " ".join(verify)
+    verify += [
+        f"{f['id']}: {f['finding']}"
+        for f in findings
+        if f["confidence"] == "unverified" and not re.search(rf"\b{re.escape(f['id'])}\b", named)
+    ]
     out += ["## Items to Verify", ""]
     if verify:
         for item in verify:
