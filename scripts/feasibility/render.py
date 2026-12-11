@@ -149,7 +149,6 @@ def _severity_rank(finding: dict) -> int:
 
 def reading_guide(config: dict, rubric: str, example: str = "052") -> list[str]:
     """The "Reading This Report" section. `rubric` is the relative path to rubric/."""
-    names = "; ".join(f"{c} {name}" for c, name in config["criteria"].items())
     out = ["## Reading This Report", ""]
     out += bullet(
         f"**Finding IDs** are `<measure>-<criterion>-<index>`. For example, {example}-C3-01 is the "
@@ -157,8 +156,10 @@ def reading_guide(config: dict, rubric: str, example: str = "052") -> list[str]:
         "criterion, so the same index in another measure is a different finding.",
         escape=False,
     )
-    out += bullet(f"**Criteria:** {names}. C5 is non-technical and doesn't change the score. "
-                  f"See [the criteria]({rubric}/criteria.md).", escape=False)
+    out.append(f"- **Criteria** (see [the criteria]({rubric}/criteria.md)):")
+    for c, name in config["criteria"].items():
+        note = " — non-technical; doesn't change the score" if c == "C5" else ""
+        out.append(f"  - {c} {name}{note}")
     out += bullet(
         "**Severity** runs trivial, minor, moderate, major, severe. **Score:** the most serious "
         "C1–C4 finding sets the class; more C1–C4 work places the measure lower within it. "

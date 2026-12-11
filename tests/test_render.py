@@ -186,6 +186,9 @@ class RenderMarkdownTests(unittest.TestCase):
         self.assertIn("[the criteria](../../rubric/criteria.md)", guide)
         self.assertIn("[severity and scoring](../../rubric/severity-and-scoring.md)", guide)
         self.assertIn("C1 Terminology (VSAC)", guide)
+        raw = self.md.split("## Reading This Report")[1].split("\n## ")[0]
+        self.assertIn("- **Criteria** (see [the criteria](../../rubric/criteria.md)):\n  - C1 Terminology (VSAC)\n", raw)
+        self.assertIn("  - C5 Other Concerns — non-technical; doesn't change the score\n", raw)
         self.assertIn("- **Finding IDs** are", guide)  # bold, not escaped
         self.assertNotIn("\\*", guide)
         self.assertLess(self.md.index("## Reading This Report"), self.md.index("## Header"))
