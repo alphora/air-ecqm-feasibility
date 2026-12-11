@@ -41,6 +41,6 @@ Each report records which specification file and year it was based on.
   normal. The exceptions are **spec extracts and per-measure working files**
   (`reports/work/`: extracts, terminology evidence, measure-list rows) and **converted
   spec text** (`inputs/specs-md/`, plain text since ADR-0010). The extracts and spec text
-  copy the criteria text and code lists word for word, so they are treated as source content and not committed. Anyone can rebuild
-  them from the PDFs with `/extract`. Final reports still cite specific codes and pages
-  as evidence.
+  copy the criteria text and code lists word for word, so they are treated as source
+  content and not committed. Anyone can rebuild them from the PDFs with `/extract`. Final
+  reports still cite specific codes and pages as evidence.
