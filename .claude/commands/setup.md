@@ -67,9 +67,9 @@ working on their computer, one step at a time. Reference: `docs/setup.md`.
    or `echo 'export ...'`), because that saves it in the shell history. Never ask
    them to paste the key into this chat, and if they do, tell them to create a new key
    in UTS. Remind them to **close the terminal and restart Claude Code** afterwards.
-10. **Check source documents:** list `inputs/specs/` for PDFs and `inputs/measure-list/`.
-   If empty, explain they must copy the files there from the official source (copy, no
-   symlinks on Windows) and that they are never committed.
+10. **Check source documents:** list `inputs/specs/` for PDFs and `inputs/measure-list/`
+   for the CSV. They come with the repository. If they are missing, the clone is
+   incomplete: tell the user to run `git pull` (or re-clone).
 11. **Run the tests:** `uv run pytest -q`.
 12. **Test VSAC** (only if the key is set):
     `uv run python scripts/vsac.py lookup http://snomed.info/sct 13645005`. A 401 means

@@ -13,7 +13,7 @@ this with you: once it is installed, open it in the project folder and type `/se
 | uv | Installs Python and the project's libraries |
 | A Claude account | Claude Code needs a Pro, Max, Ultra, Team, Enterprise or Console account |
 | A UMLS account and API key | Lets the tool check codes against VSAC (optional, recommended) |
-| Source documents | MIPS CQM specification PDFs and the measure list, from the official source |
+| Source documents | Included in the repository under `inputs/` (spec PDFs and the measure list) |
 
 Without a UMLS key the tool still runs, but terminology findings are marked
 `unverified` (see [ADR-0006](adr/0006-vsac-access.md)).
@@ -289,19 +289,20 @@ if ($env:VSAC_API_KEY) { "VSAC_API_KEY is set" } else { "VSAC_API_KEY is NOT set
 
 Restart Claude Code too, so it sees the new variable.
 
-## 9. Add Your Source Documents
+## 9. Check the Source Documents
 
-Get the MIPS CQM specification PDFs and the measure list spreadsheet from the official
-source. Copy them (do not use shortcuts or symlinks, which behave badly on Windows) into:
+The source documents come with the repository, so there is nothing to download:
 
 ```text
 inputs/
-├── specs/          # e.g. 2026_Measure_052_MIPSCQM.pdf
-└── measure-list/   # the measure list (.xlsx or .csv)
+├── specs/          # 2026 spec PDFs, e.g. 2026_Measure_052_MIPSCQM.pdf
+├── measure-list/   # the MIPS 2027 measure list (.xlsx and the .csv the scripts read)
+└── priority-mvp/   # the Priority MVP measures (.xlsx and .csv)
 ```
 
-These files are ignored by Git on purpose and must never be committed
-([ADR-0005](adr/0005-source-documents-not-in-repo.md)). See also `inputs/README.md`.
+If a newer official release comes out, replace the files in one commit and say which
+release it is ([ADR-0005](adr/0005-source-documents-not-in-repo.md), Update). See also
+`inputs/README.md`.
 
 ## 10. Verify the Install
 

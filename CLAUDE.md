@@ -20,7 +20,9 @@ criteria (C1 to C5) and gets a 0 to 100 score calculated from its findings. See
   `measure_info.py` (measure-list row), `score.py`, `check_extract.py`, and the
   `feasibility/` package
 - `.claude/commands/`: `/setup`, `/extract`, `/assess`
-- `inputs/`: user-supplied source documents (git-ignored)
+- `inputs/`: source documents, committed (ADR-0005 Update): `specs/` (PDFs and the
+  single-source XLSX), `measure-list/`, `priority-mvp/`. `specs-md/` is generated and
+  git-ignored
 - `reports/`: generated output, one folder per measure (`<number>-<short-name>/`) plus
   `summary.csv` and `summary.md`; `reports/work/` holds extracts
 - `tests/`: pytest tests
@@ -47,8 +49,10 @@ Spec PDFs are read with pypdf, not Docling (ADR-0010). Docling is an optional ex
 
 - **Never print, log, echo or write the `VSAC_API_KEY` value.** Check only whether it
   is set. Never put it in a file in the repo.
-- **Never commit or add anything from `inputs/`**, nor any source PDF or XLSX
-  (ADR-0005). By default do not stage, commit or push at all; show diffs and let the
+- **Source documents in `inputs/` are committed copies** (ADR-0005 Update). Don't edit
+  them. Replace them only with a newer official release, in its own commit. Never commit
+  `inputs/specs-md/` or `reports/work/`. By default do not stage, commit or push at all;
+  show diffs and let the
   user do it.
 - **Scores are calculated by `score.py` from findings. The AI never writes a score**
   (ADR-0004).

@@ -9,3 +9,7 @@
 *.png binary
 *.pdf binary
 *.xlsx binary
+
+# Source documents are kept byte-for-byte as published (no line-ending changes)
+inputs/measure-list/*.csv -text
+inputs/priority-mvp/*.csv -text

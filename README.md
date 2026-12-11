@@ -26,7 +26,7 @@ New here or stuck? Open Claude Code in this folder and type `/setup`.
 | `docs/` | Setup guide and architecture decision records (`docs/adr/`) |
 | `scripts/` | `convert_specs.py`, `parse_spec.py`, `render_page.py`, `vsac.py`, `score.py`, `build_skill_kbs.py` and supporting code |
 | `.claude/commands/` | Claude Code commands: `/setup`, `/extract`, `/assess` |
-| `inputs/` | Your source documents (not stored in the repo) |
+| `inputs/` | Source documents: spec PDFs (`specs/`), the measure list (`measure-list/`), Priority MVP measures (`priority-mvp/`) |
 | `reports/` | One folder per measure (`<number>-<short-name>/`), `summary.csv` and the roll-up report `summary.md`; working files in `reports/work/` |
 | `tests/` | Automated tests |
 
@@ -50,8 +50,8 @@ The last three lines install the pinned cqf-skills plugins and build their knowl
 `.\scripts\build-skill-kbs.ps1`). See
 [ADR-0011](docs/adr/0011-depend-on-cqf-skills.md).
 
-Then put the specification PDFs in `inputs/specs/` and the measure list in
-`inputs/measure-list/`, and run:
+The specification PDFs (`inputs/specs/`) and the measure list (`inputs/measure-list/`)
+come with the repository. Run:
 
 ```sh
 uv run python scripts/convert_specs.py

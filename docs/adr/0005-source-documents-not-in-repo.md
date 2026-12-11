@@ -1,6 +1,7 @@
 # ADR-0005: Keep Source Documents Out of the Repository
 
-- **Status:** Accepted
+- **Status:** Accepted. Updated 2026-12-11: the source documents are now committed (see
+  Update).
 - **Date:** 2026-12-10
 
 ## Context
@@ -44,3 +45,21 @@ Each report records which specification file and year it was based on.
   copy the criteria text and code lists word for word, so they are treated as source
   content and not committed. Anyone can rebuild them from the PDFs with `/extract`. Final
   reports still cite specific codes and pages as evidence.
+
+## Update (2026-12-11): Source Documents Are Committed
+
+At the project's request, the source documents are now committed so that every clone
+has the same inputs and a run can be repeated without fetching files separately:
+
+- `inputs/specs/`: the 2026 MIPS CQM specification PDFs (164 files, including the MIPS
+  CQM guide and training document) and `2026_MIPS_CQM_Single_Source.xlsx`.
+- `inputs/measure-list/`: the MIPS 2027 measure list for AIR review, as the original
+  `.xlsx` and the `.csv` export that `scripts/measure_info.py` reads. Only the `.csv`
+  belongs here, because the script reads every CSV in the folder.
+- `inputs/priority-mvp/`: the Priority MVP measures, `.xlsx` and `.csv`.
+
+The original concern still applies: these are copies, so a newer official release must
+replace them deliberately (in one commit, with the release noted in the message), and
+reports keep recording the spec file and year they used. Generated files are still not
+committed: `inputs/specs-md/` (text conversions) and `reports/work/` (extracts and
+working files) are rebuilt from the PDFs. The repository grows by about 46 MB.

@@ -5,14 +5,11 @@
 *.key
 secrets/
 
-# Source documents — supplied by each user, never committed
-# (spec PDFs, measure list spreadsheets, and anything placed in inputs/)
-*.pdf
-*.xlsx
-*.xls
+# Source documents (spec PDFs, measure lists) are committed under inputs/ since
+# 2026-12-11 (ADR-0005 Update). Generated text conversions are not: rebuild them with
+# scripts/convert_specs.py.
 *.zip
-inputs/*
-!inputs/README.md
+inputs/specs-md/
 
 # Spec extracts contain verbatim criteria text and code lists (ADR-0005); rebuild with /extract
 reports/work/
