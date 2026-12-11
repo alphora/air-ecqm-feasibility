@@ -1,0 +1,2 @@
+measure,title,status,overall,band,C1,C2,C3,C4,C5,trivial,minor,moderate,major,severe,unverified,specFile,aiModel,runDate
+052,Chronic Obstructive Pulmonary Disease (COPD): Spirometry Evaluation and Long-Acting Inhaled Bronchodilator Therapy,assessed,74,Moderate feasibility,72,80,53,90,77,3,5,10,2,0,1,2026_Measure_052_MIPSCQM.pdf,claude-sonnet-5-5,2026-12-10
