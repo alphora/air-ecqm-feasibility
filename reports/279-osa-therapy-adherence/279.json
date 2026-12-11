@@ -2,6 +2,7 @@
   "measure": {
     "number": "279",
     "title": "Sleep Apnea: Assessment of Adherence to Obstructive Sleep Apnea (OSA) Therapy",
+    "shortName": "OSA Therapy Adherence",
     "steward": "American Academy of Sleep Medicine",
     "scoringType": "proportion",
     "basis": "patient"

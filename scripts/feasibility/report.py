@@ -31,9 +31,45 @@ ReportValidator = validators.extend(Draft202012Validator, {"pattern": _ecma_patt
 SUMMARY_FILENAME = "summary.csv"
 
 
+SLUG_MAX = 40
+_REPORT_FILE = re.compile(r"^[0-9]{3}\.json$")
+_REPORT_FOLDER = re.compile(r"^[0-9]{3}-")
+
+
 def markdown_path(json_path: P) -> P:
-    """reports/052.json -> reports/052.md (same folder, any platform's path style)."""
+    """reports/052-x/052.json -> reports/052-x/052.md (same folder, any platform's path style)."""
     return json_path.with_suffix(".md")
+
+
+def slugify(text: str, max_len: int = SLUG_MAX) -> str:
+    """Lowercase kebab-case of letters and digits, cut at a word boundary to max_len.
+
+    Lowercase only, so folder names can't clash on case-insensitive file systems
+    (macOS, Windows).
+    """
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    out = ""
+    for w in words:
+        candidate = f"{out}-{w}" if out else w
+        if len(candidate) > max_len:
+            break
+        out = candidate
+    return out or (words[0][:max_len] if words else "")
+
+
+def short_name_slug(report: dict) -> str:
+    """The folder slug: from measure.shortName, else the first four words of the title."""
+    m = report["measure"]
+    if m.get("shortName"):
+        slug = slugify(m["shortName"])
+    else:
+        slug = slugify(" ".join(re.findall(r"[A-Za-z0-9]+", m.get("title", ""))[:4]))
+    return slug or "measure"
+
+
+def report_folder(reports_dir: P, report: dict) -> P:
+    """reports/<number>-<short-name>/ for a report."""
+    return reports_dir / f"{report['measure']['number']}-{short_name_slug(report)}"
 
 
 def summary_path(reports_dir: P) -> P:
@@ -41,8 +77,13 @@ def summary_path(reports_dir: P) -> P:
 
 
 def report_files(reports_dir: Path) -> list[Path]:
-    """Measure report JSON files in `reports_dir`, sorted by name."""
-    return sorted(p for p in reports_dir.glob("*.json") if p.is_file())
+    """Measure reports: reports/<n>-<short-name>/<n>.json, plus any new reports/<n>.json
+    not yet filed into a folder. Sorted by measure number, then path."""
+    found = [p for p in reports_dir.glob("*.json") if p.is_file() and _REPORT_FILE.match(p.name)]
+    for folder in reports_dir.iterdir() if reports_dir.is_dir() else []:
+        if folder.is_dir() and _REPORT_FOLDER.match(folder.name):
+            found += [p for p in folder.glob("*.json") if p.is_file() and _REPORT_FILE.match(p.name)]
+    return sorted(found, key=lambda p: (p.stem, str(p)))
 
 
 def load_json(path: Path) -> object:

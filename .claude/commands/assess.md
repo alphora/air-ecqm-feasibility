@@ -6,7 +6,10 @@ argument-hint: <measure number(s), e.g. 052 277 | all>
 # Assess Measure Feasibility
 
 Assess each measure in `$ARGUMENTS` (`all` means every `reports/work/*-extract.json`) and
-produce `reports/<n>.json` and `reports/<n>.md`.
+produce each measure's report folder, `reports/<n>-<short-name>/` with `<n>.json` and
+`<n>.md`. Assessors write a new report as `reports/<n>.json`. `scripts/score.py` moves it
+into its folder. To revise an existing report, edit it in its folder
+(`reports/<n>-*/<n>.json`).
 
 Read first: `rubric/criteria.md`, `rubric/severity-and-scoring.md`,
 `rubric/report-format.md`, `rubric/report.schema.json`, and ADRs 0004, 0007, 0008,
@@ -38,7 +41,9 @@ Read first: `rubric/criteria.md`, `rubric/severity-and-scoring.md`,
 ## 2. Assess: One Sub-Agent per Measure
 
 Run measures in parallel, one sub-agent each (model **sonnet**, effort **high**), with
-the brief below, filled in. The sub-agent writes only `reports/<n>.json`.
+the brief below, filled in. The sub-agent writes only `reports/<n>.json`. If the measure
+already has a folder (`reports/<n>-*/`), move the old report aside first or tell the user,
+so the measure doesn't end up with two reports.
 
 ### Assessment Brief
 
@@ -159,6 +164,8 @@ Findings without evidence are not allowed.
 **Output:** `reports/<n>.json`, valid against `rubric/report.schema.json`.
 
 - `status`: `assessed`.
+- `measure.shortName`: a 2–4 word name for the report folder, for example "COPD
+  Spirometry" or "OSA Therapy Adherence".
 - `environment`: `usQualityCore` `0.5.0`, `madie` `4.2.3`, `vsacAvailable` (from the
   terminology file), `aiModel` (your model id), `runDate` (today, YYYY-MM-DD),
   `cqfSkills` `<pinned commit>`.
@@ -181,7 +188,8 @@ blockers, items to verify, and anything you were unsure about.
 ## 3. Review: One Sub-Agent per Measure
 
 After each assessment, run a separate reviewer sub-agent (model **sonnet**, effort
-**medium**) that **did not write the report**. It reads `reports/<n>.json`, the same
+**medium**) that **did not write the report**. It reads the report (`reports/<n>.json`, or
+`reports/<n>-*/<n>.json` if it has been scored before), the same
 inputs and the rubric, and checks:
 
 - every finding's evidence (page numbers, codes, OIDs) against the extract, the
@@ -204,10 +212,10 @@ in the main session (or send it back to the assessor), then re-validate.
 
 ## 4. Score and Summarize
 
-1. Run `uv run python scripts/score.py`. It validates every `reports/*.json`,
-   calculates scores, writes `reports/<n>.md`, `reports/summary.csv` and
-   `reports/summary.md`, and exits 1
-   on any invalid report.
+1. Run `uv run python scripts/score.py`. It validates every report, calculates scores,
+   moves new reports into `reports/<n>-<short-name>/`, writes `<n>.md` there, writes
+   `reports/summary.csv` and `reports/summary.md` (with links to each report), and exits
+   1 on any invalid report.
 2. Show the user one table per run: measure, overall score, band, C1–C5 sub-scores,
    findings by severity, and the top blockers. List the reviewer issues and how each
    was resolved.

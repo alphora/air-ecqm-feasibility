@@ -21,6 +21,9 @@ def write(directory: Path, name: str, data) -> Path:
     return path
 
 
+FILED = "052-test-measure"  # folder for the helper report ("Test Measure")
+
+
 def run(argv):
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -43,11 +46,11 @@ class CliTests(unittest.TestCase):
         write(self.dir, "052.json", make_report(findings=[make_finding("C1-01", "moderate")]))
         code, out, _ = run([str(self.dir)])
         self.assertEqual(code, 0)
-        data = json.loads((self.dir / "052.json").read_text(encoding="utf-8"))
+        data = json.loads((self.dir / FILED / "052.json").read_text(encoding="utf-8"))
         self.assertEqual(data["scores"]["overall"], 78)  # moderate class: 79 − 19 × 8/150
         self.assertEqual(data["scores"]["byCriterion"]["C1"], 92)
-        self.assertTrue((self.dir / "052.md").is_file())
-        self.assertIn("# Measure 052", (self.dir / "052.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.dir / FILED / "052.md").is_file())
+        self.assertIn("# Measure 052", (self.dir / FILED / "052.md").read_text(encoding="utf-8"))
         rows = read_summary(self.dir)
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0], SUMMARY_COLUMNS)
@@ -56,7 +59,7 @@ class CliTests(unittest.TestCase):
         self.assertNotIn(b"\r\n", (self.dir / "summary.csv").read_bytes())  # LF on every OS
         summary_md = (self.dir / "summary.md").read_text(encoding="utf-8")
         self.assertIn("# Feasibility Summary", summary_md)
-        self.assertIn("| 052 |", summary_md)
+        self.assertIn("| [052](052-test-measure/052.md) |", summary_md)
         self.assertFalse((self.dir / "summary.json").exists())
 
     def test_ai_supplied_scores_overwritten(self):
@@ -64,7 +67,7 @@ class CliTests(unittest.TestCase):
         report["scores"] = {"overall": 5, "band": "Bogus", "byCriterion": {"C1": 1}}
         write(self.dir, "052.json", report)
         self.assertEqual(run([str(self.dir)])[0], 0)
-        data = json.loads((self.dir / "052.json").read_text(encoding="utf-8"))
+        data = json.loads((self.dir / FILED / "052.json").read_text(encoding="utf-8"))
         self.assertEqual(data["scores"]["overall"], 100)  # high class: 100 − 20 × 3/150 = 99.6
         self.assertEqual(data["scores"]["band"], "High feasibility")
         self.assertEqual(data["scores"]["byCriterion"]["C1"], 97)
@@ -78,9 +81,9 @@ class CliTests(unittest.TestCase):
         )
         write(self.dir, "052.json", report)
         self.assertEqual(run([str(self.dir)])[0], 0)
-        data = json.loads((self.dir / "052.json").read_text(encoding="utf-8"))
+        data = json.loads((self.dir / FILED / "052.json").read_text(encoding="utf-8"))
         self.assertNotIn("scores", data)
-        md = (self.dir / "052.md").read_text(encoding="utf-8")
+        md = (self.dir / FILED / "052.md").read_text(encoding="utf-8")
         self.assertIn("## Status", md)
 
     def test_invalid_report_left_unchanged_and_sibling_scored(self):
@@ -94,9 +97,10 @@ class CliTests(unittest.TestCase):
         self.assertFalse((self.dir / "052.md").exists())
         self.assertIn("INVALID 052.json", err)
         self.assertIn("$.findings[0].severity", err)
-        good = json.loads((self.dir / "053.json").read_text(encoding="utf-8"))
+        good = json.loads((self.dir / "053-good" / "053.json").read_text(encoding="utf-8"))
         self.assertIn("scores", good)
-        self.assertTrue((self.dir / "053.md").exists())
+        self.assertTrue((self.dir / "053-good" / "053.md").exists())
+        self.assertFalse((self.dir / "053.json").exists())
         rows = read_summary(self.dir)
         self.assertEqual([r[0] for r in rows[1:]], ["053"])
 
@@ -138,11 +142,61 @@ class CliTests(unittest.TestCase):
     def test_idempotent(self):
         write(self.dir, "052.json", make_report(findings=[make_finding()]))
         run([str(self.dir)])
-        first = (self.dir / "052.json").read_text(encoding="utf-8")
-        md1 = (self.dir / "052.md").read_text(encoding="utf-8")
+        first = (self.dir / FILED / "052.json").read_text(encoding="utf-8")
+        md1 = (self.dir / FILED / "052.md").read_text(encoding="utf-8")
         self.assertEqual(run([str(self.dir)])[0], 0)
-        self.assertEqual((self.dir / "052.json").read_text(encoding="utf-8"), first)
-        self.assertEqual((self.dir / "052.md").read_text(encoding="utf-8"), md1)
+        self.assertEqual((self.dir / FILED / "052.json").read_text(encoding="utf-8"), first)
+        self.assertEqual((self.dir / FILED / "052.md").read_text(encoding="utf-8"), md1)
+
+    def test_new_report_is_filed_into_its_folder(self):
+        write(self.dir, "052.json", make_report(measure={"number": "052", "title": "T", "shortName": "COPD Spirometry"}))
+        self.assertEqual(run([str(self.dir)])[0], 0)
+        self.assertFalse((self.dir / "052.json").exists())
+        self.assertTrue((self.dir / "052-copd-spirometry" / "052.json").is_file())
+        self.assertTrue((self.dir / "052-copd-spirometry" / "052.md").is_file())
+
+    def test_stale_top_level_markdown_removed(self):
+        write(self.dir, "052.json", make_report())
+        (self.dir / "052.md").write_text("old", encoding="utf-8")
+        run([str(self.dir)])
+        self.assertFalse((self.dir / "052.md").exists())
+
+    def test_folder_renamed_when_short_name_changes(self):
+        write(self.dir, "052.json", make_report())
+        run([str(self.dir)])
+        path = self.dir / FILED / "052.json"
+        report = json.loads(path.read_text(encoding="utf-8"))
+        report["measure"]["shortName"] = "New Name"
+        path.write_text(json.dumps(report), encoding="utf-8")
+        self.assertEqual(run([str(self.dir)])[0], 0)
+        self.assertFalse((self.dir / FILED).exists())  # empty old folder removed
+        self.assertTrue((self.dir / "052-new-name" / "052.json").is_file())
+        self.assertTrue((self.dir / "052-new-name" / "052.md").is_file())
+
+    def test_duplicate_reports_for_one_measure_are_invalid(self):
+        write(self.dir, "052.json", make_report())
+        (self.dir / "052-other").mkdir()
+        write(self.dir / "052-other", "052.json", make_report())
+        code, _, err = run([str(self.dir)])
+        self.assertEqual(code, 1)
+        self.assertIn("more than one report for measure 052", err)
+        self.assertTrue((self.dir / "052.json").exists())  # nothing moved
+
+    def test_work_folder_and_other_files_ignored(self):
+        (self.dir / "work").mkdir()
+        write(self.dir / "work", "052-extract.json", {"x": 1})
+        write(self.dir, "notes.json", {"x": 1})
+        code, out, _ = run([str(self.dir)])
+        self.assertEqual(code, 0)
+        self.assertIn("Scored 0 report(s)", out)
+
+    def test_summary_links_to_measure_reports(self):
+        write(self.dir, "052.json", make_report(findings=[make_finding()]))
+        run([str(self.dir)])
+        summary = (self.dir / "summary.md").read_text(encoding="utf-8")
+        self.assertIn(f"| [052]({FILED}/052.md) |", summary)
+        md = (self.dir / FILED / "052.md").read_text(encoding="utf-8")
+        self.assertIn("[Back to the summary](../summary.md)", md)
 
 
 if __name__ == "__main__":

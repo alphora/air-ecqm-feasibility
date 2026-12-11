@@ -21,7 +21,8 @@ criteria (C1 to C5) and gets a 0 to 100 score calculated from its findings. See
   `feasibility/` package
 - `.claude/commands/`: `/setup`, `/extract`, `/assess`
 - `inputs/`: user-supplied source documents (git-ignored)
-- `reports/`: generated output; `reports/work/` holds extracts
+- `reports/`: generated output, one folder per measure (`<number>-<short-name>/`) plus
+  `summary.csv` and `summary.md`; `reports/work/` holds extracts
 - `tests/`: pytest tests
 
 ## Running Things

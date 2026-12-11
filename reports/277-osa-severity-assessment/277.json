@@ -2,6 +2,7 @@
   "measure": {
     "number": "277",
     "title": "Sleep Apnea: Severity Assessment at Initial Diagnosis",
+    "shortName": "OSA Severity Assessment",
     "steward": "American Academy of Sleep Medicine (AASM)",
     "scoringType": "proportion",
     "basis": "episode"

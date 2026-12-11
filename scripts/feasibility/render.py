@@ -123,7 +123,7 @@ def _severity_rank(finding: dict) -> int:
 
 def render_markdown(report: dict, config: dict) -> str:
     m, src, env = report["measure"], report["source"], report["environment"]
-    out: list[str] = [f"# Measure {m['number']}: {m['title']}", ""]
+    out: list[str] = [f"# Measure {m['number']}: {m['title']}", "", "[Back to the summary](../summary.md)", ""]
 
     out += ["## Header", ""]
     out += table(
@@ -293,9 +293,18 @@ def summary_row(report: dict) -> dict:
     return {col: row.get(col, "") for col in SUMMARY_COLUMNS}
 
 
-def render_summary(reports: list[dict], config: dict) -> str:
+def render_summary(reports: list[dict], config: dict, links: dict[str, str] | None = None) -> str:
     """The roll-up report, reports/summary.md: assessed measures ranked by score, blocked
-    measures pulled out into their own section, and measures with no specification."""
+    measures pulled out into their own section, and measures with no specification.
+
+    `links` maps a measure number to its Markdown report, relative to the summary
+    (forward slashes). Linked measure numbers make the summary easy to navigate.
+    """
+    links = links or {}
+
+    def measure_cell(r: dict) -> str:
+        n = r["measure"]["number"]
+        return f"[{n}]({links[n]})" if n in links else n
     assessed = [r for r in reports if r["status"] == "assessed"]
     blocked = [r for r in assessed if r["scores"]["blockedBy"]]
     ranked = sorted(
@@ -323,7 +332,7 @@ def render_summary(reports: list[dict], config: dict) -> str:
             ["Measure", "Title", "Score", "Class", "Set by", "Workload", "Flags"],
             [
                 [
-                    r["measure"]["number"],
+                    measure_cell(r),
                     r["measure"]["title"],
                     r["scores"]["overall"],
                     r["scores"]["band"],
@@ -349,7 +358,7 @@ def render_summary(reports: list[dict], config: dict) -> str:
         for r in sorted(blocked, key=lambda r: r["measure"]["number"]):
             by_id = {f["id"]: f for f in r["findings"]}
             reason = "; ".join(f"{i}: {first_sentence(by_id[i]['finding'])}" for i in r["scores"]["blockedBy"])
-            rows.append([r["measure"]["number"], r["measure"]["title"], r["scores"]["overall"], r["scores"]["band"], reason])
+            rows.append([measure_cell(r), r["measure"]["title"], r["scores"]["overall"], r["scores"]["band"], reason])
         out += table(["Measure", "Title", "Technical score", "Class", "Blocked by"], rows)
     else:
         out.append("None.")
@@ -359,7 +368,7 @@ def render_summary(reports: list[dict], config: dict) -> str:
     if missing:
         out += table(
             ["Measure", "Title", "Reason"],
-            [[r["measure"]["number"], r["measure"]["title"], "No specification document available"] for r in missing],
+            [[measure_cell(r), r["measure"]["title"], "No specification document available"] for r in missing],
         )
     else:
         out.append("None.")

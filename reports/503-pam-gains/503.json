@@ -2,6 +2,7 @@
   "measure": {
     "number": "503",
     "title": "Gains in Patient Activation Measure (PAM) Scores at 12 Months",
+    "shortName": "PAM Gains",
     "scoringType": "proportion",
     "basis": "patient"
   },

@@ -27,6 +27,12 @@
         "title": {
           "type": "string"
         },
+        "shortName": {
+          "description": "A 2–4 word name for the report folder, e.g. 'COPD Spirometry'. The folder is reports/<number>-<short-name-in-kebab-case>/.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
         "steward": {
           "type": "string"
         },

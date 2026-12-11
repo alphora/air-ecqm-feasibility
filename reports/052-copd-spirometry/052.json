@@ -2,6 +2,7 @@
   "measure": {
     "number": "052",
     "title": "Chronic Obstructive Pulmonary Disease (COPD): Spirometry Evaluation and Long-Acting Inhaled Bronchodilator Therapy",
+    "shortName": "COPD Spirometry",
     "steward": "American Thoracic Society (ATS)",
     "scoringType": "proportion",
     "basis": "patient"

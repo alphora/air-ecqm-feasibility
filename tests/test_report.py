@@ -10,6 +10,9 @@ from feasibility.report import (  # noqa: E402
     check_consistency,
     check_report,
     markdown_path,
+    report_folder,
+    short_name_slug,
+    slugify,
     summary_path,
 )
 from helpers import load_schema, make_finding, make_no_spec_report, make_report  # noqa: E402
@@ -153,6 +156,56 @@ class PathTests(unittest.TestCase):
 
     def test_markdown_suffix_only_replaced(self):
         self.assertEqual(markdown_path(PurePosixPath("/a/b.c/052.json")).name, "052.md")
+
+
+class FolderNameTests(unittest.TestCase):
+    def report(self, **measure):
+        return {"measure": {"number": "052", "title": "Chronic Obstructive Pulmonary Disease (COPD): Spirometry", **measure}}
+
+    def test_slugify(self):
+        cases = {
+            "COPD Spirometry": "copd-spirometry",
+            "  OSA: Therapy / Adherence!! ": "osa-therapy-adherence",
+            "PAM Gains (12 months)": "pam-gains-12-months",
+            "Ünïcode café": "n-code-caf",
+            "": "",
+        }
+        for text, expected in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(slugify(text), expected)
+
+    def test_slugify_cuts_at_word_boundary(self):
+        out = slugify("alpha beta gamma delta epsilon zeta eta theta iota", max_len=20)
+        self.assertEqual(out, "alpha-beta-gamma")
+        self.assertLessEqual(len(out), 20)
+        self.assertEqual(slugify("x" * 50, max_len=10), "x" * 10)
+
+    def test_short_name_preferred(self):
+        self.assertEqual(short_name_slug(self.report(shortName="COPD Spirometry")), "copd-spirometry")
+
+    def test_title_fallback_uses_first_four_words(self):
+        self.assertEqual(short_name_slug(self.report()), "chronic-obstructive-pulmonary-disease")
+
+    def test_empty_names_fall_back_to_measure(self):
+        self.assertEqual(short_name_slug(self.report(title="", shortName="!!!")), "measure")
+
+    # | Platform          | reports_dir                 | report_folder                               |
+    # | ----------------- | --------------------------- | ------------------------------------------- |
+    # | macOS/Linux       | /home/u/repo/reports        | /home/u/repo/reports/052-copd-spirometry    |
+    # | Windows backslash | C:\Users\u\repo\reports       | C:\Users\u\repo\reports\052-copd-spirometry  |
+    # | Windows forward   | C:/Users/u/repo/reports     | C:\Users\u\repo\reports\052-copd-spirometry  |
+    def test_report_folder_posix(self):
+        got = report_folder(PurePosixPath("/home/u/repo/reports"), self.report(shortName="COPD Spirometry"))
+        self.assertEqual(got, PurePosixPath("/home/u/repo/reports/052-copd-spirometry"))
+
+    def test_report_folder_windows_backslash(self):
+        got = report_folder(PureWindowsPath(r"C:\Users\u\repo\reports"), self.report(shortName="COPD Spirometry"))
+        self.assertEqual(got, PureWindowsPath(r"C:\Users\u\repo\reports\052-copd-spirometry"))
+
+    def test_report_folder_windows_forward_slash(self):
+        got = report_folder(PureWindowsPath("C:/Users/u/repo/reports"), self.report(shortName="COPD Spirometry"))
+        self.assertEqual(got, PureWindowsPath(r"C:\Users\u\repo\reports\052-copd-spirometry"))
+        self.assertEqual(got.name, "052-copd-spirometry")
 
 
 if __name__ == "__main__":

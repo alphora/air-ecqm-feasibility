@@ -1,17 +1,24 @@
 # Report Format
 
-Each measure gets two files in `reports/`:
+Each measure gets its own folder, `reports/<number>-<short-name>/` (for example
+`reports/052-copd-spirometry/`), named from `measure.shortName` in lowercase kebab-case,
+or from the first words of the title if there is no short name. It holds two files:
 
-- `<measure>.json` — the findings, in the structure defined by
+- `<number>.json` — the findings, in the structure defined by
   [`report.schema.json`](report.schema.json). This is the source of truth.
-- `<measure>.md` — a readable report generated from the JSON.
+- `<number>.md` — a readable report generated from the JSON, with a link back to the
+  summary.
+
+A new report written as `reports/<number>.json` is moved into its folder by
+`scripts/score.py`, which also renames the folder if the short name changes.
 
 Two roll-up files cover all measures:
 
 - `reports/summary.csv` has one row per measure: the score, the class (band), the
   findings that set the class, the workload, the flags, the blocking findings, the
   sub-scores and the number of findings at each severity.
-- `reports/summary.md` is the roll-up report. It ranks the measures by score, lists
+- `reports/summary.md` is the roll-up report, with each measure number linked to its
+  report. It ranks the measures by score, lists
   measures **blocked by non-technical issues** in a separate section, and lists measures
   with no specification.
 
