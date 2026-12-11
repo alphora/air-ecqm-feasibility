@@ -381,7 +381,7 @@
       "id": "C3-01",
       "criterion": "C3",
       "severity": "major",
-      "finding": "Criteria 2 includes only symptomatic patients (quality-data code M1218: dyspnea, cough/sputum, wheezing; the list is 'e.g.'). The symptom set is open-ended and a clinician judgement, no time rule is stated (at the encounter? ever?), and symptoms are usually in free-text notes rather than structured data, so a new symptom value set, a capture route and a timing rule all have to be defined. M1218 is not in any VSAC value set. US Quality Core maps QDM Symptom to Simple Observation (code in value[x], effective[x] for timing), which gives the data shape, but a search of the cql:cms-qmd Pattern Index for symptom, spirometry or pulmonary patterns found none, and no existing eCQM logic for a symptom-driven denominator was identified.",
+      "finding": "Criteria 2 includes only symptomatic patients (quality-data code M1218: dyspnea, cough/sputum, wheezing; the list is 'e.g.'). The symptom set is open-ended and a clinician judgement, and no time rule is stated (at the encounter? ever?), so the CQL cannot decide who is symptomatic without a steward definition of the symptoms and their timing.",
       "evidence": [
         {
           "type": "spec",
@@ -404,14 +404,14 @@
           "note": "no matching pattern found"
         }
       ],
-      "recommendation": "Define the symptom value set, the data element (Simple Observation or Condition) and a timing rule (for example documented at or before the encounter) with the steward; plan for structured symptom capture.",
+      "recommendation": "Define the symptom list (a symptom value set) and a timing rule (for example documented at or before the encounter) with the steward.",
       "confidence": "inferred"
     },
     {
       "id": "C3-02",
       "criterion": "C3",
       "severity": "moderate",
-      "finding": "The spirometry criterion has an open-ended lookback: results 'can take place before the performance period' and there is no stated limit except the five-year note for the exception. The CQL must take the most recent FEV1/FVC result on or before the encounter, test < 70%, and use it both for the Criteria 1 numerator and the Criteria 2 denominator. The timings in the spec differ: M1216 (performance not met) speaks of results documented 'during the encounter', while the numerator allows documentation before the performance period. This is routine timing logic, and cql:cms-qmd has a Clinical Result retrieve pattern but no lookback-specific pattern; no published eCQM with an airflow-obstruction threshold on spirometry was identified (not searched exhaustively).",
+      "finding": "The spirometry criterion has an open-ended lookback: results 'can take place before the performance period' and there is no stated limit except the five-year note for the exception. The CQL must take the most recent FEV1/FVC result on or before the encounter, test < 70%, and use it both for the Criteria 1 numerator and the Criteria 2 denominator. The timings in the spec differ: M1216 (performance not met) speaks of results documented 'during the encounter', while the numerator allows documentation before the performance period. This is a known timing pattern (most recent result on or before the encounter): cql:cms-qmd has a Clinical Result retrieve pattern but no lookback-specific pattern, so it stays moderate, routine logic once the steward confirms the rule; also no published eCQM with an airflow-obstruction threshold on spirometry was identified (not searched exhaustively).",
       "evidence": [
         {
           "type": "spec",
@@ -446,7 +446,7 @@
       "id": "C3-03",
       "criterion": "C3",
       "severity": "moderate",
-      "finding": "The M1213 exception is derived: no documented spirometry with FEV1/FVC < 70% within five years of the encounter and the current result >= 70%. It needs two spirometry conditions (history and current) evaluated at the date of the encounter, in an exception population evaluated per encounter, ahead of 'Performance Not Met'. The note ties the five-year window only to this exception, so how it interacts with the unlimited lookback for the numerator (C3-02) needs a definition. No cql:cms-qmd pattern for a derived, lookback-based exception was found; only the Clinical Result retrieve pattern applies. MADiE's population rules (Denominator Exception removed when in the Numerator) give the order.",
+      "finding": "The M1213 exception is derived: no documented spirometry with FEV1/FVC < 70% within five years of the encounter and the current result >= 70%. It needs two spirometry conditions (history and current) evaluated at the date of the encounter, in an exception population evaluated per encounter, ahead of 'Performance Not Met'. The note ties the five-year window only to this exception, so how it interacts with the unlimited lookback for the numerator (C3-02) needs a definition. No cql:cms-qmd pattern for a derived, lookback-based exception was found; only the Clinical Result retrieve pattern applies, so it is moderate: two known lookback timing tests, routine logic once the steward defines the five-year interaction. MADiE's population rules (Denominator Exception removed when in the Numerator) give the order.",
       "evidence": [
         {
           "type": "spec",
@@ -475,7 +475,7 @@
       "id": "C3-04",
       "criterion": "C3",
       "severity": "moderate",
-      "finding": "'Prescribed' includes a medication ordered before an encounter in the performance period, as long as it is prescribed (assessed) at an encounter in the period. A MedicationRequest does not record being 'prescribed at an encounter' unless linked through MedicationRequest.encounter or an authored date; ongoing prescriptions carried on from before the encounter need a rule such as active at the encounter date. The CMS QMD medication patterns cover medication orders and active medications but do not give this 'prescribed at an encounter' rule.",
+      "finding": "'Prescribed' includes a medication ordered before an encounter in the performance period, as long as it is prescribed (assessed) at an encounter in the period. A MedicationRequest does not record being 'prescribed at an encounter' unless linked through MedicationRequest.encounter or an authored date; ongoing prescriptions carried on from before the encounter need a rule such as active at the encounter date. The CMS QMD medication patterns cover medication orders and active medications but do not give this exact rule, but it is moderate: it combines two known patterns (order at the encounter, active at the encounter) once the steward confirms the definition.",
       "evidence": [
         {
           "type": "spec",
@@ -505,7 +505,7 @@
       "id": "C3-05",
       "criterion": "C3",
       "severity": "moderate",
-      "finding": "The measure is submitted per patient (patient-process, at least once per performance period, with the most advantageous quality data code used if submitted more than once), but eligibility, exceptions and the prescription are tied to a denominator-eligible encounter date. An eCQM has no 'most advantageous submission'; it needs a rule for which encounter the patient is evaluated at (first, last or any qualifying visit) and how exceptions on one encounter relate to another. A search of the cql:cms-qmd Pattern Index for patient-based or episode patterns found no pattern for patient-level reporting built from qualifying encounters, so this is a design decision.",
+      "finding": "The measure is submitted per patient (patient-process, at least once per performance period, with the most advantageous quality data code used if submitted more than once), but eligibility, exceptions and the prescription are tied to a denominator-eligible encounter date. An eCQM has no 'most advantageous submission'; it needs a rule for which encounter the patient is evaluated at (first, last or any qualifying visit) and how exceptions on one encounter relate to another. A search of the cql:cms-qmd Pattern Index for patient-based or episode patterns found no pattern for patient-level reporting built from qualifying encounters, so this is a design decision; it stays moderate because the options (first, last, most recent qualifying encounter) are known and routine once the steward picks one.",
       "evidence": [
         {
           "type": "spec",

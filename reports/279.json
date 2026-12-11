@@ -113,7 +113,7 @@
       "id": "C1-04",
       "criterion": "C1",
       "severity": "moderate",
-      "finding": "Replace G8851 (performance met) and G8855 (performance not met) with a coded adherence-assessment observation. Both are quality-data codes with no VSAC value set (0 found). G8851 stands for the clinical fact that adherence to therapy was assessed in the year, and an eCQM needs a coded observation for it (for example a LOINC or SNOMED CT code for a PAP adherence or usage assessment). The spec names no such code. No VSAC search for one was run: scripts/vsac.py can look up a code, expand a value set or list value sets for a code, but has no text search. G8855 is the residual (denominator, not met, no exception) and needs no code of its own. Group treated as one issue.",
+      "finding": "Replace G8851 (performance met) and G8855 (performance not met) with a coded adherence-assessment observation. Both are quality-data codes with no VSAC value set (0 found). G8851 stands for the clinical fact that adherence to therapy was assessed in the year, and an eCQM needs a coded observation for it. VSAC searches show a split. Objective adherence has LOINC device-usage codes: 69988-4 (PAP device usage per 24 hours) and 69989-2 (PAP device usage, 1-month mean). Self-reported adherence has only general SNOMED CT concepts, such as 7058009 Noncompliance with treatment and 711033003 Reinforcement of adherence to treatment regimen, and no PAP-specific adherence concept, so it needs a design decision (use a general concept, use a LOINC question, or ask for a new code). G8855 is the residual (denominator, not met, no exception) and needs no code of its own. Group treated as one issue.",
       "evidence": [
         {
           "type": "spec",
@@ -135,10 +135,35 @@
           "type": "code",
           "ref": "G8855",
           "note": "Adherence to therapy was not assessed ..., reason not given; 0 value sets"
+        },
+        {
+          "type": "code",
+          "ref": "LOINC 69988-4",
+          "note": "Positive airway pressure device usage:Time:24H:^Patient:Qn (found by vsac.py search 'positive airway pressure usage' --system LOINC)"
+        },
+        {
+          "type": "code",
+          "ref": "LOINC 69989-2",
+          "note": "Positive airway pressure device usage:Time:1Mo^mean:^Patient:Qn (same search)"
+        },
+        {
+          "type": "code",
+          "ref": "SNOMED CT 7058009",
+          "note": "Noncompliance with treatment (general, finding); found by search 'noncompliance with treatment' --system SNOMED"
+        },
+        {
+          "type": "other",
+          "ref": "vsac.py search 'adherence to treatment' --system SNOMED",
+          "note": "2 hits, both general (711033003 reinforcement of adherence, 98241000119103 history of partial adherence); none PAP-specific"
+        },
+        {
+          "type": "other",
+          "ref": "vsac.py search 'positive airway pressure' --system SNOMED",
+          "note": "41 hits (--limit is not supported, so no limit was applied); equipment, procedure and dependence concepts only, no adherence or usage-assessment concept"
         }
       ],
-      "recommendation": "Choose and publish an adherence-assessment observation value set (LOINC and/or SNOMED CT). Treat performance not met as the residual.",
-      "confidence": "inferred"
+      "recommendation": "Use LOINC 69988-4 or 69989-2 for objective PAP usage. Decide how self-reported adherence is coded (a general SNOMED CT concept, a LOINC question, or a requested new code) and publish the adherence-assessment value set. Treat performance not met as the residual.",
+      "confidence": "verified"
     },
     {
       "id": "C1-05",
@@ -414,7 +439,7 @@
       "id": "C5-01",
       "criterion": "C5",
       "severity": "major",
-      "finding": "The objective adherence data the measure prefers (CPAP usage downloads) is held in manufacturer or DME telemonitoring portals, and the prescription is often written or filled through a DME supplier, not in the clinician's EHR. The measure does not require data to flow into the EHR, and adherence 'documentation' may be a free-text note. An eCQM can only count what is structured in the EHR, so structured capture or an interface from those systems is a prerequisite. This is a workflow and data-source concern outside the model and tooling.",
+      "finding": "The objective adherence data the measure prefers (CPAP usage downloads) is held in manufacturer or DME telemonitoring portals, and the prescription is often written or filled through a DME supplier, not in the clinician's EHR. The measure does not require data to flow into the EHR, and adherence 'documentation' may be a free-text note. An eCQM can only count what is structured in the EHR, so structured capture or an interface from those systems is a prerequisite. This is a workflow and data-source concern outside the model and tooling. The technical work of structured capture is charged in C1-04 and C2-04; this finding covers only where the data lives (portals and DME systems).",
       "evidence": [
         {
           "type": "spec",
@@ -433,8 +458,8 @@
     {
       "id": "C5-02",
       "criterion": "C5",
-      "severity": "moderate",
-      "finding": "The measure is copyrighted by the AASM, and its text allows reproduction 'without modification' for noncommercial use and says the AASM is not responsible for use 'outside of the AASM registry'. Converting it to a FHIR eCQM modifies it, so a steward agreement is needed. The spec also warns that a CPT licence is needed for CPT codes, which affects the encounter value set.",
+      "severity": "major",
+      "finding": "The measure is copyrighted by the AASM, and its text allows reproduction only 'without modification' and for noncommercial purposes (p. 4). Converting it to a FHIR eCQM modifies it, so permission is needed, but nothing forbids eCQM use. A CPT licence is also needed for CPT codes.",
       "evidence": [
         {
           "type": "spec",
@@ -582,7 +607,6 @@
     }
   ],
   "itemsToVerify": [
-    "Whether a LOINC or SNOMED CT code exists for a PAP adherence or usage assessment (C1-04); no VSAC search was run because scripts/vsac.py has no text search.",
     "Whether the US Quality Core Negation Reason value set already contains the spec's five exception reasons (C1-05); the binding is extensible, but the value set's members are not in the usqualitycore skill.",
     "Whether published eCQMs or dQMs contain similar 'therapy then adherence assessed' logic (C3-04); none were opened in this run.",
     "How often EHRs hold CPAP usage or adherence as structured data versus free text, and whether DME orders appear in the clinician's EHR (C5-01, C2-03).",
@@ -605,7 +629,8 @@
     ],
     "workload": 79,
     "flags": [
-      "C5-01"
+      "C5-01",
+      "C5-02"
     ],
     "blockedBy": [],
     "byCriterion": {
@@ -613,7 +638,7 @@
       "C2": 74,
       "C3": 78,
       "C4": 99,
-      "C5": 76
+      "C5": 69
     }
   }
 }

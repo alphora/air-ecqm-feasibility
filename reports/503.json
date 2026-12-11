@@ -21,7 +21,7 @@
     "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
   },
   "status": "assessed",
-  "summary": "This measure asks whether patients aged 14 and older gained at least 3 points (and, as a second rate, at least 6 points) on the Patient Activation Measure (PAM) survey between a baseline and a follow-up score taken 4 to 12 months later. The patient, visit and diagnosis data all fit US Quality Core, and a survey-observation profile exists for the PAM scores. The hard parts are outside the data model: the PAM is a licensed, proprietary survey that most EHRs do not collect today, so a Phreesia-style portal or similar feed would have to supply scores, and the spec's 25% and 50-patient reporting thresholds apply to a clinician's whole panel rather than to a single patient. All the result and exception codes (M1343 to M1349, M1384, M1385, M1474 to M1478) are reporting codes that must be replaced by PAM score observations and ICD-10-CM value sets. MADiE can probably hold this as two scored groups, but no similar logic was found in the CMS QMD guidance for the score-change pairing, which needs careful design.",
+  "summary": "This measure asks whether patients aged 14 and older gained at least 3 points (and, as a second rate, at least 6 points) on the Patient Activation Measure (PAM) survey between a baseline and a follow-up score taken 4 to 12 months later. The patient, visit and diagnosis data all fit US Quality Core, and a survey-observation profile exists for the PAM scores. The hard parts are outside the data model: the PAM is a licensed, proprietary survey that most EHRs do not collect today, so a Phreesia-style portal or similar feed would have to supply scores, and the spec's 25% and 50-patient reporting thresholds apply to a clinician's whole panel rather than to a single patient. All the result and exception codes (M1343 to M1349, M1384, M1385, M1474 to M1478) are reporting codes that must be replaced by PAM score observations and ICD-10-CM value sets. MADiE can probably hold this as two scored groups, and the score-change logic is a moderate design task: the spec defines the baseline and follow-up pairing (pp. 6 and 8) except for SC1, no change-score pattern was found in cms-qmd, and generic CQL date and arithmetic logic is enough.",
   "findings": [
     {
       "id": "C1-01",
@@ -144,7 +144,7 @@
       "id": "C1-05",
       "criterion": "C1",
       "severity": "moderate",
-      "finding": "The spec gives no code for the PAM instrument, its 10- or 13-item forms, the 0-100 score or the four activation levels. An eCQM needs coded observation concepts (normally LOINC) for the PAM-10 and PAM-13 total scores and the level so the baseline and follow-up scores can be retrieved. Whether LOINC has these concepts was not checked: scripts/vsac.py looks up by code, not by text, and no PAM LOINC code is known to this run, so no lookup was possible. If none exist, new codes would have to be requested, which would raise this to major.",
+      "finding": "The spec gives no code for the PAM instrument, its 10- or 13-item forms, the 0-100 score or the four activation levels. An eCQM needs coded observation concepts so the baseline and follow-up scores can be retrieved. A LOINC search (scripts/vsac.py search 'patient activation measure', LOINC, limit 20) found PAM total-score codes: 86933-9 (PAM-13) and 86946-1 (PAM-10), plus parent variants 87675-5 (PAM-13) and 87689-6 (PAM-10) and caregiver variants 87703-5 (PAM-13) and 87704-3 (PAM-10); all resolve in VSAC. Searches for 'activation level' and 'patient activation measure level' found no PAM activation-level or cut-point codes, so the four levels have no LOINC code. The score codes cover the change-score logic, so this stays moderate; the levels matter only for the exception that uses 'PAM Level 4 at baseline' (see C2-02 for the missing cut points).",
       "evidence": [
         {
           "type": "spec",
@@ -152,13 +152,13 @@
           "page": 1
         },
         {
-          "type": "other",
-          "ref": "reports/work/503-terminology.json",
-          "note": "Contains no entry for any PAM concept; spec lists none to look up"
+          "type": "code",
+          "ref": "LOINC 86933-9, 86946-1, 87675-5, 87689-6, 87703-5, 87704-3",
+          "note": "Found by vsac.py search 'patient activation measure' --system LOINC --limit 20; display names are the PAM-13 / PAM-10 total scores for patient, parent and caregiver. No activation-level or cut-point codes found"
         }
       ],
-      "recommendation": "Search LOINC for PAM-10 and PAM-13 panel, score and level codes, then check them against VSAC.",
-      "confidence": "unverified"
+      "recommendation": "Use 86933-9 and 86946-1 for the patient PAM-13 and PAM-10 scores; confirm with the steward whether parent and caregiver forms (87675-5, 87689-6, 87703-5, 87704-3) are in scope, and decide how to represent activation level (derive from score).",
+      "confidence": "verified"
     },
     {
       "id": "C2-01",
@@ -264,14 +264,14 @@
     {
       "id": "C3-01",
       "criterion": "C3",
-      "severity": "major",
-      "finding": "The core logic is a change over time between two patient-reported scores, and no similar logic was found in the CMS QMD guidance. The CQL must: find a follow-up score in the performance period; find a baseline score 4 to 12 months earlier (the baseline can come from the prior performance year, so the data window extends before the measurement period); decide which baseline to use when several qualify (the spec says the earliest score within 4 to 12 months before the follow-up, for SC2 and SC3, but is silent on pairing for SC1 and on several follow-ups); then compare the score change with 3 and 6 points. The interval and difference arithmetic is plain CQL; the baseline/follow-up pairing and the change score have no pattern to follow. Risk adjustment: the spec describes none (low-activation patients are not penalized because they have more room to gain), so none is needed.",
+      "severity": "moderate",
+      "finding": "The core logic is a change over time between two patient-reported scores. The CQL must: find the follow-up score (spec p. 6 and p. 8: the most recent PAM score in the performance period); find the baseline score (the earliest PAM score 4 to 12 months before that follow-up, so the data window extends into the prior year); then compare the score change with 3 and 6 points. The spec defines this pairing for the follow-up and baseline; only the SC1 pairing is still open. No change-score pattern was found in cms-qmd, and CMS2's CQL wasn't opened. Generic CQL date and arithmetic logic is enough. Rated moderate because a design decision is needed (the SC1 pairing, and a baseline taken in the prior year), and known CQL techniques cover it. Risk adjustment: the spec describes none (low-activation patients are not penalized because they have more room to gain), so none is needed.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Numerator instructions, follow-up definition, PAM-PM change score definition",
-          "page": 4,
-          "note": "Also pages 6 and 8"
+          "ref": "Numerator instructions, follow-up definition, PAM-PM change score definition; most recent PAM score is the follow-up, baseline is the earliest PAM score 4 to 12 months before it",
+          "page": "6, 8",
+          "note": "Also page 4 (numerator instructions)"
         },
         {
           "type": "spec",
@@ -281,10 +281,10 @@
         {
           "type": "other",
           "ref": "cql:cms-qmd resources/pages/*.md and libraries/README.md",
-          "note": "Searched for baseline, follow-up score, change in, improvement; found only the MADiE improvement-notation field and a table listing CMS2 (depression screening and follow-up); CMS2's CQL was not opened, so it is not cited"
+          "note": "Searched for baseline, follow-up score, change in, improvement; found no change-score pattern, only the MADiE improvement-notation field and a table listing CMS2 (depression screening and follow-up); CMS2's CQL was not opened, so it is not cited"
         }
       ],
-      "recommendation": "Write the baseline/follow-up pairing rules with the steward before authoring CQL, then build the pairing as a function in the Inferences layer. Look for a published PRO-PM eCQM with a change score (for example from the dQM content repositories) to borrow from.",
+      "recommendation": "Settle the SC1 pairing rule with the steward before authoring CQL, then build the baseline/follow-up pairing as a function in the Inferences layer using generic CQL date and interval arithmetic.",
       "confidence": "inferred"
     },
     {
@@ -445,7 +445,7 @@
       "id": "C5-01",
       "criterion": "C5",
       "severity": "major",
-      "finding": "The PAM is a proprietary, licensed instrument. The copyright notice says PAM content is owned by the University of Oregon, used under license by Insignia Health (Phreesia), and 'for use only with a valid PAM license'; no reproduction, editing or distribution without written permission, and the PAM name is a registered trademark. Phreesia has committed to a free online version with the survey, translations and automated scoring for eligible clinicians. The scoring algorithm and level cut points are licensed content and are not in the spec (the missing cut points are charged in C2-02). An eCQM that names the instrument, publishes its codes or value sets, or reproduces its items needs that license and permission. This does not stop conversion, but it needs agreement with the steward and Phreesia on how the measure may name and use the instrument.",
+      "finding": "The PAM is a proprietary, licensed instrument. The copyright notice says PAM content is owned by the University of Oregon, used under license by Insignia Health (Phreesia), and 'for use only with a valid PAM license'; no reproduction, editing or distribution without written permission, and the PAM name is a registered trademark. Phreesia has committed to a free online version with the survey, translations and automated scoring for eligible clinicians. The scoring algorithm is licensed content and is not in the spec (the missing cut points are charged in C2-02). An eCQM that names the PAM (trademark) or reproduces its items or scoring needs that license and permission. The licence requires permission but does not forbid eCQM use, and a free version exists (p. 9), so this is major, not severe. It does not stop conversion, but it needs agreement with the steward and Phreesia on how the measure may name and use the instrument.",
       "evidence": [
         {
           "type": "spec",
@@ -458,7 +458,7 @@
           "page": 2
         }
       ],
-      "recommendation": "Get written confirmation from Insignia Health and the University of Oregon on how an eCQM may name the PAM and publish its codes.",
+      "recommendation": "Get written confirmation from Insignia Health and the University of Oregon on how an eCQM may name the PAM and use its scores.",
       "confidence": "inferred"
     },
     {
@@ -773,21 +773,25 @@
     }
   ],
   "itemsToVerify": [
-    "C1-05: whether LOINC (or another VSAC code system) has codes for PAM-10 and PAM-13 scores and levels. Not looked up in this run (no known codes to query).",
     "C1-03: the value-set coverage figures count only ICD codes (the M-code is in no value set) and match by code membership, not clinical intent; confirm the intent of the broad release value sets before reuse.",
-    "C3-01: no published eCQM or dQM with a change-in-score numerator was opened. CMS2 (depression screening and follow-up) appears in the cms-qmd update table but its CQL was not read. Look for a better precedent.",
+    "C3-01: no published eCQM or dQM with a change-in-score numerator was opened; the SC1 pairing is still open. CMS2 (depression screening and follow-up) appears in the cms-qmd update table but its CQL was not read. Look for a better precedent.",
     "C3-02: the threshold handling is inferred. Ask CMS whether the 25% and 50-patient rules would stay a MIPS program rule for an eCQM version.",
     "C4-01 and C4-03: scoring type and basis (proportion, patient) are inferred; confirm with the steward whether the measure is a proportion or an average-change (continuous-variable) measure, and build a trial MADiE 4.2.3 measure to check two groups with a shared denominator and no combined rate.",
     "C5-01 and C5-02: licensing and data-flow concerns are inferred from the spec's copyright and administration text; confirm with Insignia Health (Phreesia) and CMS.",
     "Page 14 of the spec labels the SC3 denominator 'd2' while the text uses d3; treated as a label error with no logic impact."
   ],
   "scores": {
-    "overall": 48,
-    "band": "Low feasibility",
+    "overall": 69,
+    "band": "Moderate feasibility",
     "classSetBy": [
-      "C3-01"
+      "C1-01",
+      "C1-05",
+      "C2-01",
+      "C3-01",
+      "C3-02",
+      "C4-01"
     ],
-    "workload": 85,
+    "workload": 78,
     "flags": [
       "C5-01",
       "C5-02"
@@ -796,7 +800,7 @@
     "byCriterion": {
       "C1": 75,
       "C2": 83,
-      "C3": 71,
+      "C3": 78,
       "C4": 86,
       "C5": 69
     }

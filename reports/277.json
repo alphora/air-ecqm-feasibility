@@ -138,9 +138,29 @@
           "type": "code",
           "ref": "G8844",
           "note": "0 value sets"
+        },
+        {
+          "type": "code",
+          "ref": "90563-8",
+          "note": "Obstructive apnea hypopnea index (LOINC, UTS search)"
+        },
+        {
+          "type": "code",
+          "ref": "90564-6",
+          "note": "Central apnea hypopnea index (LOINC, UTS search)"
+        },
+        {
+          "type": "code",
+          "ref": "69990-0",
+          "note": "Apnea hypopnea index 24 hour (LOINC, UTS search)"
+        },
+        {
+          "type": "code",
+          "ref": "90566-1",
+          "note": "Respiratory disturbance index (LOINC, UTS search)"
         }
       ],
-      "recommendation": "Define value sets for AHI, RDI and REI result observations (LOINC), and agree a coded reason list with the steward; do not carry over the G-codes. The terminology file shows no value set for any of them; no LOINC or reason codes were looked up in this run.",
+      "recommendation": "Define value sets for AHI, RDI and REI result observations (LOINC) and agree a coded reason list with the steward; do not carry over the G-codes. A VSAC/UTS search found LOINC codes for AHI and RDI (90563-8, 90564-6, 69990-0, 90566-1) and none for REI, so the AHI/RDI part is verified. The exception-reason part is inferred: no reason codes were looked up.",
       "confidence": "verified"
     },
     {
@@ -280,7 +300,7 @@
           "note": "no matches in cms-qmd or usqualitycore pages; no eCQM opened in this run"
         }
       ],
-      "recommendation": "Ask the steward to define the initial evaluation (data element, code set and relation to the denominator encounter) and state whether an index measured before or on that date counts; model the anchor as an Encounter or ServiceRequest and test the window with interval logic.",
+      "recommendation": "Ask the steward to define the initial evaluation (data element, code set and relation to the denominator encounter) and state whether an index measured before or on that date counts; model the anchor as an Encounter or ServiceRequest and test the window with interval logic. If the steward confirms that the 2-month window starts at the denominator encounter, this becomes a known pattern and drops to moderate.",
       "confidence": "inferred"
     },
     {
@@ -430,7 +450,7 @@
     {
       "id": "C5-02",
       "criterion": "C5",
-      "severity": "minor",
+      "severity": "major",
       "finding": "The measure's copyright statement allows reproduction and distribution of the measure 'without modification' for noncommercial purposes, says the AASM is solely responsible for its maintenance, and disclaims use 'outside of the AASM registry'. Converting the measure to an eCQM modifies it (the quality-data codes are replaced, an anchor is defined, the logic is rewritten), so steward permission and coordination are probably needed.",
       "evidence": [
         {
@@ -583,7 +603,8 @@
     ],
     "workload": 63,
     "flags": [
-      "C5-01"
+      "C5-01",
+      "C5-02"
     ],
     "blockedBy": [],
     "byCriterion": {
@@ -591,7 +612,7 @@
       "C2": 88,
       "C3": 66,
       "C4": 98,
-      "C5": 82
+      "C5": 70
     }
   }
 }

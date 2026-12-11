@@ -163,7 +163,7 @@
       "id": "C1-05",
       "criterion": "C1",
       "severity": "moderate",
-      "finding": "The four numerator performance-met/not-met codes are quality-data codes with no VSAC value sets and no clinical meaning on their own: G9432 and G9434 stand for 'asthma well-controlled' or 'not well-controlled or tool not used', derived from four instruments (ACT, C-ACT, ACQ, ATAQ); G9521 and G9522 stand for 'fewer than two' or 'two or more (or not screened)' ED visits plus asthma hospitalizations in 12 months. An eCQM would need LOINC-coded total scores for each of the four instruments, with value sets of the qualifying instrument codes (the spec does not say which ACQ version, and ATAQ has adult and child versions). If the two exacerbation counts are captured as patient-reported answers (see C2-02, which owns how they are captured), LOINC-coded questions are also needed for them. No LOINC codes are named. A check was tried: eight LOINC codes recalled from memory (82672-3 to 82679-8) were each looked up with scripts/vsac.py lookup and none exists in VSAC LOINC (the lookup works, e.g. 44261-6 resolved). The lookup is by code only, so no codes could be found by name, and the correct codes remain to be identified.",
+      "finding": "The four numerator performance-met/not-met codes are quality-data codes with no VSAC value sets and no clinical meaning on their own: G9432 and G9434 stand for 'asthma well-controlled' or 'not well-controlled or tool not used', derived from four instruments (ACT, C-ACT, ACQ, ATAQ); G9521 and G9522 stand for the exacerbation counts (owned by C2-02). An eCQM would need LOINC-coded total scores for each of the four instruments, with value sets of the qualifying instrument codes (the spec does not say which ACQ version, and ATAQ has adult and child versions). A UMLS search of LOINC found that ACT can be coded with LOINC (82674-3, Asthma Control Test [ACT]; 82673-5 is its first question). No LOINC code was found for C-ACT, ACQ or ATAQ, which may need new LOINC codes or measure-specific codes.",
       "evidence": [
         {
           "type": "spec",
@@ -191,13 +191,38 @@
           "note": "No candidate value sets (empty candidates lists)"
         },
         {
+          "type": "code",
+          "ref": "LOINC 82674-3",
+          "note": "Asthma Control Test [ACT]; found by scripts/vsac.py search 'asthma control' --system LOINC --limit 10 (9 hits)"
+        },
+        {
+          "type": "code",
+          "ref": "LOINC 82673-5",
+          "note": "How would you rate your asthma control during the past 4 weeks [ACT]; same search (other hits were LOINC part codes LP186136-0, LP221219-1, LP221224-1)"
+        },
+        {
           "type": "other",
-          "ref": "VSAC lookup (scripts/vsac.py lookup http://loinc.org) of 82672-3, 82673-1, 82674-9, 82675-6, 82676-4, 82677-2, 82678-0, 82679-8",
-          "note": "All returned not-found; guessed codes, none confirmed"
+          "ref": "scripts/vsac.py search 'childhood asthma control' --system LOINC",
+          "note": "Empty result (not-found)"
+        },
+        {
+          "type": "other",
+          "ref": "scripts/vsac.py search 'ACQ' --system LOINC",
+          "note": "Empty result (not-found)"
+        },
+        {
+          "type": "other",
+          "ref": "scripts/vsac.py search 'ATAQ' --system LOINC",
+          "note": "Empty result (not-found)"
+        },
+        {
+          "type": "other",
+          "ref": "scripts/vsac.py search 'asthma therapy assessment questionnaire' --system LOINC",
+          "note": "Empty result (not-found)"
         }
       ],
-      "recommendation": "Identify the LOINC codes for each instrument's total score (and the two exacerbation questions if patient-reported), build value sets, and confirm the intended ACQ and ATAQ versions. The numerator then depends on these coded results, not the G-codes.",
-      "confidence": "inferred"
+      "recommendation": "Use LOINC 82674-3 for ACT; find or request codes for C-ACT, ACQ and ATAQ, build value sets, and confirm the intended ACQ and ATAQ versions. The numerator then depends on these coded results, not the G-codes.",
+      "confidence": "verified"
     },
     {
       "id": "C2-01",
@@ -236,8 +261,8 @@
     {
       "id": "C2-02",
       "criterion": "C2",
-      "severity": "moderate",
-      "finding": "This finding owns how the Component 2 exacerbation counts are captured: ED visits not resulting in hospitalization due to asthma, and overnight inpatient hospitalizations due to asthma, in the last 12 months. The spec calls them 'the patient's submitted values for the following questions'. They map to the US Quality Core Observation Screening Assessment profile (code for the question, integer value[x], effective[x]), but only as locally defined or LOINC-coded questions that the EHR must capture (C1-05 covers the question codes). The alternative is to derive the counts from Encounter records using CQMElements (class and type, with asthma in reasonCode or diagnosis); that cannot see visits at other facilities, so it changes the measure's intent. The steward must choose one route. Which encounters count, the 12-month anchor and how 'due to asthma' is decided are timing and logic questions in C3-02.",
+      "severity": "major",
+      "finding": "This finding owns how the Component 2 exacerbation counts are captured: ED visits not resulting in hospitalization due to asthma, and overnight inpatient hospitalizations due to asthma, in the last 12 months. The spec calls them 'the patient's submitted values for the following questions'. They map to the US Quality Core Observation Screening Assessment profile (code for the question, integer value[x], effective[x]), but only as locally defined or LOINC-coded questions that the EHR must capture. The alternative is to derive the counts from Encounter records using CQMElements (class and type, with asthma in reasonCode or diagnosis); that cannot see visits at other facilities, so it changes the measure's intent. The steward must choose one route. Which encounters count, the 12-month anchor and how 'due to asthma' is decided are timing and logic questions in C3-02. Neither route is both faithful and pattern-based. Keeping the patient-reported counts (spec p. 3, 'the patient's submitted values') needs new structured capture. Deriving them from encounters (CQMElements) changes the measure's intent, because visits at other facilities aren't seen.",
       "evidence": [
         {
           "type": "spec",
@@ -440,7 +465,7 @@
       "id": "C5-01",
       "criterion": "C5",
       "severity": "major",
-      "finding": "The four instruments carry copyright or trademark notices: ACT (copyright 2002 QualityMetric, trademark), C-ACT (copyright 2007 GlaxoSmithKline), ATAQ (copyright 2005 Merck Sharp & Dohme), and ACQ, described as available in various formats from its developer, Elizabeth F. Juniper. An eCQM that requires these scores in the EHR relies on each health system being licensed to administer and record them, and the licenses may limit electronic use and reuse of the codes, so this is third-party licensing with no routine pattern. The license terms themselves were not checked; the claim rests on the copyright notices on page 6 only.",
+      "finding": "The four instruments carry copyright or trademark notices: ACT (copyright 2002 QualityMetric, trademark), C-ACT (copyright 2007 GlaxoSmithKline), ATAQ (copyright 2005 Merck Sharp & Dohme), and ACQ, described as available in various formats from its developer, Elizabeth F. Juniper. The page 6 notices are copyright and trademark statements only and contain no restriction on eCQM use. The licence terms themselves are unchecked. An eCQM that requires these scores in the EHR relies on each health system being licensed to administer and record them, and the licences may limit electronic use and reuse of the codes, so this is third-party licensing with no routine pattern.",
       "evidence": [
         {
           "type": "spec",
@@ -666,7 +691,6 @@
       ],
       "status": "quality-data-code",
       "findingIds": [
-        "C1-05",
         "C2-02",
         "C3-02"
       ]
@@ -675,34 +699,28 @@
   "itemsToVerify": [
     "The 2027 specification for Quality ID 398 (substantive changes flagged); every finding was made against the 2026 spec (C5-02).",
     "Which 3 of the 18 visit CPT codes are not in ContactOrOfficeVisit 2.16.840.1.113762.1.4.1080.5 (terminology file samples are truncated at 10 value sets per code) (C1-02).",
-    "LOINC codes and value sets for each instrument's total score (ACT, C-ACT, ACQ versions, ATAQ adult and child) and for the two exacerbation questions. Eight remembered LOINC codes (82672-3 to 82679-8) were looked up in VSAC and none exist, so no codes are confirmed (C1-05, C2-01, C2-02).",
+    "LOINC value sets for each instrument's total score (ACT 82674-3 found; ACQ versions, ATAQ adult and child not) and any codes needed for the two exacerbation questions (C1-05, C2-01, C2-02).",
     "Content of the Hospice and PalliativeCare shared libraries in dqm-content-cms-2025 (only listed in cms-qmd usqc_update_process.md; not available in the skill files), so M1459 has no confirmed US Quality Core profile or element (C1-04, C2-03).",
     "Licensing terms for ACT, C-ACT, ACQ and ATAQ for EHR capture and eCQM use, and whether they limit LOINC or VSAC distribution (C5-01).",
     "Whether the exacerbation counts are intended as patient-reported answers or as counts derived from encounters, and the 12-month anchor (C2-02, C3-02).",
     "MADiE 4.2.3 handling of stratifier expected values in test cases and whether a composite rate would be expected; the MADiE scoring-type list was not found in the skill content (C4-01, C4-02).",
-    "How MIPS would use Performance Rate 1 for accountability and require all seven rates in an eCQM submission (C4-01, C5-03)."
+    "How MIPS would use Performance Rate 1 for accountability and require all seven rates in an eCQM submission (C4-01, C5-03).",
+    "Confirm whether LOINC codes exist for C-ACT, ACQ and ATAQ. The UMLS search matches every word, so try other names. (C1-05)"
   ],
   "scores": {
-    "overall": 69,
-    "band": "Moderate feasibility",
+    "overall": 48,
+    "band": "Low feasibility",
     "classSetBy": [
-      "C1-05",
-      "C2-01",
-      "C2-02",
-      "C2-03",
-      "C3-01",
-      "C3-02",
-      "C3-03",
-      "C4-01"
+      "C2-02"
     ],
-    "workload": 77,
+    "workload": 84,
     "flags": [
       "C5-01"
     ],
     "blockedBy": [],
     "byCriterion": {
       "C1": 82,
-      "C2": 76,
+      "C2": 69,
       "C3": 76,
       "C4": 89,
       "C5": 69
