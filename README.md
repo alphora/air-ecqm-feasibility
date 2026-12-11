@@ -65,7 +65,8 @@ spec. Docling is an optional alternative for scanned or non-standard PDFs
 
 In Claude Code, type `/extract 052` (use your measure number), then `/assess 052`. The
 assessment writes the report into its own folder, for example
-`reports/052-copd-spirometry/`, and scores it. `reports/summary.md` links to every
+`reports/052-copd-spirometry/`, and scores it. For a multi-measure run with sub-agents, start from
+[`docs/starter-prompt.md`](docs/starter-prompt.md). `reports/summary.md` links to every
 report. To re-score every report, for example after a rubric change, run:
 
 ```sh
