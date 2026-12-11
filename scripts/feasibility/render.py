@@ -32,18 +32,19 @@ SUMMARY_COLUMNS = [
 
 
 # Inline text is scanned left to right for, in order: a code span or an existing <url>
-# (kept as is), a bare URL (wrapped in <...>, markdownlint MD034), or a lone < or >
-# (escaped, so text such as List<Type> isn't read as HTML, MD033). A bare URL inside
+# (kept as is), a bare URL (wrapped in <...>, markdownlint MD034), or a lone <, > or *
+# (escaped, so List<Type> isn't read as HTML (MD033) and the asterisks in "99393* and
+# 99394*" aren't read as emphasis (MD037)). A bare URL inside
 # (...) is left alone, and trailing sentence punctuation stays outside the link.
 _INLINE = re.compile(
     r"(?P<keep>`[^`]*`|<https?://[^\s<>]+>)"
     r"|(?P<url>(?<![(\w])https?://[^\s<>|`)\]]*[^\s<>|`)\].,;:!?'\"])"
-    r"|(?P<angle>[<>])"
+    r"|(?P<angle>[<>*])"
 )
 
 
 def inline(text: str) -> str:
-    """Make free text safe as inline Markdown: link bare URLs, escape stray angle brackets."""
+    """Make free text safe as inline Markdown: link bare URLs, escape <, > and *."""
 
     def fix(m: re.Match) -> str:
         if m.group("url"):

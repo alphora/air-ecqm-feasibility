@@ -68,6 +68,10 @@ class InlineTests(unittest.TestCase):
         self.assertEqual(inline("[USQualityCore.<Type>]"), "[USQualityCore.\\<Type\\>]")
         self.assertEqual(inline("age >= 40 and a < b"), "age \\>= 40 and a \\< b")
 
+    def test_asterisks_escaped(self):
+        self.assertEqual(inline("99393* and 99394* only"), "99393\\* and 99394\\* only")
+        self.assertEqual(inline("use `a*b` here"), "use `a*b` here")
+
     def test_code_span_untouched(self):
         self.assertEqual(inline("use `List<Type>` here"), "use `List<Type>` here")
         self.assertEqual(inline(f"`{self.URL}` and <x>"), f"`{self.URL}` and \\<x\\>")
