@@ -11,9 +11,14 @@
   - C3 CQL Expressibility
   - C4 MADiE / Tooling
   - C5 Other Concerns — non-technical; doesn't change the score
-- **Severity** runs trivial, minor, moderate, major, severe. **Score:** the most serious C1–C4
-  finding sets the class; more C1–C4 work places the measure lower within it. See [severity and
-  scoring](../rubric/severity-and-scoring.md).
+- **Severity** (see [severity and scoring](../rubric/severity-and-scoring.md)):
+  - Trivial — mechanical work, no decision needed
+  - Minor — small, well-understood work
+  - Moderate — a design decision, but a known pattern exists
+  - Major — no existing pattern, significant reinterpretation or new EHR data capture
+  - Severe — blocks faithful conversion
+- **Score:** the most serious C1–C4 finding sets the class. More C1–C4 work places the measure lower
+  within its class.
 
 Scores measure how hard each measure is to convert to a FHIR eCQM. The class comes from the most
 serious terminology, data model, CQL or MADiE finding (C1–C4), and more work places a measure lower

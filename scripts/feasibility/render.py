@@ -147,6 +147,15 @@ def _severity_rank(finding: dict) -> int:
     return SEVERITIES.index(finding["severity"])
 
 
+SEVERITY_GUIDE = [
+    "Trivial — mechanical work, no decision needed",
+    "Minor — small, well-understood work",
+    "Moderate — a design decision, but a known pattern exists",
+    "Major — no existing pattern, significant reinterpretation or new EHR data capture",
+    "Severe — blocks faithful conversion",
+]
+
+
 def reading_guide(config: dict, rubric: str, example: str = "052") -> list[str]:
     """The "Reading This Report" section. `rubric` is the relative path to rubric/."""
     out = ["## Reading This Report", ""]
@@ -160,10 +169,11 @@ def reading_guide(config: dict, rubric: str, example: str = "052") -> list[str]:
     for c, name in config["criteria"].items():
         note = " — non-technical; doesn't change the score" if c == "C5" else ""
         out.append(f"  - {c} {name}{note}")
+    out.append(f"- **Severity** (see [severity and scoring]({rubric}/severity-and-scoring.md)):")
+    out += [f"  - {level}" for level in SEVERITY_GUIDE]
     out += bullet(
-        "**Severity** runs trivial, minor, moderate, major, severe. **Score:** the most serious "
-        "C1–C4 finding sets the class; more C1–C4 work places the measure lower within it. "
-        f"See [severity and scoring]({rubric}/severity-and-scoring.md).",
+        "**Score:** the most serious C1–C4 finding sets the class. More C1–C4 work places the "
+        "measure lower within its class.",
         escape=False,
     )
     out.append("")
