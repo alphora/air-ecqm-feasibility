@@ -1,2 +1,6 @@
 measure,title,status,overall,band,C1,C2,C3,C4,C5,trivial,minor,moderate,major,severe,unverified,specFile,aiModel,runDate
 052,Chronic Obstructive Pulmonary Disease (COPD): Spirometry Evaluation and Long-Acting Inhaled Bronchodilator Therapy,assessed,74,Moderate feasibility,72,80,53,90,77,3,5,10,2,0,1,2026_Measure_052_MIPSCQM.pdf,claude-sonnet-5-5,2026-12-10
+277,Sleep Apnea: Severity Assessment at Initial Diagnosis,assessed,84,High feasibility,85,88,66,98,82,4,5,4,2,0,0,2026_Measure_277_MIPSCQM.pdf,claude-sonnet-5-5,2026-12-10
+279,Sleep Apnea: Assessment of Adherence to Obstructive Sleep Apnea (OSA) Therapy,assessed,79,Moderate feasibility,70,74,78,99,76,4,4,9,1,0,0,2026_Measure_279_MIPSCQM.pdf,claude-sonnet-5-5,2026-12-10
+398,Optimal Asthma Control,assessed,78,Moderate feasibility,82,76,76,89,69,1,4,10,1,0,0,2026_Measure_398_MIPSCQM.pdf,claude-sonnet-5-5,2026-12-10
+503,Gains in Patient Activation Measure (PAM) Scores at 12 Months,assessed,77,Moderate feasibility,75,83,71,86,69,1,10,5,3,0,1,2026_Measure_503_MIPSCQM.pdf,claude-sonnet-5-5,2026-12-10

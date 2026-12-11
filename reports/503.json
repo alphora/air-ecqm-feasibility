@@ -1,0 +1,795 @@
+{
+  "measure": {
+    "number": "503",
+    "title": "Gains in Patient Activation Measure (PAM) Scores at 12 Months",
+    "scoringType": "proportion",
+    "basis": "patient"
+  },
+  "source": {
+    "specFile": "2026_Measure_503_MIPSCQM.pdf",
+    "specYear": 2026,
+    "targetProgramYear": 2027,
+    "substantiveChangesInTargetYear": false,
+    "notes": "No substantive changes are flagged for 2027, and the measure is not new in 2027. The spec names no steward; the measure list names Insignia Health (a Phreesia subsidiary). The spec produces two performance rates from three submission criteria (SC1 has no rate; it only sets the denominator and the minimum threshold for SC2 and SC3). Scoring type 'proportion' and basis 'patient' are inferred (not stated): the spec reports 'Percentage of patients' (pp. 1, 6, 8) and calls the measure 'patient-periodic' (pp. 1, 16). The p. 6 and p. 8 'average net 3 (or 6) point increase' wording and the CBE 2483 average-change basis (p. 9) may point to a continuous-variable measure; see C4-03. The M-numbers have no code system in the spec; the terminology file infers HCPCS by code match only. PDF pages 10-15 (flow diagrams) are image-only; the extract checked them visually. Spec page 14 labels the SC3 denominator 'd2' where the text says d3 (label error, no logic impact)."
+  },
+  "environment": {
+    "usQualityCore": "0.5.0",
+    "madie": "4.2.3",
+    "vsacAvailable": true,
+    "aiModel": "claude-sonnet-5-5",
+    "runDate": "2026-12-10",
+    "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
+  },
+  "status": "assessed",
+  "summary": "This measure asks whether patients aged 14 and older gained at least 3 points (and, as a second rate, at least 6 points) on the Patient Activation Measure (PAM) survey between a baseline and a follow-up score taken 4 to 12 months later. The patient, visit and diagnosis data all fit US Quality Core, and a survey-observation profile exists for the PAM scores. The hard parts are outside the data model: the PAM is a licensed, proprietary survey that most EHRs do not collect today, so a Phreesia-style portal or similar feed would have to supply scores, and the spec's 25% and 50-patient reporting thresholds apply to a clinician's whole panel rather than to a single patient. All the result and exception codes (M1343 to M1349, M1384, M1385, M1474 to M1478) are reporting codes that must be replaced by PAM score observations and ICD-10-CM value sets. MADiE can probably hold this as two scored groups, but no similar logic was found in the CMS QMD guidance for the score-change pairing, which needs careful design.",
+  "findings": [
+    {
+      "id": "C1-01",
+      "criterion": "C1",
+      "severity": "moderate",
+      "finding": "The six result codes for Submission Criteria 1, 2 and 3 are reporting codes, not clinical facts: M1345 (SC1 performance met, also reused as the SC2 and SC3 denominator test), M1344 (SC1 performance not met), M1347 and M1349 (SC2 met and not met, at least 3 points), M1348 and M1346 (SC3 met and not met, at least 6 points). None is in any value set. The terminology file matched all six to VSAC only as inferred HCPCS Level II release codes (match by code, no system named in the spec). An eCQM would use the underlying data instead: the baseline and follow-up PAM score observations, their dates, and a calculated score change (at least 3 and at least 6). 'Performance not met' would be the denominator members who are not in the numerator, not a separate code. M1344 is an SC1 code; SC1 has no submitted rate, so M1344 is needed only if SC1 is modelled as a scored group.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "SC1 numerator options M1345 and M1344",
+          "page": 4
+        },
+        {
+          "type": "spec",
+          "ref": "SC2 numerator M1347 / M1349",
+          "page": 6
+        },
+        {
+          "type": "spec",
+          "ref": "SC3 numerator M1348 / M1346",
+          "page": 8
+        },
+        {
+          "type": "code",
+          "ref": "M1345, M1344, M1347, M1349, M1348, M1346",
+          "note": "Terminology file: qualityDataCode true for all six; 0 value sets each; found in VSAC only via inferred HCPCS system (inferenceRule hcpcs-level-ii)"
+        }
+      ],
+      "recommendation": "Do not carry the codes over. Define the numerator and denominator from PAM score observations (see C2-01) and calculate the change score in CQL (see C3-01).",
+      "confidence": "verified"
+    },
+    {
+      "id": "C1-02",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "The SC1 denominator-exception M1385 (documentation of patient reasons for not being seen for the second PAM survey) has no reason value set. The spec lists no reasons; its only example, 'less than four months between baseline and follow-up', is a timing condition, not a patient reason. A value set of patient reasons (or the US Quality Core negation reason value set) would be needed. M1385 is in no value set. M1343 (the other SC1 exception) is replaced by the level concept (C1-05) and the survey-quality flags (C2-02), so it is not charged here. SC2 and SC3 require SC1 performance met, and SC1 has no submitted rate, so these exceptions do not change either scored rate; they matter only if SC1 is modelled as a scored group.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator exceptions M1343 and M1385, with definitions of Level 4, straight-line and excessive missing responses",
+          "page": 4
+        },
+        {
+          "type": "code",
+          "ref": "M1385 (also M1343)",
+          "note": "Terminology file: qualityDataCode true; 0 value sets each"
+        }
+      ],
+      "recommendation": "Ask the steward which patient reasons count, and build the value set only if SC1 is modelled as a scored group.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "C1-03",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "The six denominator-exclusion M-codes are reporting codes with clinical equivalents. M1384 (died during the performance period) needs no code, only Patient.deceased[x] as a dateTime (C2-04). M1474 (dementia, 81 ICD-10-CM codes), M1475 (Huntington's disease, G10), M1476 (cognitive impairment or Alzheimer's disease, 16 ICD-10-CM codes), M1477 (delirium, F05) and M1478 (psychoactive substance abuse, 22 ICD-10-CM codes) each have a reference ICD-10-CM list in the spec, so five diagnosis value sets can be authored. All 120 ICD-10-CM codes are in VSAC. Counting only the ICD codes (the M-code itself is in no value set), eCQM-release value sets cover them as follows: dementia 81 of 81 in MentalBehavioralAndNeurodevelopmentalDisorders (a broad comorbidity grouping, so a poor fit for intent); Huntington's G10 in AdvancedIllness (release) and in non-release HuntingtonSDisease; cognitive impairment 12 of 16 (75%) in AdvancedIllness, below the 80% threshold, with I67.850 in no release value set; delirium F05 in the release Delirium set; psychoactive substance abuse 21 of 22 (95%) in the same broad grouping, with F19.23 in no release value set. Reuse is therefore partial and by membership only, not by clinical intent. The spec also says the reference codes are examples ('other codes that meet the intent may also be used'), so the value sets are a design choice.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator exclusions M1384, M1474-M1478 with reference coding (SC1; repeated for SC2 and SC3)",
+          "page": 3,
+          "note": "Repeated on pages 5-8"
+        },
+        {
+          "type": "code",
+          "ref": "M1384, M1474, M1475, M1476, M1477, M1478",
+          "note": "Quality-data codes; 0 value sets each"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.464.1003.105.12.1203",
+          "note": "MentalBehavioralAndNeurodevelopmentalDisorders (eCQM release): 81 of 81 dementia ICD codes and 21 of 22 substance-abuse ICD codes; broad grouping"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.464.1003.110.12.1082",
+          "note": "AdvancedIllness (eCQM release): 12 of 16 cognitive-impairment ICD codes (75%); includes G10"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1248.165",
+          "note": "Delirium (eCQM release): covers F05"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.114222.4.11.7356",
+          "note": "DiagnosisICD10CM (not in release): 16 of 16 cognitive-impairment ICD codes, 22 of 22 substance-abuse ICD codes"
+        }
+      ],
+      "recommendation": "Author five measure-specific ICD-10-CM value sets from the spec's reference lists (or adopt existing non-release sets that match intent) and confirm the lists with the steward. Death needs no value set.",
+      "confidence": "verified"
+    },
+    {
+      "id": "C1-04",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "The 63 qualifying-encounter codes (60 CPT Category I codes and 3 HCPCS billing codes G0402, G0438, G0439) are all in VSAC. G0402, G0438 and G0439 are billing G-codes, ordinary terminology, not quality-data codes. The eCQM-release value set EncounterToScreenForDepression covers 61 of 63 (96.8%, above the 80% reuse threshold), but it was built for depression screening, not for this measure's mix (new 98000-98016 telehealth E/M codes, physical therapy evaluations 97164-97168, care management 99484, 99491-99493, preventive visits). Medicare-non-covered CPT codes (marked with an asterisk) must still count. A measure-specific encounter value set is the safer choice. CPT content carries AMA licensing terms.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator Criteria (Eligible Cases): encounter code list (CPT or HCPCS), with the non-covered-service note",
+          "page": 2,
+          "note": "Repeated on pages 3, 5 and 7"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.600.1916",
+          "note": "EncounterToScreenForDepression (eCQM release): 61 of 63 codes (96.8%)"
+        },
+        {
+          "type": "code",
+          "ref": "G0402, G0438, G0439",
+          "note": "HCPCS billing codes; in release value sets such as AnnualWellnessVisit; not quality-data codes"
+        }
+      ],
+      "recommendation": "Author an encounter value set from the 63 codes, or reuse the release set after steward agreement on intent. Record CPT licensing on the value set.",
+      "confidence": "verified"
+    },
+    {
+      "id": "C1-05",
+      "criterion": "C1",
+      "severity": "moderate",
+      "finding": "The spec gives no code for the PAM instrument, its 10- or 13-item forms, the 0-100 score or the four activation levels. An eCQM needs coded observation concepts (normally LOINC) for the PAM-10 and PAM-13 total scores and the level so the baseline and follow-up scores can be retrieved. Whether LOINC has these concepts was not checked: scripts/vsac.py looks up by code, not by text, and no PAM LOINC code is known to this run, so no lookup was possible. If none exist, new codes would have to be requested, which would raise this to major.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Description of PAM-10 / PAM-13, 0-100 score and four levels; instrument copyright",
+          "page": 1
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/503-terminology.json",
+          "note": "Contains no entry for any PAM concept; spec lists none to look up"
+        }
+      ],
+      "recommendation": "Search LOINC for PAM-10 and PAM-13 panel, score and level codes, then check them against VSAC.",
+      "confidence": "unverified"
+    },
+    {
+      "id": "C2-01",
+      "criterion": "C2",
+      "severity": "moderate",
+      "finding": "The baseline and follow-up PAM scores (and the derived change score) map to the US Quality Core Observation Screening Assessment profile: Observation.code (the PAM concept, see C1-05), Observation.value[x] (Quantity or integer for the 0-100 score), Observation.effective[x] (score date, needed for the 4 to 12 month interval), Observation.status (final, amended or corrected). The profile is a survey profile with USCDI+ Quality flags on code, value[x] and effective[x]. Design decisions remain: whether the EHR stores the score as a survey Observation, as a score derived from a QuestionnaireResponse, or both; the baseline may come from the prior performance year, so the prior-year score must stay in the data the measure can reach; and the change score and activation level are calculated, not stored.",
+      "evidence": [
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+          "note": "Opened in this run: code 1..1 (USCDI+Q), value[x] (Quantity, integer, CodeableConcept, string ...), effective[x] (USCDI+Q), status; hasMember and derivedFrom can point to QuestionnaireResponse"
+        },
+        {
+          "type": "spec",
+          "ref": "Baseline PAM score may be captured in the current or prior performance period; follow-up in the current period",
+          "page": 4
+        }
+      ],
+      "recommendation": "Use Observation Screening Assessment with a coded PAM concept and a numeric value for each score; agree with the steward how the form variant (PAM-10 or PAM-13) is recorded.",
+      "confidence": "verified"
+    },
+    {
+      "id": "C2-02",
+      "criterion": "C2",
+      "severity": "minor",
+      "finding": "The survey-quality flags inside exception M1343 (extreme straight-line response set: all responses 'Agree Strongly' or all 'Disagree Strongly'; excessive missing responses: more than 3 missing in PAM-10 or more than 4 in PAM-13) can only be decided from item-level responses and the form variant. The 'PAM Level 4 at baseline' part of M1343 also needs a score-to-level conversion, and the spec gives no cut points. The spec does not say where the flags or the level live, and nothing in the scoring Observation holds them. US Quality Core offers two places: US Quality Core QuestionnaireResponse (item.linkId, item.answer.value[x]), or member Observations linked through Observation.hasMember or derivedFrom. Which one the EHR or portal exports, or whether the portal supplies a pre-computed flag or level (for example as Observation.interpretation or a component), is a design decision. The usqualitycore skill lists QuestionnaireResponse among the profiles out of scope for US Quality Core conformance (no USCDI+ Quality flagged element), which adds to the risk that EHRs do not carry it. These flags only drive the SC1 exception; SC2 and SC3 require SC1 performance met, and SC1 has no submitted rate, so they matter only if SC1 is modelled as a scored group.",
+      "evidence": [
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-questionnaireresponse",
+          "note": "Opened in this run: questionnaire, authored, item.linkId, item.answer.value[x] (Coding, string, decimal, integer, Quantity); listed in the usqualitycore skill as out of scope for conformance"
+        },
+        {
+          "type": "spec",
+          "ref": "Definitions: Extreme Straight line Response Sets; Excessive Missing Responses",
+          "page": 4
+        }
+      ],
+      "recommendation": "If SC1 is modelled as a scored group, decide whether item-level responses will be exchanged (QuestionnaireResponse or member Observations) or whether the data source supplies the flags and level; ask the steward for the level cut points.",
+      "confidence": "verified"
+    },
+    {
+      "id": "C2-03",
+      "criterion": "C2",
+      "severity": "minor",
+      "finding": "The M1385 exception (documentation of patient reasons for not being seen for the second PAM survey) is a negation rationale on an assessment that was not performed. US Quality Core has two routes, and its sources give different guidance: Observation Cancelled (with the notDoneReason extension) is the negation profile its negation page says should be used for Observation Screening Assessment; the CMS QMD pattern for observations not done instead uses Task Rejected with the focus pointing to a ServiceRequest for the observation. The second route needs the survey to have been ordered or requested, which may not happen in practice. The reason value set is not defined by the spec (see C1-02). SC2 and SC3 require SC1 performance met, and SC1 has no submitted rate, so this exception does not affect either scored rate; the negation profile is needed only if SC1 is modelled as a scored group.",
+      "evidence": [
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observationcancelled",
+          "note": "Opened in this run: notDoneReason extension 1..1, notDoneValueSet on code, status, effective[x]"
+        },
+        {
+          "type": "profile",
+          "ref": "US Quality Core Negation Profile Index (pages/negation.md)",
+          "note": "Lists Observation Cancelled as the negation profile for the screening-assessment profile and Task Rejected for Task"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pages/pattern_observations.md, section 'Observations Not Done'",
+          "note": "Pattern uses USQualityCore.TaskRejected with focus referencing a ServiceRequest and statusReason"
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator exception M1385",
+          "page": 4
+        }
+      ],
+      "recommendation": "Pick one negation pattern with the measure team. If the survey is never ordered, Observation Cancelled with a not-done reason is the simpler fit. Use absence of the follow-up Observation as the default and only record a reason where the measure needs the exception.",
+      "confidence": "verified"
+    },
+    {
+      "id": "C2-04",
+      "criterion": "C2",
+      "severity": "minor",
+      "finding": "The remaining data elements map directly with no extension. Patient age maps to Patient.birthDate (USCDI+Q). Death during the performance period maps to Patient.deceased[x]; the period test needs the dateTime form, so a plain boolean is not enough. Qualifying encounters, including telehealth, map to the US Quality Core Encounter (Encounter.type, primary code path, USCDI+Q; Encounter.period; Encounter.class for virtual visits). The five exclusion diagnoses map to Condition Problems and Health Concerns and Condition Encounter Diagnosis (Condition.code, onset[x], recordedDate), which have to be combined in CQL. The reporting M-codes, the percentage thresholds (25%, 50 patients) and the calculated change score have no resource element; they are calculated, see C3.",
+      "evidence": [
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-patient",
+          "note": "Opened: Patient.birthDate and Patient.deceased[x] (boolean, dateTime), both USCDI+Q"
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
+          "note": "Opened: Encounter.type 1..* USCDI+Q (extensible), Encounter.period USCDI+Q, Encounter.class 1..1"
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-problems-health-concerns",
+          "note": "Opened: Condition.code 1..1 USCDI+Q; the Encounter Diagnosis profile has the same code element"
+        },
+        {
+          "type": "spec",
+          "ref": "Patient age 14 or older on date of encounter; telehealth allowed; death during performance period",
+          "page": 2,
+          "note": "Death and exclusions on page 3"
+        }
+      ],
+      "recommendation": "Map as stated. Retrieve with qualified US Quality Core types and union the two Condition profiles.",
+      "confidence": "verified"
+    },
+    {
+      "id": "C3-01",
+      "criterion": "C3",
+      "severity": "major",
+      "finding": "The core logic is a change over time between two patient-reported scores, and no similar logic was found in the CMS QMD guidance. The CQL must: find a follow-up score in the performance period; find a baseline score 4 to 12 months earlier (the baseline can come from the prior performance year, so the data window extends before the measurement period); decide which baseline to use when several qualify (the spec says the earliest score within 4 to 12 months before the follow-up, for SC2 and SC3, but is silent on pairing for SC1 and on several follow-ups); then compare the score change with 3 and 6 points. The interval and difference arithmetic is plain CQL; the baseline/follow-up pairing and the change score have no pattern to follow. Risk adjustment: the spec describes none (low-activation patients are not penalized because they have more room to gain), so none is needed.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator instructions, follow-up definition, PAM-PM change score definition",
+          "page": 4,
+          "note": "Also pages 6 and 8"
+        },
+        {
+          "type": "spec",
+          "ref": "SC2 and SC3 numerators: net increase of at least 3 / at least 6 points in a 4 to 12 month period",
+          "page": 6
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd resources/pages/*.md and libraries/README.md",
+          "note": "Searched for baseline, follow-up score, change in, improvement; found only the MADiE improvement-notation field and a table listing CMS2 (depression screening and follow-up); CMS2's CQL was not opened, so it is not cited"
+        }
+      ],
+      "recommendation": "Write the baseline/follow-up pairing rules with the steward before authoring CQL, then build the pairing as a function in the Inferences layer. Look for a published PRO-PM eCQM with a change score (for example from the dQM content repositories) to borrow from.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "C3-02",
+      "criterion": "C3",
+      "severity": "moderate",
+      "finding": "The Minimum Performance Threshold (follow-up PAM on at least 25% of a clinician's eligible patients, and at least 50 unique patients with two scores) is a rule about a clinician's whole panel, not about one patient. The SC2 and SC3 denominators depend on it, and the spec says the measure 'cannot be submitted' if it is not met. MADiE and CQL evaluate each patient, so the threshold cannot be a patient-level population. It would have to be handled as a reporting or program rule outside the measure logic, or by a population-level count in the measure that the evaluation tools do not natively check. SC1 also has no performance rate of its own and only feeds SC2 and SC3. A known approach exists: MIPS already applies case minimums as program reporting rules outside the measure logic, which is why this stays moderate. Group and population structure in MADiE is in C4-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Minimum Performance Threshold Requirement",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Minimum Process of Care Threshold (25%) and Minimum Case Threshold (50 patients, M1345) in SC2 denominator",
+          "page": 5,
+          "note": "Repeated for SC3 on page 7"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:madie vscode.md: population rules and expected values are evaluated per test-case patient",
+          "note": "Checked in this run: MADiE compares each patient's population membership; no aggregate-threshold mechanism appears in the skill (inferred that none exists)"
+        }
+      ],
+      "recommendation": "Treat the thresholds as a program reporting rule (as MIPS does for case minimums) and document them in the measure guidance; keep the patient-level logic as SC1 met followed by the change test.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "C3-03",
+      "criterion": "C3",
+      "severity": "minor",
+      "finding": "The spec gives no timing for the diagnosis exclusions (dementia, Huntington's disease, cognitive impairment or Alzheimer's disease, delirium, psychoactive substance abuse): it does not say whether the diagnosis must be present before the baseline, during the performance period or at any time. Delirium and substance abuse are often transient. The CQL needs an explicit rule, and the Condition retrospective-status pattern (prevalence period or relevant period rather than current status) applies.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator exclusions listed with no look-back or time window",
+          "page": 3
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pages/pattern_conditions.md",
+          "note": "Opened: use prevalencePeriod() or relevantPeriod(), not isActive(), to decide a condition was present in a period"
+        }
+      ],
+      "recommendation": "Agree the exclusion window with the steward; use relevantPeriod() overlap with the performance period (and prior history for chronic dementia diagnoses).",
+      "confidence": "verified"
+    },
+    {
+      "id": "C3-04",
+      "criterion": "C3",
+      "severity": "minor",
+      "finding": "The denominator rules are routine but need explicit choices: at least two qualifying encounters in the performance period (a count over encounters); age 14 or older 'on date of encounter' (a quality measure normally computes age at a fixed date, and the spec's wording could mean the first, any or the last encounter); and the SC2 and SC3 denominators repeat the encounter and exclusion tests on top of SC1 performance met. The spec's SC2 denominator list also has a blank entry between 99424 and 99484. The CMS QMD patient pattern covers age as of a date; no specific eCQM was opened for the two-encounter count.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator criteria: age on date of encounter and at least two encounters",
+          "page": 2
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pages/pattern_patient.md, 'Patient age'",
+          "note": "Opened: age is computed as of a specific date, usually the start of the measurement period"
+        }
+      ],
+      "recommendation": "Fix the age reference date and write the encounter count as a count over the encounter value set.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "C4-01",
+      "criterion": "C4",
+      "severity": "moderate",
+      "finding": "The measure has three submission criteria, two performance rates and no single combined score (the spec says Performance Rate 1, SC2, is used for MIPS accountability). The natural MADiE structure is two proportion groups, SC2 (at least 3 points) and SC3 (at least 6 points), patient-based, sharing one initial population (SC1 performance met) and with SC3's denominator the same as SC2's. SC1 is not a rate, and SC2 and SC3 require SC1 performance met, so the SC1 exceptions (M1343, M1385) and performance not met (M1344) do not affect either scored rate; SC1 belongs in the initial population, not in a third scored group. The three 'strata' are nested subsets, not a partition of one population, so MADiE stratifiers are not the right tool. Proportion and patient basis are inferred, from 'Percentage of patients' (pp. 1, 6, 8) and 'patient-periodic' (pp. 1, 16). MADiE's field list shows population criteria can be repeated (it lists rate aggregation, improvement notation, measure type and scoring per criteria), the exported test case MeasureReport has one group per population criteria (Group_1, Group_2), and the fqm-execution rules cover proportion, ratio, continuous variable and cohort scoring. The measure type (patient-reported outcome) and improvement notation (increase) are metadata fields. That MADiE 4.2.3 accepts two groups with identical denominators and different numerators, and can leave out a combined rate, was not run and is inferred. The 'average net 3 point increase' wording on pp. 6 and 8 may change the scoring type (see C4-03).",
+      "evidence": [
+        {
+          "type": "madie",
+          "ref": "cql:madie resources/test-case-files.md: one MeasureReport group per population criteria, Group_1, Group_2",
+          "note": "Checked in this run"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd pages/MADiE.md field mapping: Population Criteria, Scoring, Rate Aggregation, Improvement Notation, Measure Type, Population Basis, Stratifier",
+          "note": "Checked in this run"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:madie resources/vscode.md: population rules for proportion, ratio, continuous-variable measures",
+          "note": "Checked in this run"
+        },
+        {
+          "type": "spec",
+          "ref": "Measure strata and performance rates; three submission criteria, two rates",
+          "page": 1
+        },
+        {
+          "type": "spec",
+          "ref": "Numerators: 'Percentage of eligible patients who achieved a net increase ...'",
+          "page": 6,
+          "note": "Same wording for SC3 on page 8"
+        },
+        {
+          "type": "spec",
+          "ref": "'Patient-periodic' submission frequency",
+          "page": 16
+        }
+      ],
+      "recommendation": "Model SC2 and SC3 as two proportion groups with patient basis and SC1 met as the shared initial population; confirm in a MADiE 4.2.3 trial measure that two groups with a shared denominator save and calculate.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "C4-02",
+      "criterion": "C4",
+      "severity": "minor",
+      "finding": "Test cases need extra effort because the logic spans dates outside the measurement period: baseline scores in the prior year, follow-ups at exactly 4 and 12 months (and just inside or outside), straight-line and missing-response surveys, Level 4 baselines, each exclusion, and two groups of expected values. MADiE validates test-case resources against US Quality Core 0.5.0 and US Core 6.1.0 profiles, so the PAM Observations must conform to the Screening Assessment profile, and resources that do not resolve inside the bundle are dropped. MADiE runs test cases with the fqm-execution engine, not the VS Code engine.",
+      "evidence": [
+        {
+          "type": "madie",
+          "ref": "cql:madie SKILL.md 'Validation' and 'Known Gotchas': profile validation against US Quality Core 0.5.0, unresolved references drop resources, different engine from VS Code",
+          "note": "Checked in this run"
+        },
+        {
+          "type": "spec",
+          "ref": "Sample calculations and flow diagrams",
+          "page": 16,
+          "note": "Pages 16-24 give sample counts that can seed test cases"
+        }
+      ],
+      "recommendation": "Plan test cases for the pairing boundaries and exclusions, and run them in both VS Code and MADiE.",
+      "confidence": "verified"
+    },
+    {
+      "id": "C4-03",
+      "criterion": "C4",
+      "severity": "minor",
+      "finding": "The spec is inconsistent about the unit of the numerator. The numerators and performance rates are patient-level ('Percentage of patients ... who achieved a net increase of at least 3 points', pp. 1, 6, 8), but the notes on pp. 6 and 8 say a passing score 'would be to show an average net 3 point PAM score increase' (6 points for excellent), and the rationale says CBE 2483 endorses a measure of 'average changes in PAM scores' (p. 9). A proportion of patients who gain at least 3 points is a different measure from an average change, which would be a continuous-variable measure with a measure observation (the change score) per patient. This decides the MADiE scoring type and population structure. The patient-level proportion is used here because the population definitions and sample calculations (pp. 16-24) use it, but it should be confirmed with the steward.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "'Average net 3 point PAM score increase' passing / 'average net 6 point' excellent wording",
+          "page": 6,
+          "note": "Same wording on page 8"
+        },
+        {
+          "type": "spec",
+          "ref": "CBE 2483 described as a measure of average changes in PAM scores",
+          "page": 9
+        },
+        {
+          "type": "madie",
+          "ref": "cql:madie vscode.md: population rules differ for proportion, ratio and continuous-variable measures; measure observations are not checked by the VS Code script",
+          "note": "Checked in this run"
+        }
+      ],
+      "recommendation": "Confirm with the steward whether the eCQM reports a proportion of patients meeting each threshold (as the populations say) or an average change score.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "C5-01",
+      "criterion": "C5",
+      "severity": "major",
+      "finding": "The PAM is a proprietary, licensed instrument. The copyright notice says PAM content is owned by the University of Oregon, used under license by Insignia Health (Phreesia), and 'for use only with a valid PAM license'; no reproduction, editing or distribution without written permission, and the PAM name is a registered trademark. Phreesia has committed to a free online version with the survey, translations and automated scoring for eligible clinicians. The scoring algorithm and level cut points are licensed content and are not in the spec (the missing cut points are charged in C2-02). An eCQM that names the instrument, publishes its codes or value sets, or reproduces its items needs that license and permission. This does not stop conversion, but it needs agreement with the steward and Phreesia on how the measure may name and use the instrument.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Copyright statement for PAM; free web version commitment",
+          "page": 9
+        },
+        {
+          "type": "spec",
+          "ref": "Survey administration via Phreesia portal; scored automatically",
+          "page": 2
+        }
+      ],
+      "recommendation": "Get written confirmation from Insignia Health and the University of Oregon on how an eCQM may name the PAM and publish its codes.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "C5-02",
+      "criterion": "C5",
+      "severity": "major",
+      "finding": "The measure depends on data most EHRs do not hold. The PAM has to be administered twice, 4 to 12 months apart, on paper, by phone, by email link or in the Phreesia web portal, and the responses are scored in the portal. Scores would have to be fed back into the EHR as structured Observations before an EHR-based eCQM could see them. The measure therefore effectively requires a new survey workflow in each practice. Data captured only in an outside portal, or in paper, would be invisible to an EHR-based calculation. The spec does not say whether the data comes from the EHR, a registry or the portal.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Survey availability and modes of administration (paper, phone, email, web portal)",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Reporting frequency and intent: PRO-PM needs two PAM scores 4 to 12 months apart",
+          "page": 1
+        }
+      ],
+      "recommendation": "Ask CMS and the steward how portal scores will reach the EHR (for example through an API or a FHIR feed), and whether a registry-style or portal-sourced eCQM data route is in scope.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "C5-03",
+      "criterion": "C5",
+      "severity": "trivial",
+      "finding": "Several MIPS reporting constructs have no eCQM equivalent and would simply be dropped: the data completeness rate (performance met plus exceptions plus not met over the denominator), the rule that the most advantageous quality data code (QDC) is used when a patient is submitted more than once, and the statement that the QDCs 'do not need to be submitted' and may be replaced by 'equivalent' coding or code languages. In an eCQM these are replaced by calculating populations from the clinical data.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "'Most advantageous quality data code' implementation consideration",
+          "page": 1
+        },
+        {
+          "type": "spec",
+          "ref": "Measure Submission: quality data codes need not be submitted; reference coding and equivalent code languages",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Data completeness and performance rate formulas",
+          "page": 16
+        }
+      ],
+      "recommendation": "Document in the eCQM guidance that these MIPS submission rules do not carry over.",
+      "confidence": "inferred"
+    }
+  ],
+  "dataElements": [
+    {
+      "name": "Baseline PAM score",
+      "specRef": "Numerator instructions; pages 4, 6, 8",
+      "profile": "US Quality Core Observation Screening Assessment",
+      "element": "Observation.value[x] (with Observation.code, Observation.effective[x])",
+      "codeSystems": [
+        "LOINC (unconfirmed)"
+      ],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "C1-05",
+        "C2-01",
+        "C3-01",
+        "C5-02"
+      ]
+    },
+    {
+      "name": "Follow-up (second) PAM score, including the second score 4 to 12 months from baseline",
+      "specRef": "Numerator; pages 3, 4, 7. Merged with the extract's 'Second PAM score within 4 to 12 months of baseline' row (pages 3, 4)",
+      "profile": "US Quality Core Observation Screening Assessment",
+      "element": "Observation.value[x] (with Observation.code, Observation.effective[x])",
+      "codeSystems": [
+        "LOINC (unconfirmed)"
+      ],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "C1-05",
+        "C2-01",
+        "C3-01",
+        "C5-02"
+      ]
+    },
+    {
+      "name": "Net increase (change score) in PAM score, at least 3 or at least 6 points",
+      "specRef": "SC2 and SC3 numerators; pages 4, 6, 8",
+      "profile": "US Quality Core Observation Screening Assessment",
+      "element": "Calculated in CQL from two Observation.value[x] values",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "C1-01",
+        "C3-01"
+      ]
+    },
+    {
+      "name": "Performance Met / Performance Not Met result codes (M1345, M1344, M1347, M1349, M1348, M1346)",
+      "specRef": "Numerators; pages 4, 6, 8",
+      "profile": null,
+      "element": null,
+      "codeSystems": [
+        "HCPCS (inferred by code match only)"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "C1-01"
+      ]
+    },
+    {
+      "name": "Exception: PAM Level 4 at baseline (M1343)",
+      "specRef": "Denominator exception M1343; page 4 (SC1 only)",
+      "profile": "US Quality Core Observation Screening Assessment",
+      "element": "Level concept or value derived from Observation.value[x]",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "C1-05",
+        "C2-02"
+      ]
+    },
+    {
+      "name": "Exception: extreme straight-line response set; excessive missing responses (M1343)",
+      "specRef": "Denominator exception M1343 and definitions; page 4 (SC1 only)",
+      "profile": "US Quality Core QuestionnaireResponse (or member Observations via Observation.hasMember)",
+      "element": "QuestionnaireResponse.item.answer.value[x]",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "C2-02"
+      ]
+    },
+    {
+      "name": "Exception: documentation of patient reasons not seen for second PAM survey (M1385)",
+      "specRef": "Denominator exception M1385; page 4 (SC1 only)",
+      "profile": "US Quality Core Observation Cancelled (or Task Rejected with ServiceRequest)",
+      "element": "Observation.extension:notDoneReason (or Task.statusReason)",
+      "codeSystems": [],
+      "valueSets": [
+        "us-quality-core-negation-reason (reason value set, binding to be confirmed)"
+      ],
+      "status": "partial",
+      "findingIds": [
+        "C1-02",
+        "C2-03"
+      ]
+    },
+    {
+      "name": "Qualifying patient encounters (at least two in the performance period)",
+      "specRef": "Denominator criteria; pages 2, 3, 5, 7",
+      "profile": "US Quality Core Encounter",
+      "element": "Encounter.type, Encounter.period",
+      "codeSystems": [
+        "CPT",
+        "HCPCS"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.600.1916"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "C1-04",
+        "C2-04",
+        "C3-04"
+      ]
+    },
+    {
+      "name": "Telehealth encounters",
+      "specRef": "Telehealth statement; page 2",
+      "profile": "US Quality Core Encounter",
+      "element": "Encounter.class, Encounter.type",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "C1-04",
+        "C2-04"
+      ]
+    },
+    {
+      "name": "Patient age on date of encounter (14 or older)",
+      "specRef": "Denominator criteria; pages 2, 5, 7",
+      "profile": "US Quality Core Patient",
+      "element": "Patient.birthDate",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "C2-04",
+        "C3-04"
+      ]
+    },
+    {
+      "name": "Death during performance period (M1384)",
+      "specRef": "Denominator exclusion; pages 3, 5, 7",
+      "profile": "US Quality Core Patient",
+      "element": "Patient.deceased[x] (dateTime)",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "C1-03",
+        "C2-04"
+      ]
+    },
+    {
+      "name": "Diagnosis of dementia (M1474)",
+      "specRef": "Denominator exclusion; pages 3, 5, 7, 8",
+      "profile": "US Quality Core Condition Problems and Health Concerns / Condition Encounter Diagnosis",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.464.1003.105.12.1203"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "C1-03",
+        "C2-04",
+        "C3-03"
+      ]
+    },
+    {
+      "name": "Diagnosis of Huntington's disease (M1475)",
+      "specRef": "Denominator exclusion; pages 3, 6, 8",
+      "profile": "US Quality Core Condition Problems and Health Concerns / Condition Encounter Diagnosis",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.464.1003.110.12.1082"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "C1-03",
+        "C2-04",
+        "C3-03"
+      ]
+    },
+    {
+      "name": "Diagnosis of cognitive impairment or Alzheimer's disease (M1476)",
+      "specRef": "Denominator exclusion; pages 3, 6, 8",
+      "profile": "US Quality Core Condition Problems and Health Concerns / Condition Encounter Diagnosis",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.464.1003.110.12.1082"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "C1-03",
+        "C2-04",
+        "C3-03"
+      ]
+    },
+    {
+      "name": "Diagnosis of delirium (M1477)",
+      "specRef": "Denominator exclusion; pages 3, 6, 8",
+      "profile": "US Quality Core Condition Problems and Health Concerns / Condition Encounter Diagnosis",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1248.165"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "C1-03",
+        "C2-04",
+        "C3-03"
+      ]
+    },
+    {
+      "name": "Psychoactive substance abuse (M1478)",
+      "specRef": "Denominator exclusion; pages 3, 6, 8",
+      "profile": "US Quality Core Condition Problems and Health Concerns / Condition Encounter Diagnosis",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.464.1003.105.12.1203"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "C1-03",
+        "C2-04",
+        "C3-03"
+      ]
+    },
+    {
+      "name": "Minimum process of care threshold (25%) and minimum case threshold (50 patients, M1345)",
+      "specRef": "Minimum Performance Threshold Requirement; pages 2, 5, 7",
+      "profile": null,
+      "element": null,
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "unmapped",
+      "findingIds": [
+        "C3-02"
+      ]
+    }
+  ],
+  "itemsToVerify": [
+    "C1-05: whether LOINC (or another VSAC code system) has codes for PAM-10 and PAM-13 scores and levels. Not looked up in this run (no known codes to query).",
+    "C1-03: the value-set coverage figures count only ICD codes (the M-code is in no value set) and match by code membership, not clinical intent; confirm the intent of the broad release value sets before reuse.",
+    "C3-01: no published eCQM or dQM with a change-in-score numerator was opened. CMS2 (depression screening and follow-up) appears in the cms-qmd update table but its CQL was not read. Look for a better precedent.",
+    "C3-02: the threshold handling is inferred. Ask CMS whether the 25% and 50-patient rules would stay a MIPS program rule for an eCQM version.",
+    "C4-01 and C4-03: scoring type and basis (proportion, patient) are inferred; confirm with the steward whether the measure is a proportion or an average-change (continuous-variable) measure, and build a trial MADiE 4.2.3 measure to check two groups with a shared denominator and no combined rate.",
+    "C5-01 and C5-02: licensing and data-flow concerns are inferred from the spec's copyright and administration text; confirm with Insignia Health (Phreesia) and CMS.",
+    "Page 14 of the spec labels the SC3 denominator 'd2' while the text uses d3; treated as a label error with no logic impact."
+  ],
+  "scores": {
+    "overall": 77,
+    "band": "Moderate feasibility",
+    "byCriterion": {
+      "C1": 75,
+      "C2": 83,
+      "C3": 71,
+      "C4": 86,
+      "C5": 69
+    }
+  }
+}
