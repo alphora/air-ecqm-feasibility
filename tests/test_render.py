@@ -61,8 +61,12 @@ class InlineTests(unittest.TestCase):
             "a <https://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.3.526.3.1492> b <http://loinc.org>",
         )
 
-    def test_url_in_parentheses(self):
-        self.assertEqual(inline(f"profile ({self.URL})"), f"profile ({self.URL})")
+    def test_url_in_parentheses_is_linked(self):
+        self.assertEqual(inline(f"profile ({self.URL})"), f"profile (<{self.URL}>)")
+        self.assertEqual(inline(f"({self.URL} was not supported)"), f"(<{self.URL}> was not supported)")
+
+    def test_markdown_link_target_untouched(self):
+        self.assertEqual(inline(f"see [the profile]({self.URL})"), f"see [the profile]({self.URL})")
 
     def test_angle_brackets_escaped(self):
         self.assertEqual(inline("[USQualityCore.<Type>]"), "[USQualityCore.\\<Type\\>]")

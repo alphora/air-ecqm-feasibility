@@ -39,10 +39,11 @@ SUMMARY_COLUMNS = [
 # (kept as is), a bare URL (wrapped in <...>, markdownlint MD034), or a lone <, > or *
 # (escaped, so List<Type> isn't read as HTML (MD033) and the asterisks in "99393* and
 # 99394*" aren't read as emphasis (MD037)). A bare URL inside
-# (...) is left alone, and trailing sentence punctuation stays outside the link.
+# a Markdown link target ("](url)") is left alone, a URL in plain parentheses is linked, and
+# trailing sentence punctuation stays outside the link.
 _INLINE = re.compile(
     r"(?P<keep>`[^`]*`|<https?://[^\s<>]+>)"
-    r"|(?P<url>(?<![(\w])https?://[^\s<>|`)\]]*[^\s<>|`)\].,;:!?'\"])"
+    r"|(?P<url>(?<!\]\()(?<!\w)https?://[^\s<>|`)\]]*[^\s<>|`)\].,;:!?'\"])"
     r"|(?P<angle>[<>*])"
 )
 
