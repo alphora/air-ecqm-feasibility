@@ -144,7 +144,7 @@ class RenderMarkdownTests(unittest.TestCase):
         self.assertIn(f"**{s['overall']} / 100** — {s['band']}", self.md)
 
     def test_findings_sorted_by_id_not_severity(self):
-        pos = {fid: self.md.index(f"| {fid} |") for fid in ("052-C1-01", "052-C1-02", "052-C1-03")}
+        pos = {fid: self.md.index(f"#### {fid}\n") for fid in ("052-C1-01", "052-C1-02", "052-C1-03")}
         self.assertLess(pos["052-C1-01"], pos["052-C1-02"])  # minor 01 before severe 02
         self.assertLess(pos["052-C1-02"], pos["052-C1-03"])
 
@@ -152,8 +152,32 @@ class RenderMarkdownTests(unittest.TestCase):
         ids = ["052-C1-10", "052-C1-02", "052-C1-01", "052-C1-09"]
         report = scored(findings=[make_finding(i, "minor") for i in ids])
         md = render_markdown(report, CONFIG)
-        pos = [md.index(f"| {i} |") for i in sorted(ids)]
+        pos = [md.index(f"#### {i}\n") for i in sorted(ids)]
         self.assertEqual(pos, sorted(pos))
+
+    def test_finding_is_a_subsection_not_a_table(self):
+        f = make_finding(
+            "052-C1-01", "moderate", finding="Text here.", recommendation="Do this.",
+            evidence=[{"type": "spec", "ref": "Numerator", "page": 2}, {"type": "code", "ref": "M1227"}],
+        )
+        md = render_markdown(scored(findings=[f]), CONFIG)
+        section = md.split("#### 052-C1-01\n")[1].split("\n## ")[0]
+        self.assertIn("- **Severity:** Moderate", section)
+        self.assertIn("- **Confidence:** verified", section)
+        self.assertIn("**Finding:** Text here.", section)
+        self.assertIn("**Evidence:**\n\n- spec: Numerator (p. 2)\n- code: M1227", section)
+        self.assertIn("**Recommendation:** Do this.", section)
+        self.assertNotIn("| ID | Severity |", md)
+
+    def test_no_recommendation_line_when_absent(self):
+        md = render_markdown(scored(findings=[make_finding("052-C1-01")]), CONFIG)
+        self.assertNotIn("**Recommendation:**", md)
+
+    def test_score_links_to_finding_anchors(self):
+        report = scored(findings=[make_finding("052-C3-01", "major"), make_finding("052-C5-01", "major")])
+        score = render_markdown(report, CONFIG).split("## Score")[1].split("## Summary")[0]
+        self.assertIn("[052-C3-01](#052-c3-01)", score)
+        self.assertIn("[052-C5-01](#052-c5-01)", score)
 
     def test_reading_guide_in_report(self):
         guide = " ".join(self.md.split("## Reading This Report")[1].split("\n## ")[0].split())
@@ -200,16 +224,16 @@ class RenderMarkdownTests(unittest.TestCase):
         md = render_markdown(report, CONFIG)
         score = md.split("## Score")[1].split("## Summary")[0]
         flat = " ".join(score.split())
-        self.assertIn("most serious C1–C4 finding is major (052-C3-01)", flat)
+        self.assertIn("most serious C1–C4 finding is major ([052-C3-01](#052-c3-01))", flat)
         self.assertIn("Workload is 15 points over the C1–C4 findings", flat)
         self.assertIn("**Flags**", score)
-        self.assertIn("- 052-C5-01 (major): Licensed instrument.", score)
+        self.assertIn("- [052-C5-01](#052-c5-01) (major): Licensed instrument.", score)
         self.assertNotIn("Needs permission", score)
         self.assertNotIn("052-C5-02", score)
 
     def test_plural_when_several_findings_set_the_class(self):
         report = scored(findings=[make_finding("052-C1-01", "moderate"), make_finding("052-C2-01", "moderate")])
-        self.assertIn("findings are moderate (052-C1-01, 052-C2-01)", render_markdown(report, CONFIG))
+        self.assertIn("findings are moderate ([052-C1-01](#052-c1-01), [052-C2-01](#052-c2-01))", render_markdown(report, CONFIG))
 
     def test_blocked_measure_says_so(self):
         report = scored(
@@ -217,7 +241,7 @@ class RenderMarkdownTests(unittest.TestCase):
         )
         score = render_markdown(report, CONFIG).split("## Score")[1].split("## Summary")[0]
         self.assertIn("**Blocked by a non-technical issue.**", score)
-        self.assertIn("- 052-C5-01 (severe): Licence forbids it.", score)
+        self.assertIn("- [052-C5-01](#052-c5-01) (severe): Licence forbids it.", score)
         self.assertNotIn("**Flags**", score)
 
     def test_score_without_class_findings_or_flags(self):
@@ -228,7 +252,7 @@ class RenderMarkdownTests(unittest.TestCase):
 
     def test_minor_only_class_names_the_findings(self):
         md = render_markdown(scored(findings=[make_finding("052-C1-01", "minor")]), CONFIG)
-        self.assertIn("most serious C1–C4 finding is minor (052-C1-01)", " ".join(md.split()))
+        self.assertIn("most serious C1–C4 finding is minor ([052-C1-01](#052-c1-01))", " ".join(md.split()))
 
     def test_unverified_not_duplicated_when_already_listed(self):
         report = scored(
@@ -250,7 +274,7 @@ class RenderMarkdownTests(unittest.TestCase):
 
     def test_pipe_in_finding_escaped(self):
         report = scored(findings=[make_finding("052-C1-01", finding="a | b")])
-        self.assertIn("a \\| b", render_markdown(report, CONFIG))
+        self.assertIn("**Finding:** a | b", render_markdown(report, CONFIG))
 
     def test_evidence_formatting(self):
         f = make_finding(
@@ -258,7 +282,7 @@ class RenderMarkdownTests(unittest.TestCase):
             evidence=[{"type": "spec", "ref": "Denominator", "page": 3, "note": "see here"}],
         )
         md = render_markdown(scored(findings=[f]), CONFIG)
-        self.assertIn("spec: Denominator (p. 3) — see here", md)
+        self.assertIn("- spec: Denominator (p. 3) — see here", md)
 
     def test_data_element_section(self):
         report = scored(
@@ -311,6 +335,11 @@ class RenderSummaryTests(unittest.TestCase):
         self.assertLess(ranked.index("| 200 |"), ranked.index("| 100 |"))  # High before Moderate
         self.assertNotIn("| 300 |", ranked)
         self.assertIn("052-C5-01: Needs a licence.", ranked)
+
+    def test_summary_links_ids_to_report_anchors(self):
+        md = render_summary(self.reports, CONFIG, {"100": "100-x/100.md", "200": "200-y/200.md"})
+        self.assertIn("[052-C1-01](100-x/100.md#052-c1-01)", md)
+        self.assertIn("[052-C5-01](200-y/200.md#052-c5-01): Needs a licence.", md)
 
     def test_blocked_section(self):
         blocked = self.section("Blocked by Non-Technical Issues")

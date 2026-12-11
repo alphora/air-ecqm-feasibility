@@ -37,10 +37,12 @@ Two roll-up files cover all measures:
    blocking non-technical issue, the flags (major C5 concerns), and the C1–C5 sub-scores
    (ADR-0013).
 3. **Summary** — 3–5 plain-language sentences for a non-technical reader.
-4. **Findings** — grouped by criterion, in ID order:
-
-   | ID | Severity | Finding | Evidence | Recommendation | Confidence |
-   | --- | --- | --- | --- | --- | --- |
+4. **Findings** — grouped by criterion, in ID order. Each finding is a sub-section headed
+   by its ID, so it can be linked to (for example `052.md#052-c3-01`). It lists the
+   severity and confidence as bullets, then the finding, the evidence (one bullet per
+   item) and the recommendation. Sub-sections are used instead of a table because
+   GitHub pads table cells heavily. The Score section and the summary link finding IDs to
+   these headings.
 
 5. **Data element mapping** — spec data element → US Quality Core profile and element →
    code system / value set → status.

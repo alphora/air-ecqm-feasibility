@@ -92,16 +92,40 @@ def bullet(text: str, escape: bool = True) -> list[str]:
     )
 
 
+def evidence_text(e: dict) -> str:
+    text = f"{e['type']}: {e['ref']}"
+    if "page" in e:
+        text += f" (p. {e['page']})"
+    if e.get("note"):
+        text += f" — {e['note']}"
+    return text
+
+
 def format_evidence(items: list[dict]) -> str:
-    parts = []
-    for e in items:
-        text = f"{e['type']}: {e['ref']}"
-        if "page" in e:
-            text += f" (p. {e['page']})"
-        if e.get("note"):
-            text += f" — {e['note']}"
-        parts.append(text)
-    return "; ".join(parts)
+    return "; ".join(evidence_text(e) for e in items)
+
+
+def finding_anchor(finding_id: str) -> str:
+    """GitHub's anchor for a '#### <id>' heading: lowercase, e.g. 052-C1-03 -> 052-c1-03."""
+    return finding_id.lower()
+
+
+def finding_section(f: dict) -> list[str]:
+    """One finding as a sub-section: ID heading, severity and confidence bullets, then text.
+
+    Used instead of a table because GitHub pads table cells heavily.
+    """
+    out = [f"#### {f['id']}", ""]
+    out += [f"- **Severity:** {f['severity'].capitalize()}", f"- **Confidence:** {f['confidence']}", ""]
+    out += textwrap.wrap(f"**Finding:** {inline(' '.join(f['finding'].split()))}", WRAP, **_WRAP_OPTS) + [""]
+    out += ["**Evidence:**", ""]
+    for e in f["evidence"]:
+        out += bullet(evidence_text(e))
+    out.append("")
+    if f.get("recommendation"):
+        text = f"**Recommendation:** {inline(' '.join(f['recommendation'].split()))}"
+        out += textwrap.wrap(text, WRAP, **_WRAP_OPTS) + [""]
+    return out
 
 
 def first_sentence(text: str) -> str:
@@ -190,7 +214,7 @@ def render_markdown(report: dict, config: dict) -> str:
     out += [f"**{scores['overall']} / {config['maxScore']}** — {scores['band']}", ""]
     if scores["classSetBy"]:
         worst = by_id[scores["classSetBy"][0]]["severity"]
-        ids = ", ".join(scores["classSetBy"])
+        ids = ", ".join(f"[{i}](#{finding_anchor(i)})" for i in scores["classSetBy"])
         if len(scores["classSetBy"]) == 1:
             why = f"The most serious C1–C4 finding is {worst} ({ids}), which sets the class."
         else:
@@ -209,13 +233,15 @@ def render_markdown(report: dict, config: dict) -> str:
             "",
         ]
         for fid in scores["blockedBy"]:
-            out += bullet(f"{fid} ({by_id[fid]['severity']}): {first_sentence(by_id[fid]['finding'])}")
+            link = f"[{fid}](#{finding_anchor(fid)})"
+            out += bullet(f"{link} ({by_id[fid]['severity']}): {first_sentence(by_id[fid]['finding'])}")
         out.append("")
     if scores["flags"]:
         out += ["**Flags** (non-technical concerns, reported with the score):", ""]
         for fid in scores["flags"]:
             f = by_id[fid]
-            out += bullet(f"{fid} ({f['severity']}): {first_sentence(f['finding'])}")
+            link = f"[{fid}](#{finding_anchor(fid)})"
+            out += bullet(f"{link} ({f['severity']}): {first_sentence(f['finding'])}")
         out.append("")
     out += table(
         ["Criterion", "Sub-score"],
@@ -235,21 +261,8 @@ def render_markdown(report: dict, config: dict) -> str:
         if not group:
             continue
         out += [f"### {criterion}. {name}", ""]
-        out += table(
-            ["ID", "Severity", "Finding", "Evidence", "Recommendation", "Confidence"],
-            [
-                [
-                    f["id"],
-                    f["severity"].capitalize(),
-                    f["finding"],
-                    format_evidence(f["evidence"]),
-                    f.get("recommendation"),
-                    f["confidence"],
-                ]
-                for f in group
-            ],
-        )
-        out.append("")
+        for f in group:
+            out += finding_section(f)
 
     elements = report.get("dataElements", [])
     if elements:
@@ -327,6 +340,10 @@ def render_summary(reports: list[dict], config: dict, links: dict[str, str] | No
     def measure_cell(r: dict) -> str:
         n = r["measure"]["number"]
         return f"[{n}]({links[n]})" if n in links else n
+
+    def id_link(r: dict, fid: str) -> str:
+        n = r["measure"]["number"]
+        return f"[{fid}]({links[n]}#{finding_anchor(fid)})" if n in links else fid
     assessed = [r for r in reports if r["status"] == "assessed"]
     blocked = [r for r in assessed if r["scores"]["blockedBy"]]
     ranked = sorted(
@@ -337,7 +354,7 @@ def render_summary(reports: list[dict], config: dict, links: dict[str, str] | No
 
     def flags_text(r: dict) -> str:
         by_id = {f["id"]: f for f in r["findings"]}
-        return "; ".join(f"{i}: {first_sentence(by_id[i]['finding'])}" for i in r["scores"]["flags"])
+        return "; ".join(f"{id_link(r, i)}: {first_sentence(by_id[i]['finding'])}" for i in r["scores"]["flags"])
 
     out = ["# Feasibility Summary", ""]
     out += reading_guide(config, "../rubric")
@@ -359,7 +376,7 @@ def render_summary(reports: list[dict], config: dict, links: dict[str, str] | No
                     r["measure"]["title"],
                     r["scores"]["overall"],
                     r["scores"]["band"],
-                    ", ".join(r["scores"]["classSetBy"]),
+                    ", ".join(id_link(r, i) for i in r["scores"]["classSetBy"]),
                     r["scores"]["workload"],
                     flags_text(r),
                 ]
@@ -380,7 +397,7 @@ def render_summary(reports: list[dict], config: dict, links: dict[str, str] | No
         rows = []
         for r in sorted(blocked, key=lambda r: r["measure"]["number"]):
             by_id = {f["id"]: f for f in r["findings"]}
-            reason = "; ".join(f"{i}: {first_sentence(by_id[i]['finding'])}" for i in r["scores"]["blockedBy"])
+            reason = "; ".join(f"{id_link(r, i)}: {first_sentence(by_id[i]['finding'])}" for i in r["scores"]["blockedBy"])
             rows.append([measure_cell(r), r["measure"]["title"], r["scores"]["overall"], r["scores"]["band"], reason])
         out += table(["Measure", "Title", "Technical score", "Class", "Blocked by"], rows)
     else:
