@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from feasibility.render import SUMMARY_COLUMNS, bullet, first_sentence, inline, cell, paragraph, render_markdown, summary_row  # noqa: E402
+from feasibility.render import SUMMARY_COLUMNS, bullet, first_sentence, inline, cell, paragraph, render_markdown, render_summary, summary_row  # noqa: E402
 from feasibility.scoring import SEVERITIES, calculate_scores  # noqa: E402
 from helpers import load_scoring_config, make_finding, make_no_spec_report, make_report  # noqa: E402
 
@@ -100,8 +100,13 @@ class FirstSentenceTests(unittest.TestCase):
         self.assertEqual(first_sentence("Why?\nBecause."), "Why?")
         self.assertEqual(first_sentence("From Elizabeth F. Juniper. Next."), "From Elizabeth F. Juniper.")
 
-    def test_long_sentence_truncated(self):
-        out = first_sentence("word " * 100)
+    def test_long_sentence_cut_at_word_boundary(self):
+        out = first_sentence("abcdefghij " * 30)
+        self.assertTrue(out.endswith("abcdefghij…"), out)
+        self.assertLessEqual(len(out), 201)
+
+    def test_long_word_without_spaces_truncated(self):
+        out = first_sentence("x" * 300)
         self.assertEqual(len(out), 200)
         self.assertTrue(out.endswith("…"))
 
@@ -181,12 +186,26 @@ class RenderMarkdownTests(unittest.TestCase):
         )
         md = render_markdown(report, CONFIG)
         score = md.split("## Score")[1].split("## Summary")[0]
-        self.assertIn("most serious C1–C4 findings are major (C3-01)", score)
-        self.assertIn("Workload is 33 points", score)
+        flat = " ".join(score.split())
+        self.assertIn("most serious C1–C4 finding is major (C3-01)", flat)
+        self.assertIn("Workload is 15 points over the C1–C4 findings", flat)
         self.assertIn("**Flags**", score)
         self.assertIn("- C5-01 (major): Licensed instrument.", score)
         self.assertNotIn("Needs permission", score)
         self.assertNotIn("C5-02", score)
+
+    def test_plural_when_several_findings_set_the_class(self):
+        report = scored(findings=[make_finding("C1-01", "moderate"), make_finding("C2-01", "moderate")])
+        self.assertIn("findings are moderate (C1-01, C2-01)", render_markdown(report, CONFIG))
+
+    def test_blocked_measure_says_so(self):
+        report = scored(
+            findings=[make_finding("C1-01", "minor"), make_finding("C5-01", "severe", finding="Licence forbids it. More.")]
+        )
+        score = render_markdown(report, CONFIG).split("## Score")[1].split("## Summary")[0]
+        self.assertIn("**Blocked by a non-technical issue.**", score)
+        self.assertIn("- C5-01 (severe): Licence forbids it.", score)
+        self.assertNotIn("**Flags**", score)
 
     def test_score_without_class_findings_or_flags(self):
         md = render_markdown(scored(findings=[make_finding("C5-01", "moderate")]), CONFIG)
@@ -234,6 +253,55 @@ class RenderMarkdownTests(unittest.TestCase):
                 self.assertLessEqual(len(line), 100)
 
 
+class RenderSummaryTests(unittest.TestCase):
+    def setUp(self):
+        def measure(number, findings):
+            r = scored(findings=findings)
+            r["measure"] = dict(r["measure"], number=number, title=f"Measure {number}")
+            return r
+
+        self.reports = [
+            measure("100", [make_finding("C1-01", "moderate")]),
+            measure("200", [make_finding("C1-01", "minor"), make_finding("C5-01", "major", finding="Needs a licence. X.")]),
+            measure("300", [make_finding("C1-01", "minor"), make_finding("C5-01", "severe", finding="Licence forbids it.")]),
+            make_no_spec_report(),
+        ]
+        self.md = render_summary(self.reports, CONFIG)
+
+    def section(self, heading):
+        return self.md.split(f"## {heading}")[1].split("\n## ")[0]
+
+    def test_single_h1_and_sections(self):
+        lines = self.md.split("\n")
+        self.assertEqual([l for l in lines if l.startswith("# ")], ["# Feasibility Summary"])
+        for h in ("## Measures by Effort Class", "## Blocked by Non-Technical Issues", "## Not Assessed"):
+            self.assertIn(h, lines)
+
+    def test_ranked_by_score_and_blocked_excluded(self):
+        ranked = self.section("Measures by Effort Class")
+        self.assertLess(ranked.index("| 200 |"), ranked.index("| 100 |"))  # High before Moderate
+        self.assertNotIn("| 300 |", ranked)
+        self.assertIn("C5-01: Needs a licence.", ranked)
+
+    def test_blocked_section(self):
+        blocked = self.section("Blocked by Non-Technical Issues")
+        self.assertIn("| 300 |", blocked)
+        self.assertIn("C5-01: Licence forbids it.", blocked)
+        self.assertNotIn("| 200 |", blocked)
+
+    def test_not_assessed(self):
+        self.assertIn("No specification document available", self.section("Not Assessed"))
+
+    def test_empty_sections_say_none(self):
+        md = render_summary([], CONFIG)
+        self.assertEqual(md.count("None."), 3)
+
+    def test_no_long_lines_outside_tables(self):
+        for line in self.md.split("\n"):
+            if not line.startswith("|"):
+                self.assertLessEqual(len(line), 100, line)
+
+
 class SummaryRowTests(unittest.TestCase):
     def test_assessed(self):
         report = scored(
@@ -251,8 +319,9 @@ class SummaryRowTests(unittest.TestCase):
         self.assertEqual(row["workload"], 33)
         self.assertEqual(row["classSetBy"], "C2-01")
         self.assertEqual(row["flags"], "")
+        self.assertEqual(row["blockedBy"], "")
         self.assertEqual(row["C1"], 97)
-        self.assertEqual(row["C2"], 40)
+        self.assertEqual(row["C2"], 39)
         self.assertEqual(row["C3"], 100)
         self.assertEqual(row["minor"], 1)
         self.assertEqual(row["severe"], 1)

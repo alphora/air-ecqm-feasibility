@@ -683,7 +683,7 @@
     "How MIPS would use Performance Rate 1 for accountability and require all seven rates in an eCQM submission (C4-01, C5-03)."
   ],
   "scores": {
-    "overall": 65,
+    "overall": 69,
     "band": "Moderate feasibility",
     "classSetBy": [
       "C1-05",
@@ -695,10 +695,11 @@
       "C3-03",
       "C4-01"
     ],
-    "workload": 108,
+    "workload": 77,
     "flags": [
       "C5-01"
     ],
+    "blockedBy": [],
     "byCriterion": {
       "C1": 82,
       "C2": 76,

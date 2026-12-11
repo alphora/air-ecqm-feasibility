@@ -782,16 +782,17 @@
     "Page 14 of the spec labels the SC3 denominator 'd2' while the text uses d3; treated as a label error with no logic impact."
   ],
   "scores": {
-    "overall": 44,
+    "overall": 48,
     "band": "Low feasibility",
     "classSetBy": [
       "C3-01"
     ],
-    "workload": 116,
+    "workload": 85,
     "flags": [
       "C5-01",
       "C5-02"
     ],
+    "blockedBy": [],
     "byCriterion": {
       "C1": 75,
       "C2": 83,

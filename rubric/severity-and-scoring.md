@@ -28,10 +28,11 @@ The score places each measure in an **effort class** and ranks it within that cl
 ([ADR-0013](../docs/adr/0013-effort-class-and-workload-score.md)).
 
 ```text
-class    = the band named by the most serious C1–C4 finding
-workload = sum of severity points over all findings, C1–C5
-overall  = class max − class width × min(1, workload ÷ 150), rounded half up
-flags    = C5 findings of major severity or above, reported with the score
+class     = the band named by the most serious C1–C4 finding
+workload  = sum of severity points over the C1–C4 findings
+overall   = class max − class width × min(1, workload ÷ 150), rounded half up
+flags     = major C5 findings, reported with the score
+blockedBy = severe C5 findings; the measure is listed apart as blocked
 ```
 
 | Most serious C1–C4 finding | Class | Range |
@@ -42,16 +43,21 @@ flags    = C5 findings of major severity or above, reported with the score
 | Severe | Not feasible without significant change | 0–39 |
 
 - **Range:** 0 = impossible, 100 = trivial / automatic.
-- **Class** is what kind of work the conversion is. Only terminology, data model, CQL and
-  MADiE findings (C1–C4) set it.
+- **The score is technical effort only:** how hard the measure is to convert. Only the
+  technical criteria, C1–C4 (terminology, data model, CQL, MADiE), count.
+- **Class** is what kind of work the conversion is, set by the most serious C1–C4 finding.
 - **Workload** is how much work there is. The severity points in the table above are
-  summed over every finding, including C5. More work places the measure lower within its
-  class, and a workload of 150 or more places it at the bottom.
-- **Flags** are the serious "other concerns" (C5, major or severe), such as licensing or
-  data usually held outside the EHR. They add to the workload and are listed next to the
-  score, but they don't set the class.
+  summed over the C1–C4 findings. More work places the measure lower within its class,
+  and a workload of 150 or more places it at the bottom.
+- **C5 findings are non-technical** and never change the score:
+  - **Major** C5 findings, such as licensing or data usually held outside the EHR, are
+    listed as **flags** next to the score.
+  - **Severe** C5 findings mean a non-technical issue stops the conversion going ahead,
+    such as a licence that forbids eCQM use or data no EHR holds. The measure is
+    **blocked**: it keeps its technical score, but the summary report
+    (`reports/summary.md`) lists it in a separate section.
 - **Per-criterion sub-scores** show where the work lies:
-  `max(0, 100 − sum of points for that criterion's findings)`, capped at 40 if the
+  `max(0, 100 − sum of points for that criterion's findings)`, capped at 39 if the
   criterion has a severe finding. They don't feed the overall score.
 
 ## Confidence

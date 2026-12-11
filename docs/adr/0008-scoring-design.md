@@ -4,7 +4,7 @@
   The overall-score formula was replaced by
   [ADR-0012](0012-overall-score-is-mean-of-criteria.md) and then
   [ADR-0013](0013-effort-class-and-workload-score.md). The severity points, sub-scores
-  and bands stand.
+  and bands stand; ADR-0013 sets the sub-score cap to 39.
 - **Date:** 2026-12-10
 
 ## Context

@@ -87,6 +87,8 @@ translator version, and similar.
 - Criteria based on attestation.
 - Measures whose intent would change in an EHR-based form.
 
-C5 findings add to a measure's workload, but they don't set its effort class: that comes
-from C1–C4 only. Major and severe C5 findings are listed as **flags** next to the score
+C5 is for **non-technical** concerns. Any technical issue belongs in C1–C4. C5 findings
+don't change the score, which measures technical effort only. Major C5 findings are
+listed as **flags** next to the score. A severe C5 finding means the conversion can't go
+ahead until the issue is resolved: the measure is listed separately as **blocked**
 ([ADR-0013](../docs/adr/0013-effort-class-and-workload-score.md)).

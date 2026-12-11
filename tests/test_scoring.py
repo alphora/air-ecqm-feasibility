@@ -50,7 +50,7 @@ class ScoringTests(unittest.TestCase):
         cases = [
             (dict(minor=2, moderate=1), 86, "High feasibility"),
             (dict(minor=3, moderate=2, major=1), 60, "Moderate feasibility"),
-            (dict(severe=1, minor=2), 40, "Low feasibility"),  # 64, capped
+            (dict(severe=1, minor=2), 39, "Not feasible without significant change"),  # 64, capped at 39 (ADR-0013)
             (dict(severe=2, major=2), 10, "Not feasible without significant change"),
         ]
         for counts, expected, label in cases:
@@ -63,7 +63,7 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(score(findings(severe=5, major=5), self.config), 0)
 
     def test_single_severe_cap(self):
-        self.assertEqual(score(findings(severe=1), self.config), 40)
+        self.assertEqual(score(findings(severe=1), self.config), 39)  # top of the 0–39 band
 
     def test_cap_does_not_raise_low_scores(self):
         # 3 severe = 90 deducted -> 10, below the cap; must stay 10.
@@ -88,7 +88,7 @@ class ScoringTests(unittest.TestCase):
 
     def test_by_criterion_severe_cap_is_per_criterion(self):
         result = calculate_scores(spread(C3=dict(severe=1)), self.config)
-        self.assertEqual(result["byCriterion"]["C3"], 40)
+        self.assertEqual(result["byCriterion"]["C3"], 39)
         self.assertEqual(result["byCriterion"]["C1"], 100)
 
     def test_overall_worked_examples(self):
@@ -101,7 +101,7 @@ class ScoringTests(unittest.TestCase):
             (findings(major=1), 57, "Low feasibility", ["C1-01"], 15, []),  # 57.1
             (findings(severe=1), 31, "Not feasible without significant change", ["C1-01"], 30, []),  # 31.2
             (findings(severe=2), 23, "Not feasible without significant change", ["C1-01", "C1-02"], 60, []),  # 23.4
-            # Measure 052 in the pilot: workload 128, class set by C3-01, flag C5-02
+            # Measure 052 in the pilot: workload 105 (C1–C4), class set by C3-01, flag C5-02
             (
                 spread(
                     C1=dict(minor=4, moderate=2),
@@ -110,10 +110,10 @@ class ScoringTests(unittest.TestCase):
                     C4=dict(trivial=2, moderate=1),
                     C5=dict(moderate=1, major=1),
                 ),
-                43,  # 59 − 19 × 128/150 = 42.79
+                46,  # 59 − 19 × 105/150 = 45.7 (C5's 23 points don't count)
                 "Low feasibility",
                 ["C3-01"],
-                128,
+                105,
                 ["C5-02"],
             ),
         ]
@@ -126,24 +126,31 @@ class ScoringTests(unittest.TestCase):
                 self.assertEqual(result["workload"], load)
                 self.assertEqual(result["flags"], flags)
 
-    def test_c5_cannot_set_the_class(self):
-        # One major C5 finding: workload 15, but the class stays High.
-        result = calculate_scores(spread(C5=dict(major=1)), self.config)
-        self.assertEqual(result["band"], "High feasibility")
-        self.assertEqual(result["overall"], 98)  # 100 − 20 × 15/150
-        self.assertEqual(result["classSetBy"], [])
-        self.assertEqual(result["flags"], ["C5-01"])
-        # ... and a severe C5 finding doesn't either.
-        result = calculate_scores(spread(C1=dict(moderate=1), C5=dict(severe=1)), self.config)
-        self.assertEqual(result["band"], "Moderate feasibility")
-        self.assertEqual(result["flags"], ["C5-01"])
-
-    def test_c5_adds_workload(self):
+    def test_c5_never_changes_the_score(self):
         base = calculate_scores(findings(moderate=1), self.config)
-        more = calculate_scores(spread(C1=dict(moderate=1), C5=dict(moderate=2)), self.config)
-        self.assertEqual(more["workload"], base["workload"] + 16)
-        self.assertLess(more["overall"], base["overall"])
-        self.assertEqual(more["flags"], [])  # moderate C5 findings are not flags
+        for c5 in (dict(trivial=3), dict(minor=2), dict(moderate=4), dict(major=2), dict(severe=1)):
+            with self.subTest(c5=c5):
+                result = calculate_scores(spread(C1=dict(moderate=1), C5=c5), self.config)
+                self.assertEqual(result["overall"], base["overall"])
+                self.assertEqual(result["band"], base["band"])
+                self.assertEqual(result["workload"], base["workload"])
+
+    def test_c5_major_is_a_flag(self):
+        result = calculate_scores(spread(C5=dict(major=1, moderate=1)), self.config)
+        self.assertEqual((result["overall"], result["band"]), (100, "High feasibility"))
+        self.assertEqual(result["flags"], ["C5-01"])  # the moderate one isn't a flag
+        self.assertEqual(result["blockedBy"], [])
+
+    def test_c5_severe_blocks(self):
+        result = calculate_scores(spread(C1=dict(minor=1), C5=dict(severe=1, major=1)), self.config)
+        self.assertEqual(result["blockedBy"], ["C5-01"])
+        self.assertEqual(result["flags"], ["C5-02"])  # severe blocks, major still flags
+        self.assertEqual(result["band"], "High feasibility")  # technical effort is unchanged
+
+    def test_technical_severe_does_not_block(self):
+        result = calculate_scores(findings(severe=1), self.config)
+        self.assertEqual(result["blockedBy"], [])
+        self.assertEqual(result["band"], "Not feasible without significant change")
 
     def test_class_never_leaks(self):
         # However much work, a measure stays inside its class; one more severity level always moves it down.
@@ -183,7 +190,7 @@ class ScoringTests(unittest.TestCase):
     def test_calculate_scores_accepts_generator(self):
         gen = (f for f in spread(C2=dict(severe=1)))
         result = calculate_scores(gen, self.config)
-        self.assertEqual(result["byCriterion"]["C2"], 40)
+        self.assertEqual(result["byCriterion"]["C2"], 39)
         self.assertEqual(result["workload"], 30)
 
     def test_calculate_scores_empty(self):
@@ -250,7 +257,9 @@ class LoadConfigTests(unittest.TestCase):
                 load_config(self._write(tmp, config))
 
     def test_missing_required_keys(self):
-        for key in ("maxScore", "severeCap", "bands", "criteria", "classBySeverity", "classCriteria", "workloadScale", "flags"):
+        for key in (
+            "maxScore", "severeCap", "bands", "criteria", "classBySeverity", "scoredCriteria", "workloadScale", "flags", "blocking"
+        ):
             with self.subTest(key=key):
                 config = self._valid()
                 del config[key]

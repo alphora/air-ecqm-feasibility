@@ -19,7 +19,7 @@ def load_config(path: Path) -> dict:
     missing = [s for s in SEVERITIES if s not in config.get("deductions", {})]
     if missing:
         raise ValueError(f"{path}: deductions missing for {', '.join(missing)}")
-    for key in ("maxScore", "severeCap", "bands", "criteria", "classBySeverity", "classCriteria", "workloadScale", "flags"):
+    for key in ("maxScore", "severeCap", "bands", "criteria", "classBySeverity", "scoredCriteria", "workloadScale", "flags", "blocking"):
         if key not in config:
             raise ValueError(f"{path}: missing '{key}'")
     missing = [s for s in ("none", *SEVERITIES) if s not in config["classBySeverity"]]
@@ -65,7 +65,7 @@ def _rank(severity: str) -> int:
 
 def class_findings(findings: list[dict], config: dict) -> tuple[str, list[str]]:
     """The worst severity among the class criteria (C1–C4), and the ids of those findings."""
-    eligible = [f for f in findings if f["criterion"] in config["classCriteria"]]
+    eligible = [f for f in findings if f["criterion"] in config["scoredCriteria"]]
     if not eligible:
         return "none", []
     worst = max((f["severity"] for f in eligible), key=_rank)
@@ -73,22 +73,31 @@ def class_findings(findings: list[dict], config: dict) -> tuple[str, list[str]]:
 
 
 def workload(findings: Iterable[dict], config: dict) -> int:
-    """Sum of severity points over every finding, all criteria (ADR-0013)."""
-    return sum(config["deductions"][f["severity"]] for f in findings)
+    """Sum of severity points over the scored (C1–C4) findings (ADR-0013)."""
+    return sum(config["deductions"][f["severity"]] for f in findings if f["criterion"] in config["scoredCriteria"])
+
+
+def _matching(findings: Iterable[dict], rule: dict, below: str | None = None) -> list[str]:
+    low = _rank(rule["minSeverity"])
+    high = _rank(below) if below else len(SEVERITIES)
+    return sorted(f["id"] for f in findings if f["criterion"] in rule["criteria"] and low <= _rank(f["severity"]) < high)
 
 
 def flag_ids(findings: Iterable[dict], config: dict) -> list[str]:
-    """C5 (flag-criteria) findings at or above the flag severity, reported with the score."""
-    threshold = _rank(config["flags"]["minSeverity"])
-    return sorted(
-        f["id"] for f in findings if f["criterion"] in config["flags"]["criteria"] and _rank(f["severity"]) >= threshold
-    )
+    """Non-technical (C5) findings serious enough to report with the score, but not blocking."""
+    return _matching(findings, config["flags"], below=config["blocking"]["minSeverity"])
+
+
+def blocking_ids(findings: Iterable[dict], config: dict) -> list[str]:
+    """Non-technical (C5) findings that stop the conversion going ahead (ADR-0013)."""
+    return _matching(findings, config["blocking"])
 
 
 def overall_score(findings: list[dict], config: dict) -> tuple[int, str]:
     """overall = class max − class width × min(1, workload ÷ workloadScale), rounded half up.
 
-    The class is the band named by the worst C1–C4 severity (ADR-0013).
+    The class is the band named by the worst C1–C4 severity, and workload counts C1–C4 only
+    (ADR-0013). C5 findings never change the score.
     """
     label = config["classBySeverity"][class_findings(findings, config)[0]]
     low, high = band_range(label, config)
@@ -105,6 +114,7 @@ def calculate_scores(findings: list[dict], config: dict) -> dict:
         "classSetBy": class_findings(findings, config)[1],
         "workload": workload(findings, config),
         "flags": flag_ids(findings, config),
+        "blockedBy": blocking_ids(findings, config),
         "byCriterion": {
             criterion: score((f for f in findings if f["criterion"] == criterion), config)
             for criterion in config["criteria"]

@@ -54,6 +54,10 @@ class CliTests(unittest.TestCase):
         self.assertEqual(rows[1][0], "052")
         self.assertIn("Scored 1 report(s); 0 invalid", out)
         self.assertNotIn(b"\r\n", (self.dir / "summary.csv").read_bytes())  # LF on every OS
+        summary_md = (self.dir / "summary.md").read_text(encoding="utf-8")
+        self.assertIn("# Feasibility Summary", summary_md)
+        self.assertIn("| 052 |", summary_md)
+        self.assertFalse((self.dir / "summary.json").exists())
 
     def test_ai_supplied_scores_overwritten(self):
         report = make_report(findings=[make_finding("C1-01", "minor")])

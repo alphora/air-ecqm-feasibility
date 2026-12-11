@@ -591,7 +591,7 @@
     "AASM permission for converting the measure and CPT licensing for the value sets (C5-02)."
   ],
   "scores": {
-    "overall": 66,
+    "overall": 69,
     "band": "Moderate feasibility",
     "classSetBy": [
       "C1-03",
@@ -603,10 +603,11 @@
       "C3-02",
       "C3-03"
     ],
-    "workload": 103,
+    "workload": 79,
     "flags": [
       "C5-01"
     ],
+    "blockedBy": [],
     "byCriterion": {
       "C1": 70,
       "C2": 74,

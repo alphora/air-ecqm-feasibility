@@ -7,7 +7,7 @@
     "major": 15,
     "severe": 30
   },
-  "severeCap": 40,
+  "severeCap": 39,
   "bands": [
     {
       "min": 80,
@@ -34,7 +34,7 @@
     "major": "Low feasibility",
     "severe": "Not feasible without significant change"
   },
-  "classCriteria": [
+  "scoredCriteria": [
     "C1",
     "C2",
     "C3",
@@ -46,6 +46,12 @@
       "C5"
     ],
     "minSeverity": "major"
+  },
+  "blocking": {
+    "criteria": [
+      "C5"
+    ],
+    "minSeverity": "severe"
   },
   "criteria": {
     "C1": "Terminology (VSAC)",

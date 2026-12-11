@@ -21,6 +21,7 @@ SUMMARY_COLUMNS = [
     "classSetBy",
     "workload",
     "flags",
+    "blockedBy",
     "C1",
     "C2",
     "C3",
@@ -110,7 +111,10 @@ def first_sentence(text: str) -> str:
     text = " ".join(text.split())
     end = re.search(r"(?<!\b[A-Z])[.!?](?=\s|$)", text)
     sentence = text[: end.start() + 1] if end else text
-    return sentence if len(sentence) <= 200 else sentence[:199].rstrip() + "…"
+    if len(sentence) <= 200:
+        return sentence
+    cut = sentence[:200].rsplit(" ", 1)[0] if " " in sentence[:200] else sentence[:199]
+    return cut.rstrip(" ,;:") + "…"
 
 
 def _severity_rank(finding: dict) -> int:
@@ -162,15 +166,28 @@ def render_markdown(report: dict, config: dict) -> str:
     if scores["classSetBy"]:
         worst = by_id[scores["classSetBy"][0]]["severity"]
         ids = ", ".join(scores["classSetBy"])
-        why = f"The most serious C1–C4 findings are {worst} ({ids}), which sets the class."
+        if len(scores["classSetBy"]) == 1:
+            why = f"The most serious C1–C4 finding is {worst} ({ids}), which sets the class."
+        else:
+            why = f"The most serious C1–C4 findings are {worst} ({ids}), which sets the class."
     else:
         why = "No C1–C4 finding is above minor, so the class is High."
     out += paragraph(
-        f"{why} Workload is {scores['workload']} points over all findings; "
-        f"more work places the measure lower within its class (ADR-0013)."
+        f"{why} Workload is {scores['workload']} points over the C1–C4 findings; more work places "
+        f"the measure lower within its class. C5 (non-technical) findings don't change the score "
+        f"(ADR-0013)."
     ) + [""]
+    if scores["blockedBy"]:
+        out += [
+            "**Blocked by a non-technical issue.** The score above is the technical effort only. "
+            "The conversion can't go ahead until this is resolved:",
+            "",
+        ]
+        for fid in scores["blockedBy"]:
+            out += bullet(f"{fid} ({by_id[fid]['severity']}): {first_sentence(by_id[fid]['finding'])}")
+        out.append("")
     if scores["flags"]:
-        out += ["**Flags** (other concerns, reported with the score):", ""]
+        out += ["**Flags** (non-technical concerns, reported with the score):", ""]
         for fid in scores["flags"]:
             f = by_id[fid]
             out += bullet(f"{fid} ({f['severity']}): {first_sentence(f['finding'])}")
@@ -260,8 +277,85 @@ def summary_row(report: dict) -> dict:
         scores = report["scores"]
         row.update(overall=scores["overall"], band=scores["band"], **scores["byCriterion"])
         row.update(
-            classSetBy=" ".join(scores["classSetBy"]), workload=scores["workload"], flags=" ".join(scores["flags"])
+            classSetBy=" ".join(scores["classSetBy"]),
+            workload=scores["workload"],
+            flags=" ".join(scores["flags"]),
+            blockedBy=" ".join(scores["blockedBy"]),
         )
         row.update(severity_counts(report["findings"]))
         row["unverified"] = sum(1 for f in report["findings"] if f["confidence"] == "unverified")
     return {col: row.get(col, "") for col in SUMMARY_COLUMNS}
+
+
+def render_summary(reports: list[dict], config: dict) -> str:
+    """The roll-up report, reports/summary.md: assessed measures ranked by score, blocked
+    measures pulled out into their own section, and measures with no specification."""
+    assessed = [r for r in reports if r["status"] == "assessed"]
+    blocked = [r for r in assessed if r["scores"]["blockedBy"]]
+    ranked = sorted(
+        (r for r in assessed if not r["scores"]["blockedBy"]),
+        key=lambda r: (-r["scores"]["overall"], r["measure"]["number"]),
+    )
+    missing = sorted((r for r in reports if r["status"] != "assessed"), key=lambda r: r["measure"]["number"])
+
+    def flags_text(r: dict) -> str:
+        by_id = {f["id"]: f for f in r["findings"]}
+        return "; ".join(f"{i}: {first_sentence(by_id[i]['finding'])}" for i in r["scores"]["flags"])
+
+    out = ["# Feasibility Summary", ""]
+    out += paragraph(
+        "Scores measure how hard each measure is to convert to a FHIR eCQM. The class comes from "
+        "the most serious terminology, data model, CQL or MADiE finding (C1–C4), and more work "
+        "places a measure lower within its class. Non-technical concerns (C5) don't change the "
+        "score: serious ones are listed as flags, and blockers are listed separately below "
+        "(ADR-0013)."
+    ) + [""]
+
+    out += ["## Measures by Effort Class", ""]
+    if ranked:
+        out += table(
+            ["Measure", "Title", "Score", "Class", "Set by", "Workload", "Flags"],
+            [
+                [
+                    r["measure"]["number"],
+                    r["measure"]["title"],
+                    r["scores"]["overall"],
+                    r["scores"]["band"],
+                    ", ".join(r["scores"]["classSetBy"]),
+                    r["scores"]["workload"],
+                    flags_text(r),
+                ]
+                for r in ranked
+            ],
+        )
+    else:
+        out.append("None.")
+    out.append("")
+
+    out += ["## Blocked by Non-Technical Issues", ""]
+    out += paragraph(
+        "These measures can't be converted until a non-technical issue, such as a licence or "
+        "data that doesn't exist in any EHR, is resolved. Their score is the technical effort "
+        "once that happens."
+    ) + [""]
+    if blocked:
+        rows = []
+        for r in sorted(blocked, key=lambda r: r["measure"]["number"]):
+            by_id = {f["id"]: f for f in r["findings"]}
+            reason = "; ".join(f"{i}: {first_sentence(by_id[i]['finding'])}" for i in r["scores"]["blockedBy"])
+            rows.append([r["measure"]["number"], r["measure"]["title"], r["scores"]["overall"], r["scores"]["band"], reason])
+        out += table(["Measure", "Title", "Technical score", "Class", "Blocked by"], rows)
+    else:
+        out.append("None.")
+    out.append("")
+
+    out += ["## Not Assessed", ""]
+    if missing:
+        out += table(
+            ["Measure", "Title", "Reason"],
+            [[r["measure"]["number"], r["measure"]["title"], "No specification document available"] for r in missing],
+        )
+    else:
+        out.append("None.")
+    out.append("")
+    return "\n".join(out)

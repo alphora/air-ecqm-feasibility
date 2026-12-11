@@ -114,8 +114,11 @@ text without a finding:
 - C2 owns where data lives: the profile, element, extension or negation profile.
 - C3 owns logic: timing, judgement, thresholds, episode handling, how the CQL is written.
 - C4 owns MADiE: what it accepts, population and group structure, test cases.
-- C5 owns everything outside the model and tooling: licensing, attestation, 2027 changes,
-  registry-only data, workflow.
+- C5 owns the non-technical concerns: licensing, attestation, 2027 changes,
+  registry-only data, workflow. Never put a technical issue in C5: C5 doesn't count in
+  the score. Grade a C5 finding **severe** only if it stops the conversion going ahead
+  (for example a licence that forbids eCQM use, or data that no EHR holds). That marks
+  the measure as blocked.
 
 For example, "no structured data for 'symptomatic'" is a C2 finding (no element captures
 it) or a C3 finding (it needs clinician judgement), not both: pick the root cause.
@@ -192,6 +195,8 @@ inputs and the rubric, and checks:
 
 - that every finding at the measure's highest C1–C4 severity is graded correctly. These
   set the measure's effort class (ADR-0013), so confirm or challenge each one explicitly.
+- that no technical issue is filed under C5, and that every major or severe C5 finding
+  is graded correctly (severe marks the measure as blocked)
 
 It reports problems as a list. It does **not** edit any file and does **not** run
 `scripts/score.py`. Fix what's confirmed
@@ -200,7 +205,8 @@ in the main session (or send it back to the assessor), then re-validate.
 ## 4. Score and Summarize
 
 1. Run `uv run python scripts/score.py`. It validates every `reports/*.json`,
-   calculates scores, writes `reports/<n>.md` and `reports/summary.csv`, and exits 1
+   calculates scores, writes `reports/<n>.md`, `reports/summary.csv` and
+   `reports/summary.md`, and exits 1
    on any invalid report.
 2. Show the user one table per run: measure, overall score, band, C1–C5 sub-scores,
    findings by severity, and the top blockers. List the reviewer issues and how each

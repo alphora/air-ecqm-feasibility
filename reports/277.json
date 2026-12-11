@@ -576,15 +576,16 @@
     "No published eCQM or dQM with similar logic (an initial-diagnosis anchored episode with a timed look-forward numerator) was opened in this run; the cms-qmd content has patterns but no measures, so the similar-logic search in C3 is limited to the pattern pages."
   ],
   "scores": {
-    "overall": 49,
+    "overall": 51,
     "band": "Low feasibility",
     "classSetBy": [
       "C3-01"
     ],
-    "workload": 81,
+    "workload": 63,
     "flags": [
       "C5-01"
     ],
+    "blockedBy": [],
     "byCriterion": {
       "C1": 85,
       "C2": 88,

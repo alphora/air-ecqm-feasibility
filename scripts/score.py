@@ -9,8 +9,9 @@ REPORTS_DIR defaults to the repository's reports/ folder. For each <measure>.jso
 2. calculate scores from rubric/scoring.json and write them into the JSON
 3. write <measure>.md next to it
 
-Then write summary.csv for all valid reports. Exits with status 1 if any report is invalid;
-invalid reports are left unchanged and are not included in the summary.
+Then write summary.csv and summary.md (the roll-up report) for all valid reports.
+Exits with status 1 if any report is invalid; invalid reports are left unchanged and
+are not included in the summary.
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ from jsonschema import Draft202012Validator
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from feasibility import REPORTS_DIR, SCHEMA_PATH, SCORING_PATH  # noqa: E402
-from feasibility.render import SUMMARY_COLUMNS, render_markdown, summary_row  # noqa: E402
+from feasibility.render import SUMMARY_COLUMNS, render_markdown, render_summary, summary_row  # noqa: E402
 from feasibility.report import (  # noqa: E402
     check_report,
     load_json,
@@ -37,9 +38,10 @@ from feasibility.report import (  # noqa: E402
 from feasibility.scoring import calculate_scores, load_config  # noqa: E402
 
 
-def process(reports_dir: Path, schema: dict, config: dict) -> tuple[list[dict], dict[Path, list[str]]]:
-    """Score and render each report. Returns (summary rows, errors by file)."""
+def process(reports_dir: Path, schema: dict, config: dict) -> tuple[list[dict], dict[Path, list[str]], list[dict]]:
+    """Score and render each report. Returns (summary rows, errors by file, scored reports)."""
     rows: list[dict] = []
+    scored: list[dict] = []
     failures: dict[Path, list[str]] = {}
 
     for path in report_files(reports_dir):
@@ -63,8 +65,9 @@ def process(reports_dir: Path, schema: dict, config: dict) -> tuple[list[dict], 
         md = markdown_path(path)
         md.write_text(render_markdown(report, config), encoding="utf-8", newline="\n")
         rows.append(summary_row(report))
+        scored.append(report)
 
-    return rows, failures
+    return rows, failures, scored
 
 
 def write_summary(path: Path, rows: list[dict]) -> None:
@@ -88,8 +91,10 @@ def main(argv: list[str] | None = None) -> int:
     Draft202012Validator.check_schema(schema)
     config = load_config(SCORING_PATH)
 
-    rows, failures = process(reports_dir, schema, config)
+    rows, failures, scored = process(reports_dir, schema, config)
     write_summary(summary_path(reports_dir), rows)
+    summary_md = summary_path(reports_dir).with_suffix(".md")
+    summary_md.write_text(render_summary(scored, config), encoding="utf-8", newline="\n")
 
     for path, errors in failures.items():
         print(f"INVALID {path.name}", file=sys.stderr)
