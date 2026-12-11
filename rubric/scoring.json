@@ -9,11 +9,44 @@
   },
   "severeCap": 40,
   "bands": [
-    { "min": 80, "label": "High feasibility" },
-    { "min": 60, "label": "Moderate feasibility" },
-    { "min": 40, "label": "Low feasibility" },
-    { "min": 0, "label": "Not feasible without significant change" }
+    {
+      "min": 80,
+      "label": "High feasibility"
+    },
+    {
+      "min": 60,
+      "label": "Moderate feasibility"
+    },
+    {
+      "min": 40,
+      "label": "Low feasibility"
+    },
+    {
+      "min": 0,
+      "label": "Not feasible without significant change"
+    }
   ],
+  "classBySeverity": {
+    "none": "High feasibility",
+    "trivial": "High feasibility",
+    "minor": "High feasibility",
+    "moderate": "Moderate feasibility",
+    "major": "Low feasibility",
+    "severe": "Not feasible without significant change"
+  },
+  "classCriteria": [
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+  ],
+  "workloadScale": 150,
+  "flags": {
+    "criteria": [
+      "C5"
+    ],
+    "minSeverity": "major"
+  },
   "criteria": {
     "C1": "Terminology (VSAC)",
     "C2": "Data Model (US Quality Core 0.5.0)",

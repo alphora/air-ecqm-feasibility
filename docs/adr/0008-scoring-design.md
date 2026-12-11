@@ -1,8 +1,10 @@
 # ADR-0008: How the Scoring Scale Was Designed
 
 - **Status:** Accepted. The values are starting values, to be calibrated after the pilot.
-  The overall-score formula is replaced by
-  [ADR-0012](0012-overall-score-is-mean-of-criteria.md); the rest stands.
+  The overall-score formula was replaced by
+  [ADR-0012](0012-overall-score-is-mean-of-criteria.md) and then
+  [ADR-0013](0013-effort-class-and-workload-score.md). The severity points, sub-scores
+  and bands stand.
 - **Date:** 2026-12-10
 
 ## Context

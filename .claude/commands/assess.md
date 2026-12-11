@@ -10,7 +10,7 @@ produce `reports/<n>.json` and `reports/<n>.md`.
 
 Read first: `rubric/criteria.md`, `rubric/severity-and-scoring.md`,
 `rubric/report-format.md`, `rubric/report.schema.json`, and ADRs 0004, 0007, 0008,
-0011 and 0012.
+0011 and 0013.
 
 ## 1. Preflight (stop on any failure)
 
@@ -190,7 +190,11 @@ inputs and the rubric, and checks:
 - that every `ecqm` or pattern citation is real and says what the finding claims, and
   that `verified` findings point at content that was actually checked
 
-It reports problems as a list. It does **not** edit the report. Fix what's confirmed
+- that every finding at the measure's highest C1–C4 severity is graded correctly. These
+  set the measure's effort class (ADR-0013), so confirm or challenge each one explicitly.
+
+It reports problems as a list. It does **not** edit any file and does **not** run
+`scripts/score.py`. Fix what's confirmed
 in the main session (or send it back to the assessor), then re-validate.
 
 ## 4. Score and Summarize

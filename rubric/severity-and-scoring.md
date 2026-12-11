@@ -8,7 +8,7 @@ The values below are in [`scoring.json`](scoring.json), which the scoring script
 
 ## Severity Levels
 
-| Severity | Meaning | Example | Deduction |
+| Severity | Meaning | Example | Points |
 | --- | --- | --- | --- |
 | Trivial | Mechanical work; no design decision needed | Code already in a published eCQM value set | 1 |
 | Minor | Small, well-understood work | Author a new value set from codes in a VSAC code system | 3 |
@@ -18,31 +18,41 @@ The values below are in [`scoring.json`](scoring.json), which the scoring script
 
 ## One Finding per Distinct Issue
 
-Deductions add up within each criterion, so **each distinct issue is recorded once**. If the same issue
-appears in several places in the spec, record one finding with several evidence items.
-Don't split it into several findings.
+Points add up, so **each distinct issue is recorded once**. If the same issue appears in
+several places in the spec, record one finding with several evidence items. Don't split
+it into several findings, and don't record it under two criteria.
 
 ## Score
 
+The score places each measure in an **effort class** and ranks it within that class
+([ADR-0013](../docs/adr/0013-effort-class-and-workload-score.md)).
+
 ```text
-sub-score(Ck) = max(0, 100 − sum of deductions for Ck's findings)
-                capped at 40 if Ck has a Severe finding
-overall       = mean of the five sub-scores, rounded half up
-                capped at 40 if any finding is Severe
+class    = the band named by the most serious C1–C4 finding
+workload = sum of severity points over all findings, C1–C5
+overall  = class max − class width × min(1, workload ÷ 150), rounded half up
+flags    = C5 findings of major severity or above, reported with the score
 ```
 
-- **Range:** 0 = impossible, 100 = trivial / automatic.
-- **Per-criterion sub-scores:** C1–C5 each get a sub-score from that criterion's
-  findings only. The overall score is their mean, so every criterion counts equally
-  ([ADR-0012](../docs/adr/0012-overall-score-is-mean-of-criteria.md)).
-- **Bands** (for summaries only):
+| Most serious C1–C4 finding | Class | Range |
+| --- | --- | --- |
+| None, trivial or minor | High feasibility | 80–100 |
+| Moderate | Moderate feasibility | 60–79 |
+| Major | Low feasibility | 40–59 |
+| Severe | Not feasible without significant change | 0–39 |
 
-  | Score | Band |
-  | --- | --- |
-  | 80–100 | High feasibility |
-  | 60–79 | Moderate feasibility |
-  | 40–59 | Low feasibility |
-  | 0–39 | Not feasible without significant change |
+- **Range:** 0 = impossible, 100 = trivial / automatic.
+- **Class** is what kind of work the conversion is. Only terminology, data model, CQL and
+  MADiE findings (C1–C4) set it.
+- **Workload** is how much work there is. The severity points in the table above are
+  summed over every finding, including C5. More work places the measure lower within its
+  class, and a workload of 150 or more places it at the bottom.
+- **Flags** are the serious "other concerns" (C5, major or severe), such as licensing or
+  data usually held outside the EHR. They add to the workload and are listed next to the
+  score, but they don't set the class.
+- **Per-criterion sub-scores** show where the work lies:
+  `max(0, 100 − sum of points for that criterion's findings)`, capped at 40 if the
+  criterion has a severe finding. They don't feed the overall score.
 
 ## Confidence
 

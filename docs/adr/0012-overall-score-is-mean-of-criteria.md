@@ -1,7 +1,7 @@
 # ADR-0012: The Overall Score Is the Mean of the Criterion Sub-Scores
 
-- **Status:** Accepted. Replaces the overall-score formula in ADR-0008; the rest of
-  ADR-0008 stands.
+- **Status:** Superseded by [ADR-0013](0013-effort-class-and-workload-score.md).
+  It replaced the overall-score formula in ADR-0008.
 - **Date:** 2026-12-10
 
 ## Context

@@ -44,7 +44,7 @@ class CliTests(unittest.TestCase):
         code, out, _ = run([str(self.dir)])
         self.assertEqual(code, 0)
         data = json.loads((self.dir / "052.json").read_text(encoding="utf-8"))
-        self.assertEqual(data["scores"]["overall"], 98)  # (92 + 4 × 100) / 5
+        self.assertEqual(data["scores"]["overall"], 78)  # moderate class: 79 − 19 × 8/150
         self.assertEqual(data["scores"]["byCriterion"]["C1"], 92)
         self.assertTrue((self.dir / "052.md").is_file())
         self.assertIn("# Measure 052", (self.dir / "052.md").read_text(encoding="utf-8"))
@@ -61,7 +61,7 @@ class CliTests(unittest.TestCase):
         write(self.dir, "052.json", report)
         self.assertEqual(run([str(self.dir)])[0], 0)
         data = json.loads((self.dir / "052.json").read_text(encoding="utf-8"))
-        self.assertEqual(data["scores"]["overall"], 99)  # (97 + 4 × 100) / 5
+        self.assertEqual(data["scores"]["overall"], 100)  # high class: 100 − 20 × 3/150 = 99.6
         self.assertEqual(data["scores"]["band"], "High feasibility")
         self.assertEqual(data["scores"]["byCriterion"]["C1"], 97)
         self.assertEqual(data["scores"]["byCriterion"]["C2"], 100)

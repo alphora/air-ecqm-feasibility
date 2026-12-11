@@ -18,6 +18,9 @@ SUMMARY_COLUMNS = [
     "status",
     "overall",
     "band",
+    "classSetBy",
+    "workload",
+    "flags",
     "C1",
     "C2",
     "C3",
@@ -98,6 +101,18 @@ def format_evidence(items: list[dict]) -> str:
     return "; ".join(parts)
 
 
+def first_sentence(text: str) -> str:
+    """The first sentence of a finding, for one-line mentions, at most 200 characters.
+
+    A full stop after a single capital letter (an initial, as in "Elizabeth F. Juniper")
+    doesn't end a sentence.
+    """
+    text = " ".join(text.split())
+    end = re.search(r"(?<!\b[A-Z])[.!?](?=\s|$)", text)
+    sentence = text[: end.start() + 1] if end else text
+    return sentence if len(sentence) <= 200 else sentence[:199].rstrip() + "…"
+
+
 def _severity_rank(finding: dict) -> int:
     return SEVERITIES.index(finding["severity"])
 
@@ -141,8 +156,25 @@ def render_markdown(report: dict, config: dict) -> str:
         return "\n".join(out)
 
     scores = report["scores"]
+    by_id = {f["id"]: f for f in report["findings"]}
     out += ["## Score", ""]
     out += [f"**{scores['overall']} / {config['maxScore']}** — {scores['band']}", ""]
+    if scores["classSetBy"]:
+        worst = by_id[scores["classSetBy"][0]]["severity"]
+        ids = ", ".join(scores["classSetBy"])
+        why = f"The most serious C1–C4 findings are {worst} ({ids}), which sets the class."
+    else:
+        why = "No C1–C4 finding is above minor, so the class is High."
+    out += paragraph(
+        f"{why} Workload is {scores['workload']} points over all findings; "
+        f"more work places the measure lower within its class (ADR-0013)."
+    ) + [""]
+    if scores["flags"]:
+        out += ["**Flags** (other concerns, reported with the score):", ""]
+        for fid in scores["flags"]:
+            f = by_id[fid]
+            out += bullet(f"{fid} ({f['severity']}): {first_sentence(f['finding'])}")
+        out.append("")
     out += table(
         ["Criterion", "Sub-score"],
         [[f"{c}. {name}", scores["byCriterion"][c]] for c, name in config["criteria"].items()],
@@ -227,6 +259,9 @@ def summary_row(report: dict) -> dict:
     if report["status"] == "assessed":
         scores = report["scores"]
         row.update(overall=scores["overall"], band=scores["band"], **scores["byCriterion"])
+        row.update(
+            classSetBy=" ".join(scores["classSetBy"]), workload=scores["workload"], flags=" ".join(scores["flags"])
+        )
         row.update(severity_counts(report["findings"]))
         row["unverified"] = sum(1 for f in report["findings"] if f["confidence"] == "unverified")
     return {col: row.get(col, "") for col in SUMMARY_COLUMNS}

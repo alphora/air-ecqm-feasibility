@@ -86,3 +86,7 @@ translator version, and similar.
   EHR.
 - Criteria based on attestation.
 - Measures whose intent would change in an EHR-based form.
+
+C5 findings add to a measure's workload, but they don't set its effort class: that comes
+from C1–C4 only. Major and severe C5 findings are listed as **flags** next to the score
+([ADR-0013](../docs/adr/0013-effort-class-and-workload-score.md)).

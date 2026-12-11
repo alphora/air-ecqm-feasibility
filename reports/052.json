@@ -901,8 +901,15 @@
     "M1426, M1218 and G8924 are flagged as quality-data codes in the extract but are denominator-criteria codes; the extract notes a reviewer should confirm this."
   ],
   "scores": {
-    "overall": 74,
-    "band": "Moderate feasibility",
+    "overall": 43,
+    "band": "Low feasibility",
+    "classSetBy": [
+      "C3-01"
+    ],
+    "workload": 128,
+    "flags": [
+      "C5-02"
+    ],
     "byCriterion": {
       "C1": 72,
       "C2": 80,

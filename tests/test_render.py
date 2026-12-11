@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from feasibility.render import SUMMARY_COLUMNS, bullet, inline, cell, paragraph, render_markdown, summary_row  # noqa: E402
+from feasibility.render import SUMMARY_COLUMNS, bullet, first_sentence, inline, cell, paragraph, render_markdown, summary_row  # noqa: E402
 from feasibility.scoring import SEVERITIES, calculate_scores  # noqa: E402
 from helpers import load_scoring_config, make_finding, make_no_spec_report, make_report  # noqa: E402
 
@@ -92,6 +92,20 @@ class InlineTests(unittest.TestCase):
         self.assertIn("us-quality-core-observation-clinical-result", lines[-1])
 
 
+class FirstSentenceTests(unittest.TestCase):
+    def test_cases(self):
+        self.assertEqual(first_sentence("One. Two."), "One.")
+        self.assertEqual(first_sentence("No stop"), "No stop")
+        self.assertEqual(first_sentence("Version 2.16.840 is used. Next."), "Version 2.16.840 is used.")
+        self.assertEqual(first_sentence("Why?\nBecause."), "Why?")
+        self.assertEqual(first_sentence("From Elizabeth F. Juniper. Next."), "From Elizabeth F. Juniper.")
+
+    def test_long_sentence_truncated(self):
+        out = first_sentence("word " * 100)
+        self.assertEqual(len(out), 200)
+        self.assertTrue(out.endswith("…"))
+
+
 class RenderMarkdownTests(unittest.TestCase):
     def setUp(self):
         self.report = scored(
@@ -157,6 +171,29 @@ class RenderMarkdownTests(unittest.TestCase):
         self.assertNotIn(f" {url}", md)
         self.assertIn(f"<{url}>", md)
 
+    def test_score_explains_class_workload_and_flags(self):
+        report = scored(
+            findings=[
+                make_finding("C3-01", "major"),
+                make_finding("C5-01", "major", finding="Licensed instrument. Needs permission."),
+                make_finding("C5-02", "minor"),
+            ]
+        )
+        md = render_markdown(report, CONFIG)
+        score = md.split("## Score")[1].split("## Summary")[0]
+        self.assertIn("most serious C1–C4 findings are major (C3-01)", score)
+        self.assertIn("Workload is 33 points", score)
+        self.assertIn("**Flags**", score)
+        self.assertIn("- C5-01 (major): Licensed instrument.", score)
+        self.assertNotIn("Needs permission", score)
+        self.assertNotIn("C5-02", score)
+
+    def test_score_without_class_findings_or_flags(self):
+        md = render_markdown(scored(findings=[make_finding("C5-01", "moderate")]), CONFIG)
+        score = md.split("## Score")[1].split("## Summary")[0]
+        self.assertIn("No C1–C4 finding is above minor, so the class is High.", score)
+        self.assertNotIn("**Flags**", score)
+
     def test_no_findings(self):
         md = render_markdown(scored(), CONFIG)
         self.assertIn("No findings.", md)
@@ -209,8 +246,11 @@ class SummaryRowTests(unittest.TestCase):
         self.assertEqual(list(row), SUMMARY_COLUMNS)
         self.assertEqual(row["measure"], "052")
         self.assertEqual(row["status"], "assessed")
-        self.assertEqual(row["overall"], 40)
-        self.assertEqual(row["band"], "Low feasibility")
+        self.assertEqual(row["overall"], 30)  # severe class: 39 − 39 × 33/150 = 30.4
+        self.assertEqual(row["band"], "Not feasible without significant change")
+        self.assertEqual(row["workload"], 33)
+        self.assertEqual(row["classSetBy"], "C2-01")
+        self.assertEqual(row["flags"], "")
         self.assertEqual(row["C1"], 97)
         self.assertEqual(row["C2"], 40)
         self.assertEqual(row["C3"], 100)

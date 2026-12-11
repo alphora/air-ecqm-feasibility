@@ -6,15 +6,17 @@ Each measure gets two files in `reports/`:
   [`report.schema.json`](report.schema.json). This is the source of truth.
 - `<measure>.md` — a readable report generated from the JSON.
 
-A roll-up file, `reports/summary.csv`, has one row per measure: the scores, the band,
-and the number of findings at each severity.
+A roll-up file, `reports/summary.csv`, has one row per measure: the score, the class
+(band), the findings that set the class, the workload, the flags, the sub-scores and the
+number of findings at each severity.
 
 ## Markdown Report Sections
 
 1. **Header** — measure number, title, steward, the spec document and year used, whether
    the measure has substantive changes for the target program year, the target
    environment versions, the AI model and the run date.
-2. **Score** — overall score, band, and C1–C5 sub-scores.
+2. **Score** — overall score and class, which findings set the class, the workload, the
+   flags (serious C5 concerns), and the C1–C5 sub-scores (ADR-0013).
 3. **Summary** — 3–5 plain-language sentences for a non-technical reader.
 4. **Findings** — grouped by criterion, sorted by severity:
 

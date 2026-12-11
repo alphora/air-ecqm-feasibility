@@ -22,8 +22,9 @@ if any finding is Severe: overall = min(overall, 40)
 ```
 
 Per-criterion sub-scores use the same formula over each criterion's findings.
-[ADR-0012](0012-overall-score-is-mean-of-criteria.md) later changed the overall score to
-the mean of the sub-scores. Full details are in
+The overall formula was later changed, most recently by
+[ADR-0013](0013-effort-class-and-workload-score.md) (effort class and workload). Full
+details are in
 [`rubric/severity-and-scoring.md`](../../rubric/severity-and-scoring.md).
 
 ## Alternatives Considered
