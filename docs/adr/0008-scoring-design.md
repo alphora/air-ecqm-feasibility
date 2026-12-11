@@ -126,11 +126,14 @@ points and levels are unchanged. The rules for choosing a level are now sharper.
 
 - **Major was applied inconsistently.** Reviewers changed the class-setting grade on
   four of the nine measures, almost always from major to moderate, because a known
-  pattern existed that the assessor hadn't checked. Major now needs three recorded
-  checks to come up empty: US Quality Core profiles and elements, the CMS QMD pattern
-  pages, and any published eCQM for the measure. It also needs new EHR data capture or a
-  changed meaning. Data that exists but is often held outside the EHR is a C5 flag
-  instead, and "no code exists" alone is moderate.
+  pattern existed that the assessor hadn't checked. Major is now limited to two cases.
+  **No home:** three recorded checks come up empty (US Quality Core profiles and
+  elements, the CMS QMD pattern pages, any published eCQM for the measure) and the data
+  needs new EHR capture. **Changed meaning:** the data has a home, but the only faithful
+  CQL counts a materially different set of patients or events. Data that exists but is
+  often held outside the EHR is a C5 flag instead, and "no code exists" alone is
+  moderate. (A first draft capped every finding with a home at moderate, which made the
+  changed-meaning case unreachable; a retest of measure 357 exposed it.)
 - **Replacing quality-data codes capped every measure at Moderate.** Every MIPS CQM
   uses quality-data codes, and replacing them was nearly always graded moderate, so no
   measure could reach the High class. Even the four controls that already exist as

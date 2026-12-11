@@ -22,10 +22,21 @@ These rules sharpen the table above. They come from the 2026-12-11 test run, whe
 disagreements between assessor and reviewer were about major versus moderate
 ([ADR-0008](../docs/adr/0008-scoring-design.md), Update).
 
-### Major Needs All Three Checks First
+### When a Finding Is Major
 
-Grade a C1–C4 finding **major** only after all three checks find nothing, and record
-each search (where you looked and what came back) as evidence:
+A C1–C4 finding is **major** in one of two cases, and in no other:
+
+- **No home:** all three checks below find nothing, and the data would need new EHR
+  data capture (it isn't recorded as structured data anywhere today).
+- **Changed meaning:** even though the data has a home, the only faithful CQL counts a
+  materially different set of patients or events than the spec. For example, a coded
+  diagnosis standing in for clinical surveillance criteria that find most cases another
+  way. Say what the spec counts, what the CQL would count, and why the difference is
+  material.
+
+Otherwise the finding is **moderate** at most, even when a design decision or steward
+sign-off is still needed. Record each check as evidence (where you looked and what came
+back):
 
 1. **US Quality Core 0.5.0:** no profile and element can hold the data, including
    general-purpose ones (Simple Observation, Observation Clinical Result with `partOf` a
@@ -37,17 +48,10 @@ each search (where you looked and what came back) as evidence:
    example the CQL on GitHub) has no equivalent. If you couldn't open it, the finding is
    at most `inferred`, and an unopened precedent is not evidence of "no pattern".
 
-If any check finds a home or a pattern, the finding is **moderate** at most, even when a
-design decision or steward sign-off is still needed. Major also needs one of these to be
-true:
+Two things are never major on their own:
 
-- **New EHR data capture:** the data isn't recorded as structured data anywhere today.
-  Data that exists but is often held outside the EHR is a C5 flag, not a C1–C4 major.
-- **Changed meaning:** the only faithful CQL counts a materially different set of
-  patients or events (for example, a coded diagnosis standing in for surveillance
-  criteria).
-
-"No code exists" alone is moderate (request or define a code), not major.
+- Data that exists but is often held outside the EHR. That is a C5 flag.
+- "No code exists". Request or define a code: moderate.
 
 ### Replacing Quality-Data Codes
 

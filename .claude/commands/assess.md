@@ -148,9 +148,12 @@ and record each search as evidence:
    fetching the CQL (for example from the cqframework or eCQI GitHub repositories) and
    cite what it does. If you can't open it, say so and mark the finding `inferred`.
 
-If any check finds a home or a pattern, grade **moderate** at most. Data that exists but
-is often held outside the EHR is a C5 flag, not a C1–C4 major. "No code exists" alone is
-moderate.
+A finding is major only in one of two cases: **no home** (all three checks find nothing
+and the data needs new EHR capture), or **changed meaning** (the data has a home, but the
+only faithful CQL counts a materially different set of patients or events than the spec;
+say what each counts and why the difference is material). Otherwise grade **moderate**
+at most. Data that exists but is often held outside the EHR is a C5 flag, not a C1–C4
+major. "No code exists" alone is moderate.
 
 **Evidence:** every finding cites at least one item:
 
