@@ -13,8 +13,52 @@ The values below are in [`scoring.json`](scoring.json), which the scoring script
 | Trivial | Mechanical work; no design decision needed | Code already in a published eCQM value set | 1 |
 | Minor | Small, well-understood work | Author a new value set from codes in a VSAC code system | 3 |
 | Moderate | Needs a design decision or reinterpretation, but a known pattern exists | Negation rationale handled with an existing negation profile | 8 |
-| Major | No existing pattern; significant reinterpretation or new EHR data capture | A G-code that stands for a clinical judgment with no structured equivalent | 15 |
+| Major | No faithful structured representation and no known pattern, after the checks below; conversion needs new EHR data capture or changes what the measure counts | A G-code that stands for a clinical judgment with no structured equivalent | 15 |
 | Severe | Blocks faithful conversion with the current model, terminology or tooling | Required data element cannot be represented in US Quality Core 0.5.0 | 30 |
+
+## Grading Rules
+
+These rules sharpen the table above. They come from the 2026-12-11 test run, where most
+disagreements between assessor and reviewer were about major versus moderate
+([ADR-0008](../docs/adr/0008-scoring-design.md), Update).
+
+### Major Needs All Three Checks First
+
+Grade a C1–C4 finding **major** only after all three checks find nothing, and record
+each search (where you looked and what came back) as evidence:
+
+1. **US Quality Core 0.5.0:** no profile and element can hold the data, including
+   general-purpose ones (Simple Observation, Observation Clinical Result with `partOf` a
+   Procedure, Procedure `performed[x]`, Condition onset).
+2. **CMS QMD patterns:** no `cql:cms-qmd` pattern page covers it, including
+   `pattern_observations`, `pattern_conditions`, `pattern_procedures` and
+   `pattern_encounters`.
+3. **Published precedent:** if the measure has a CMS eCQM ID, its published logic (for
+   example the CQL on GitHub) has no equivalent. If you couldn't open it, the finding is
+   at most `inferred`, and an unopened precedent is not evidence of "no pattern".
+
+If any check finds a home or a pattern, the finding is **moderate** at most, even when a
+design decision or steward sign-off is still needed. Major also needs one of these to be
+true:
+
+- **New EHR data capture:** the data isn't recorded as structured data anywhere today.
+  Data that exists but is often held outside the EHR is a C5 flag, not a C1–C4 major.
+- **Changed meaning:** the only faithful CQL counts a materially different set of
+  patients or events (for example, a coded diagnosis standing in for surveillance
+  criteria).
+
+"No code exists" alone is moderate (request or define a code), not major.
+
+### Replacing Quality-Data Codes
+
+Replacing a quality-data code (M-codes, quality G-codes, CPT II) with clinical data is
+expected in every conversion. Grade it by what the replacement needs:
+
+| Replacement needs | Severity |
+| --- | --- |
+| Published value sets (VSAC, eCQM release or a published eCQM) already cover the clinical data | Minor |
+| New value sets or a design decision about which data counts | Moderate |
+| No structured equivalent (after the checks above) | Major |
 
 ## One Finding per Distinct Issue
 

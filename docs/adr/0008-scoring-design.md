@@ -1,6 +1,7 @@
 # ADR-0008: How the Scoring Scale Was Designed
 
 - **Status:** Accepted. The values are starting values, to be calibrated after the pilot.
+  Updated 2026-12-11: grading rules for major and for quality-data codes (see Update).
   The overall-score formula was replaced by
   [ADR-0012](0012-overall-score-is-mean-of-criteria.md) and then
   [ADR-0013](0013-effort-class-and-workload-score.md). The severity points, sub-scores
@@ -117,3 +118,26 @@ finding with several evidence items.
 - The numbers are kept in [`rubric/scoring.json`](../../rubric/scoring.json). After the
   pilot they will be compared with expert judgment of the same measures and adjusted.
   Any change is recorded in a new ADR, and affected reports are re-scored.
+
+## Update (2026-12-11): Grading Rules for Major and for Quality-Data Codes
+
+A 9-measure test run showed two problems with how severities were assigned. The severity
+points and levels are unchanged. The rules for choosing a level are now sharper.
+
+- **Major was applied inconsistently.** Reviewers changed the class-setting grade on
+  four of the nine measures, almost always from major to moderate, because a known
+  pattern existed that the assessor hadn't checked. Major now needs three recorded
+  checks to come up empty: US Quality Core profiles and elements, the CMS QMD pattern
+  pages, and any published eCQM for the measure. It also needs new EHR data capture or a
+  changed meaning. Data that exists but is often held outside the EHR is a C5 flag
+  instead, and "no code exists" alone is moderate.
+- **Replacing quality-data codes capped every measure at Moderate.** Every MIPS CQM
+  uses quality-data codes, and replacing them was nearly always graded moderate, so no
+  measure could reach the High class. Even the four controls that already exist as
+  eCQMs scored Moderate. A replacement is now **minor** when published value sets
+  already cover the clinical data, and moderate only when new value sets or a design
+  decision are needed.
+
+The rules are in `rubric/severity-and-scoring.md` (Grading Rules), `rubric/criteria.md`
+(C1) and the `/assess` brief. Reports assessed before this update are re-checked or
+re-assessed before their scores are compared with new ones.

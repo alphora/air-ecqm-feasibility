@@ -85,7 +85,9 @@ in the extract.
   - **Quality-data codes:** use the terminology file. For each quality-data code,
     record what clinical data an eCQM would need instead. Group related codes (for
     example all performance-met/not-met codes for one submission criteria) into **one
-    finding**.
+    finding**. Grade the replacement **minor** if published value sets (VSAC, eCQM
+    release, or a published eCQM's value sets) already cover the clinical data, and
+    **moderate** if new value sets or a design decision are needed.
   - **Value set coverage:** report which data elements already have an
     eCQM-release value set covering ≥ 80% of their codes (reuse), and which would need
     new value sets.
@@ -128,10 +130,27 @@ text without a finding:
 For example, "no structured data for 'symptomatic'" is a C2 finding (no element captures
 it) or a C3 finding (it needs clinician judgement), not both: pick the root cause.
 
-**Severity:** apply the definitions in `rubric/severity-and-scoring.md` exactly. Ask
-yourself: is it mechanical (trivial), routine (minor), a design decision with a known
-pattern (moderate), new territory or new EHR data capture (major), or does it block
-faithful conversion (severe)? Use **severe** only for true blockers.
+**Severity:** apply the definitions and the **Grading Rules** in
+`rubric/severity-and-scoring.md` exactly. Ask yourself: is it mechanical (trivial),
+routine (minor), a design decision with a known pattern (moderate), new territory or new
+EHR data capture (major), or does it block faithful conversion (severe)? Use **severe**
+only for true blockers.
+
+**Before grading any C1–C4 finding major**, run the three checks in the Grading Rules
+and record each search as evidence:
+
+1. US Quality Core 0.5.0: a profile and element that can hold the data, including
+   Simple Observation, Observation Clinical Result with `partOf` a Procedure, Procedure
+   `performed[x]` and Condition onset.
+2. `cql:cms-qmd` pattern pages: `pattern_observations`, `pattern_conditions`,
+   `pattern_procedures`, `pattern_encounters` and any others that fit.
+3. If the measure has a CMS eCQM ID (see the measure-info file), its published logic. Try
+   fetching the CQL (for example from the cqframework or eCQI GitHub repositories) and
+   cite what it does. If you can't open it, say so and mark the finding `inferred`.
+
+If any check finds a home or a pattern, grade **moderate** at most. Data that exists but
+is often held outside the EHR is a C5 flag, not a C1–C4 major. "No code exists" alone is
+moderate.
 
 **Evidence:** every finding cites at least one item:
 
@@ -205,6 +224,8 @@ inputs and the rubric, and checks:
 
 - that every finding at the measure's highest C1–C4 severity is graded correctly. These
   set the measure's effort class (ADR-0013), so confirm or challenge each one explicitly.
+  For a major finding, check that the three Grading Rules checks were run and recorded;
+  for a quality-data-code finding, check it is minor when published value sets cover it.
 - that no technical issue is filed under C5, and that every major or severe C5 finding
   is graded correctly (severe marks the measure as blocked)
 

@@ -30,7 +30,9 @@ consistently. Each finding belongs to exactly one criterion.
   met / not met") or stand in for a clinical criterion. If so, name the clinical data
   that an eCQM would have to use instead. These codes are a reporting artifact, so they
   usually cannot be carried over as they are. Billing G-codes such as G0438 are ordinary
-  terminology, not quality-data codes.
+  terminology, not quality-data codes. Grade the replacement by what it needs: **minor**
+  if published value sets already cover the clinical data, **moderate** if new value sets
+  or a design decision are needed (see Grading Rules in `severity-and-scoring.md`).
 - **Direct-reference codes.** Note any code used on its own rather than through a value
   set.
 
