@@ -26,7 +26,7 @@
   "summary": "This measure checks whether adults with obstructive sleep apnea who were prescribed a treatment such as a CPAP machine have a documented check of how well they use it at least once a year. The diagnosis, visit and age data fit US Quality Core, and MADiE can handle this kind of measure with a patient-level rate and an exception group. The main work is replacing the reporting-only codes (M1227, G8851, G8854, G8855) with real clinical data: a defined list of therapies, a coded adherence-assessment record, and a list of reasons for not assessing. The biggest practical concern is that CPAP usage data and prescriptions often sit outside the clinician's EHR, and adherence is often written as a free-text note, so the structured data may not exist. The spec is also unclear about timing and AASM permission is needed to convert the copyrighted measure.",
   "findings": [
     {
-      "id": "C1-01",
+      "id": "279-C1-01",
       "criterion": "C1",
       "severity": "minor",
       "finding": "The one diagnosis code, ICD-10-CM G47.33 (obstructive sleep apnea), is in VSAC and the code system is available. VSAC has value sets that contain it, for example ObstructiveSleepApnea (2.16.840.1.113762.1.4.1034.479) and ObstructiveSleepApneaICD10CM (2.16.840.1.113762.1.4.1034.477), but none is in the newest eCQM release library (0 of 26 matching value sets are in the release). An eCQM-release value set has to be published or an existing one adopted.",
@@ -56,7 +56,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C1-02",
+      "id": "279-C1-02",
       "criterion": "C1",
       "severity": "minor",
       "finding": "The 41 CPT encounter codes (98000-98016 telehealth, 99202-99205, 99211-99215, 99304-99310, 99341-99350 as listed) are all in VSAC. The eCQM-release value sets EncounterToDocumentMedications (2.16.840.1.113883.3.600.1.1834) and EncounterToScreenForDepression (2.16.840.1.113883.3.600.1916) each cover 40 of 41 codes (97.6%, above the 80% reuse threshold) but both lack 99211. Both were built for other measures, so reuse means extending one or authoring a measure-specific value set. CPT content needs the AMA licence note.",
@@ -86,7 +86,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C1-03",
+      "id": "279-C1-03",
       "criterion": "C1",
       "severity": "moderate",
       "finding": "The denominator is gated by the quality-data code M1227 ('Evidence-based therapy was prescribed'). It is a reporting flag, in no VSAC value set (0 found), and it stands for a defined clinical class of therapy: positive airway pressure, oral appliances, positional therapy, hypoglossal nerve stimulation, or other devices with monitoring capabilities. An eCQM needs new value sets of device, procedure or service codes for each therapy type, which the spec does not provide. The code system is not named; VSAC matched it by code only (inferred HCPCS release code set).",
@@ -111,7 +111,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C1-04",
+      "id": "279-C1-04",
       "criterion": "C1",
       "severity": "moderate",
       "finding": "Replace G8851 (performance met) and G8855 (performance not met) with a coded adherence-assessment observation. Both are quality-data codes with no VSAC value set (0 found). G8851 stands for the clinical fact that adherence to therapy was assessed in the year, and an eCQM needs a coded observation for it. VSAC searches show a split. Objective adherence has LOINC device-usage codes: 69988-4 (PAP device usage per 24 hours) and 69989-2 (PAP device usage, 1-month mean). Self-reported adherence has only general SNOMED CT concepts, such as 7058009 Noncompliance with treatment and 711033003 Reinforcement of adherence to treatment regimen, and no PAP-specific adherence concept, so it needs a design decision (use a general concept, use a LOINC question, or ask for a new code). G8855 is the residual (denominator, not met, no exception) and needs no code of its own. Group treated as one issue.",
@@ -167,7 +167,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C1-05",
+      "id": "279-C1-05",
       "criterion": "C1",
       "severity": "moderate",
       "finding": "Replace G8854 with a defined set of exception-reason codes. G8854 stands for documented reasons for not objectively reporting adherence. The spec gives only open examples (life expectancy under 6 months, patient declines therapy, does not return for follow-up at least annually, cannot access or afford therapy, insurance will not cover therapy). G8854 is in no value set (0 found). The US Quality Core negation reason is bound extensibly to the Negation Reason value set (notDoneReason extension), so reasons outside that value set may still be used. The value set's member codes are not in the usqualitycore skill (its terminology page lists none), so whether it already contains these five reasons could not be confirmed.",
@@ -197,10 +197,10 @@
       "confidence": "inferred"
     },
     {
-      "id": "C2-01",
+      "id": "279-C2-01",
       "criterion": "C2",
       "severity": "trivial",
-      "finding": "Diagnosis of OSA maps to US Quality Core Condition Problems and Health Concerns (code) and/or Condition Encounter Diagnosis (code); both profiles have the primary code path `code`. Which one(s) to union is a measure-intent choice (cms-qmd documents the three sources of 'diagnosis during an encounter'). Timing is in C3-01.",
+      "finding": "Diagnosis of OSA maps to US Quality Core Condition Problems and Health Concerns (code) and/or Condition Encounter Diagnosis (code); both profiles have the primary code path `code`. Which one(s) to union is a measure-intent choice (cms-qmd documents the three sources of 'diagnosis during an encounter'). Timing is in 279-C3-01.",
       "evidence": [
         {
           "type": "profile",
@@ -222,7 +222,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C2-02",
+      "id": "279-C2-02",
       "criterion": "C2",
       "severity": "trivial",
       "finding": "Visit codes map to US Quality Core Encounter (type), the profile's primary code path. Age maps to Patient.birthDate in US Quality Core Patient. Telehealth CPT codes 98000-98016 are CPT-coded Encounter.type like the others; telehealth-eligible per the spec, no extension needed.",
@@ -247,7 +247,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C2-03",
+      "id": "279-C2-03",
       "criterion": "C2",
       "severity": "moderate",
       "finding": "'Evidence-based therapy prescribed' is several kinds of thing, so no single US Quality Core profile covers it. Patient-use devices (CPAP/PAP, oral appliances, other monitoring devices) map to DeviceRequest (code[x], intent order) with Device Not Requested for negation; an implanted hypoglossal nerve stimulator is a surgical service (ServiceRequest or Procedure); positional therapy may be only an instruction or a device with no order. The cms-qmd Devices pattern (CPAP examples) and Procedure ordered pattern cover the first two, so a known pattern exists, but the measure author must combine them in one 'prescribed' definition and decide whether non-order documentation counts.",
@@ -277,10 +277,10 @@
       "confidence": "verified"
     },
     {
-      "id": "C2-04",
+      "id": "279-C2-04",
       "criterion": "C2",
       "severity": "moderate",
-      "finding": "The adherence assessment has no dedicated profile. The best fit is US Quality Core Simple Observation (or Observation Screening Assessment if a questionnaire is used), coded with the adherence-assessment code, effective date inside the period, and a value. The spec distinguishes objective informatics (a telemonitoring download) from self-report, and Observation.method exists in the profile but is only an example binding and not Must Support, so the source type would need a convention (method, category or two separate codes). Instrument or assessment results need coded observations (C1-04).",
+      "finding": "The adherence assessment has no dedicated profile. The best fit is US Quality Core Simple Observation (or Observation Screening Assessment if a questionnaire is used), coded with the adherence-assessment code, effective date inside the period, and a value. The spec distinguishes objective informatics (a telemonitoring download) from self-report, and Observation.method exists in the profile but is only an example binding and not Must Support, so the source type would need a convention (method, category or two separate codes). Instrument or assessment results need coded observations (279-C1-04).",
       "evidence": [
         {
           "type": "profile",
@@ -302,7 +302,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C2-05",
+      "id": "279-C2-05",
       "criterion": "C2",
       "severity": "moderate",
       "finding": "The denominator exception (G8854) needs negation of the adherence assessment with a reason. US Quality Core 0.5.0 has Observation Cancelled (reason via notDoneReason), but the cms-qmd Negation page says it is being removed in later versions because observations not performed are rarely stored as Observation resources, and points to ServiceNotRequested or TaskRejected instead. Those patterns need a request for the assessment, which OSA follow-up rarely has, so they fit only partly. The exception boundary also needs a decision: the example reasons include 'patients who decline therapy' although the denominator requires that therapy was prescribed, and several reasons (limited life expectancy, no follow-up visit, insurance coverage) are patient circumstances rather than reasons an activity was not done. The negation profiles are known, but the mapping needs a design decision.",
@@ -332,7 +332,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C3-01",
+      "id": "279-C3-01",
       "criterion": "C3",
       "severity": "minor",
       "finding": "The denominator requires the OSA diagnosis and the patient's age (>= 18) 'on date of encounter', combined with a qualifying encounter. This is the standard 'diagnosis during an encounter' pattern (encounter-linked diagnosis, problem-list prevalence, reason for visit); the author must choose which sources count and how onset or recorded dates are used. Age is as of the encounter date rather than the measurement period start.",
@@ -352,7 +352,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C3-02",
+      "id": "279-C3-02",
       "criterion": "C3",
       "severity": "moderate",
       "finding": "Timing is underspecified. The spec does not say when the therapy must have been prescribed relative to the encounter or period, and 'assessed at least annually' has no stated window. It is submitted once per patient per performance period, so an eCQM must choose between an assessment inside the measurement period and one within 12 months of the qualifying encounter. A single clear definition has to be agreed with the steward.",
@@ -372,7 +372,7 @@
       "confidence": "inferred"
     },
     {
-      "id": "C3-03",
+      "id": "279-C3-03",
       "criterion": "C3",
       "severity": "moderate",
       "finding": "Part of the numerator logic needs interpretation. 'Through an objective informatics system or through self-reporting (if objective reporting is not available)' makes self-report conditional on objective data being unavailable, which cannot be evaluated from the record, so the logic would accept either source. 'Documentation of adherence' is defined as a note that the patient 'is adherent', so it is unclear whether an assessment that finds non-adherence counts as performance met. The measure intent is that adherence was assessed, not that it was achieved.",
@@ -387,7 +387,7 @@
       "confidence": "inferred"
     },
     {
-      "id": "C3-04",
+      "id": "279-C3-04",
       "criterion": "C3",
       "severity": "minor",
       "finding": "No similar logic found in cms-qmd. The cms-qmd library and pattern pages mention CPAP only in the Devices patterns ('CPAP In Use', 'CPAP Order Rejected'); a search of the pages and libraries for 'adherence', 'sleep apnea' and 'annually' returned nothing. The CQL is simple (an existence test over observations after a device order), so the main risk is the data, not the logic. No published eCQM was opened in this run.",
@@ -407,7 +407,7 @@
       "confidence": "inferred"
     },
     {
-      "id": "C4-01",
+      "id": "279-C4-01",
       "criterion": "C4",
       "severity": "trivial",
       "finding": "The measure is a patient-based proportion with one submission criteria and one rate, with a denominator exception. MADiE's population types include Denominator Exception, a boolean (patient) population basis is supported, and fqm-execution's population rules match the spec's flow (a patient in the Numerator is not an exception; one not in the Denominator is in no other population). No stratification or supplemental data are required. The cql:madie skill has no page on scoring types. It shows a proportion measure with one group and a boolean basis only as the MeasureReport import example, so MADiE 4.2.3 support for proportion scoring itself is inferred from that example and the population model.",
@@ -437,10 +437,10 @@
       "confidence": "inferred"
     },
     {
-      "id": "C5-01",
+      "id": "279-C5-01",
       "criterion": "C5",
       "severity": "major",
-      "finding": "The objective adherence data the measure prefers (CPAP usage downloads) is held in manufacturer or DME telemonitoring portals, and the prescription is often written or filled through a DME supplier, not in the clinician's EHR. The measure does not require data to flow into the EHR, and adherence 'documentation' may be a free-text note. An eCQM can only count what is structured in the EHR, so structured capture or an interface from those systems is a prerequisite. This is a workflow and data-source concern outside the model and tooling. The technical work of structured capture is charged in C1-04 and C2-04; this finding covers only where the data lives (portals and DME systems).",
+      "finding": "The objective adherence data the measure prefers (CPAP usage downloads) is held in manufacturer or DME telemonitoring portals, and the prescription is often written or filled through a DME supplier, not in the clinician's EHR. The measure does not require data to flow into the EHR, and adherence 'documentation' may be a free-text note. An eCQM can only count what is structured in the EHR, so structured capture or an interface from those systems is a prerequisite. This is a workflow and data-source concern outside the model and tooling. The technical work of structured capture is charged in 279-C1-04 and 279-C2-04; this finding covers only where the data lives (portals and DME systems).",
       "evidence": [
         {
           "type": "spec",
@@ -457,7 +457,7 @@
       "confidence": "inferred"
     },
     {
-      "id": "C5-02",
+      "id": "279-C5-02",
       "criterion": "C5",
       "severity": "major",
       "finding": "The measure is copyrighted by the AASM, and its text allows reproduction only 'without modification' and for noncommercial purposes (p. 4). Converting it to a FHIR eCQM modifies it, so permission is needed, but nothing forbids eCQM use. A CPT licence is also needed for CPT codes.",
@@ -472,10 +472,10 @@
       "confidence": "verified"
     },
     {
-      "id": "C5-03",
+      "id": "279-C5-03",
       "criterion": "C5",
       "severity": "trivial",
-      "finding": "The CQM reporting concepts do not carry over to an eCQM: the 'data completeness' rate (the Sample Calculations count performance met, exception and not met against the denominator), and the 'most advantageous quality data code' rule for patients submitted more than once. An eCQM reports one proportion, and data completeness has no eCQM equivalent. No 2027 substantive change is flagged (substantiveChanges2027 false) and this is not an inverse measure. The exception-boundary question is under C2-05.",
+      "finding": "The CQM reporting concepts do not carry over to an eCQM: the 'data completeness' rate (the Sample Calculations count performance met, exception and not met against the denominator), and the 'most advantageous quality data code' rule for patients submitted more than once. An eCQM reports one proportion, and data completeness has no eCQM equivalent. No 2027 substantive change is flagged (substantiveChanges2027 false) and this is not an inverse measure. The exception-boundary question is under 279-C2-05.",
       "evidence": [
         {
           "type": "spec",
@@ -502,7 +502,7 @@
       "valueSets": [],
       "status": "mapped",
       "findingIds": [
-        "C2-02"
+        "279-C2-02"
       ]
     },
     {
@@ -519,9 +519,9 @@
       ],
       "status": "mapped",
       "findingIds": [
-        "C1-01",
-        "C2-01",
-        "C3-01"
+        "279-C1-01",
+        "279-C2-01",
+        "279-C3-01"
       ]
     },
     {
@@ -538,9 +538,9 @@
       ],
       "status": "mapped",
       "findingIds": [
-        "C1-02",
-        "C2-02",
-        "C3-01"
+        "279-C1-02",
+        "279-C2-02",
+        "279-C3-01"
       ]
     },
     {
@@ -554,9 +554,9 @@
       "valueSets": [],
       "status": "partial",
       "findingIds": [
-        "C1-03",
-        "C2-03",
-        "C3-02"
+        "279-C1-03",
+        "279-C2-03",
+        "279-C3-02"
       ]
     },
     {
@@ -570,16 +570,16 @@
       "valueSets": [],
       "status": "quality-data-code",
       "findingIds": [
-        "C1-04",
-        "C2-04",
-        "C3-02",
-        "C3-03",
-        "C5-01"
+        "279-C1-04",
+        "279-C2-04",
+        "279-C3-02",
+        "279-C3-03",
+        "279-C5-01"
       ]
     },
     {
       "name": "Documentation of reason(s) for not objectively reporting adherence (G8854)",
-      "specRef": "Denominator Exception, p.2 (Observation Cancelled is not recommended: flagged for removal, see C2-05)",
+      "specRef": "Denominator Exception, p.2 (Observation Cancelled is not recommended: flagged for removal, see 279-C2-05)",
       "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-servicenotrequested; http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-taskrejected",
       "element": "ServiceRequest.doNotPerform with reasonRefused extension; Task.statusReason (TaskRejected, focus = ServiceRequest)",
       "codeSystems": [
@@ -588,8 +588,8 @@
       "valueSets": [],
       "status": "quality-data-code",
       "findingIds": [
-        "C1-05",
-        "C2-05"
+        "279-C1-05",
+        "279-C2-05"
       ]
     },
     {
@@ -603,35 +603,35 @@
       "valueSets": [],
       "status": "quality-data-code",
       "findingIds": [
-        "C1-04"
+        "279-C1-04"
       ]
     }
   ],
   "itemsToVerify": [
-    "Whether the US Quality Core Negation Reason value set already contains the spec's five exception reasons (C1-05); the binding is extensible, but the value set's members are not in the usqualitycore skill.",
-    "Whether published eCQMs or dQMs contain similar 'therapy then adherence assessed' logic (C3-04); none were opened in this run.",
-    "How often EHRs hold CPAP usage or adherence as structured data versus free text, and whether DME orders appear in the clinician's EHR (C5-01, C2-03).",
-    "The lookback window for the therapy prescription and the 'at least annually' assessment (C3-02), and whether non-adherent results count as performance met (C3-03).",
-    "Whether MADiE 4.2.3 offers proportion scoring with a Denominator Exception for a US Quality Core measure; the cql:madie skill has no scoring-type page, only a proportion MeasureReport example and the population rules (C4-01).",
-    "AASM permission for converting the measure and CPT licensing for the value sets (C5-02)."
+    "Whether the US Quality Core Negation Reason value set already contains the spec's five exception reasons (279-C1-05); the binding is extensible, but the value set's members are not in the usqualitycore skill.",
+    "Whether published eCQMs or dQMs contain similar 'therapy then adherence assessed' logic (279-C3-04); none were opened in this run.",
+    "How often EHRs hold CPAP usage or adherence as structured data versus free text, and whether DME orders appear in the clinician's EHR (279-C5-01, 279-C2-03).",
+    "The lookback window for the therapy prescription and the 'at least annually' assessment (279-C3-02), and whether non-adherent results count as performance met (279-C3-03).",
+    "Whether MADiE 4.2.3 offers proportion scoring with a Denominator Exception for a US Quality Core measure; the cql:madie skill has no scoring-type page, only a proportion MeasureReport example and the population rules (279-C4-01).",
+    "AASM permission for converting the measure and CPT licensing for the value sets (279-C5-02)."
   ],
   "scores": {
     "overall": 69,
     "band": "Moderate feasibility",
     "classSetBy": [
-      "C1-03",
-      "C1-04",
-      "C1-05",
-      "C2-03",
-      "C2-04",
-      "C2-05",
-      "C3-02",
-      "C3-03"
+      "279-C1-03",
+      "279-C1-04",
+      "279-C1-05",
+      "279-C2-03",
+      "279-C2-04",
+      "279-C2-05",
+      "279-C3-02",
+      "279-C3-03"
     ],
     "workload": 79,
     "flags": [
-      "C5-01",
-      "C5-02"
+      "279-C5-01",
+      "279-C5-02"
     ],
     "blockedBy": [],
     "byCriterion": {

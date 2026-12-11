@@ -20,7 +20,7 @@ from helpers import load_schema, make_finding, make_no_spec_report, make_report 
 
 class ConsistencyTests(unittest.TestCase):
     def test_valid(self):
-        report = make_report(findings=[make_finding("C1-01"), make_finding("C2-01")])
+        report = make_report(findings=[make_finding("052-C1-01"), make_finding("052-C2-01")])
         self.assertEqual(check_consistency(report, "052"), [])
 
     def test_no_stem_skips_name_check(self):
@@ -33,16 +33,28 @@ class ConsistencyTests(unittest.TestCase):
         self.assertIn("'052'", errs[0])
 
     def test_duplicate_ids(self):
-        report = make_report(findings=[make_finding("C1-01"), make_finding("C1-01")])
+        report = make_report(findings=[make_finding("052-C1-01"), make_finding("052-C1-01")])
         errs = check_consistency(report, "052")
         self.assertEqual(len(errs), 1)
-        self.assertIn("duplicate finding id(s): C1-01", errs[0])
+        self.assertIn("duplicate finding id(s): 052-C1-01", errs[0])
+
+    def test_id_must_carry_the_measure_number(self):
+        report = make_report(findings=[make_finding("053-C1-01")])
+        errs = check_consistency(report, "052")
+        self.assertTrue(any("must start with '052-C1-'" in e for e in errs), errs)
+
+    def test_old_id_format_rejected_by_schema(self):
+        from feasibility.report import validate
+        from helpers import load_schema
+
+        errs = validate(make_report(findings=[make_finding("052-C1-01", id="C1-01")]), load_schema())
+        self.assertTrue(any("findings[0].id" in e for e in errs), errs)
 
     def test_id_prefix_mismatch(self):
-        report = make_report(findings=[make_finding("C2-01", criterion="C1")])
+        report = make_report(findings=[make_finding("052-C2-01", criterion="C1")])
         errs = check_consistency(report, "052")
         self.assertEqual(len(errs), 1)
-        self.assertIn("C2-01", errs[0])
+        self.assertIn("052-C2-01", errs[0])
         self.assertIn("C1", errs[0])
 
     def test_no_specification_with_findings(self):
@@ -68,18 +80,18 @@ class ConsistencyTests(unittest.TestCase):
 
     def test_unknown_finding_id_in_data_element(self):
         report = make_report(
-            findings=[make_finding("C1-01")],
-            dataElements=[{"name": "Age", "status": "mapped", "findingIds": ["C1-01", "C3-09"]}],
+            findings=[make_finding("052-C1-01")],
+            dataElements=[{"name": "Age", "status": "mapped", "findingIds": ["052-C1-01", "052-C3-09"]}],
         )
         errs = check_consistency(report, "052")
         self.assertEqual(len(errs), 1)
-        self.assertIn("C3-09", errs[0])
+        self.assertIn("052-C3-09", errs[0])
         self.assertIn("Age", errs[0])
 
     def test_known_finding_id_in_data_element(self):
         report = make_report(
-            findings=[make_finding("C1-01")],
-            dataElements=[{"name": "Age", "status": "mapped", "findingIds": ["C1-01"]}],
+            findings=[make_finding("052-C1-01")],
+            dataElements=[{"name": "Age", "status": "mapped", "findingIds": ["052-C1-01"]}],
         )
         self.assertEqual(check_consistency(report, "052"), [])
 
@@ -93,7 +105,7 @@ class CheckReportTests(unittest.TestCase):
 
     def test_schema_errors_returned_first(self):
         # Also has a stem mismatch, but only schema errors should be reported.
-        report = make_report(findings=[make_finding("C1-01", "critical")])
+        report = make_report(findings=[make_finding("052-C1-01", "critical")])
         errs = check_report(report, self.schema, "999")
         self.assertTrue(errs)
         self.assertTrue(all(e.startswith("$") for e in errs), errs)

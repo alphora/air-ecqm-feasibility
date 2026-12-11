@@ -43,7 +43,7 @@ class CliTests(unittest.TestCase):
         self.addCleanup(self._tmp.cleanup)
 
     def test_single_valid_report(self):
-        write(self.dir, "052.json", make_report(findings=[make_finding("C1-01", "moderate")]))
+        write(self.dir, "052.json", make_report(findings=[make_finding("052-C1-01", "moderate")]))
         code, out, _ = run([str(self.dir)])
         self.assertEqual(code, 0)
         data = json.loads((self.dir / FILED / "052.json").read_text(encoding="utf-8"))
@@ -63,7 +63,7 @@ class CliTests(unittest.TestCase):
         self.assertFalse((self.dir / "summary.json").exists())
 
     def test_ai_supplied_scores_overwritten(self):
-        report = make_report(findings=[make_finding("C1-01", "minor")])
+        report = make_report(findings=[make_finding("052-C1-01", "minor")])
         report["scores"] = {"overall": 5, "band": "Bogus", "byCriterion": {"C1": 1}}
         write(self.dir, "052.json", report)
         self.assertEqual(run([str(self.dir)])[0], 0)
@@ -87,7 +87,7 @@ class CliTests(unittest.TestCase):
         self.assertIn("## Status", md)
 
     def test_invalid_report_left_unchanged_and_sibling_scored(self):
-        bad = make_report(findings=[make_finding("C1-01", "critical")])
+        bad = make_report(findings=[make_finding("052-C1-01", "critical")])
         bad_text = json.dumps(bad, indent=2)
         write(self.dir, "052.json", bad_text)
         write(self.dir, "053.json", make_report(measure={"number": "053", "title": "Good"}))

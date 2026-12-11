@@ -60,7 +60,7 @@ class SchemaTests(unittest.TestCase):
         self.assertTrue(any(e.startswith("$:") and "bogus" in e for e in errs), errs)
 
     def test_bad_finding_id_pattern(self):
-        r = make_report(findings=[make_finding(fid="C1-01")])
+        r = make_report(findings=[make_finding(fid="052-C1-01")])
         r["findings"][0]["id"] = "nope"
         self.assert_rejected(r, "$.findings[0].id")
 
@@ -72,7 +72,7 @@ class SchemaTests(unittest.TestCase):
         self.assert_rejected(r, "$.measure.number")
 
     def test_finding_id_trailing_newline(self):
-        r = make_report(findings=[make_finding("C1-01\n")])
+        r = make_report(findings=[make_finding("052-C1-01\n")])
         r["findings"][0]["criterion"] = "C1"
         self.assert_rejected(r, "$.findings[0].id")
 

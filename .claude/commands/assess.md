@@ -172,8 +172,10 @@ Findings without evidence are not allowed.
 - `source`: specFile, specYear (from the extract), targetProgramYear `2027`,
   `substantiveChangesInTargetYear` from measure info, and `notes` if relevant.
 - `summary`: 3–5 plain-language sentences for a non-technical reader (CMS/AIR).
-- Finding ids are `C<k>-NN`, and `dataElements[].findingIds` must refer to real
-  findings.
+- Finding ids are `<n>-C<k>-NN`, for example `052-C3-01`: the measure number, the
+  criterion and a two-digit index counted within that criterion. Use the full id
+  wherever you refer to a finding, including in other findings' text.
+  `dataElements[].findingIds` must refer to real findings.
 - **Do not include `scores`.**
 
 Validate before finishing. This must print `[]`:

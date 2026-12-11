@@ -21,7 +21,7 @@ from helpers import SCORING_PATH  # noqa: E402
 
 
 def findings(**counts):
-    """findings(minor=2, moderate=1) -> list of C1 findings with ids C1-01, C1-02, ..."""
+    """findings(minor=2, moderate=1) -> list of C1 findings with ids 052-C1-01, 052-C1-02, ..."""
     return spread(C1=counts)
 
 
@@ -33,7 +33,7 @@ def spread(**per_criterion):
         for sev, count in counts.items():
             for _ in range(count):
                 n += 1
-                out.append({"id": f"{c}-{n:02d}", "severity": sev, "criterion": c})
+                out.append({"id": f"052-{c}-{n:02d}", "severity": sev, "criterion": c})
     return out
 
 
@@ -95,13 +95,13 @@ class ScoringTests(unittest.TestCase):
         # ADR-0013 Worked Examples: (findings, overall, band, classSetBy, workload, flags)
         cases = [
             ([], 100, "High feasibility", [], 0, []),
-            (findings(minor=1), 100, "High feasibility", ["C1-01"], 3, []),  # 99.6
-            (spread(C1=dict(minor=3), C2=dict(minor=3)), 98, "High feasibility", ["C1-01", "C1-02", "C1-03", "C2-01", "C2-02", "C2-03"], 18, []),  # 97.6
-            (findings(moderate=1), 78, "Moderate feasibility", ["C1-01"], 8, []),  # 77.99
-            (findings(major=1), 57, "Low feasibility", ["C1-01"], 15, []),  # 57.1
-            (findings(severe=1), 31, "Not feasible without significant change", ["C1-01"], 30, []),  # 31.2
-            (findings(severe=2), 23, "Not feasible without significant change", ["C1-01", "C1-02"], 60, []),  # 23.4
-            # Measure 052 in the pilot: workload 105 (C1–C4), class set by C3-01, flag C5-02
+            (findings(minor=1), 100, "High feasibility", ["052-C1-01"], 3, []),  # 99.6
+            (spread(C1=dict(minor=3), C2=dict(minor=3)), 98, "High feasibility", ["052-C1-01", "052-C1-02", "052-C1-03", "052-C2-01", "052-C2-02", "052-C2-03"], 18, []),  # 97.6
+            (findings(moderate=1), 78, "Moderate feasibility", ["052-C1-01"], 8, []),  # 77.99
+            (findings(major=1), 57, "Low feasibility", ["052-C1-01"], 15, []),  # 57.1
+            (findings(severe=1), 31, "Not feasible without significant change", ["052-C1-01"], 30, []),  # 31.2
+            (findings(severe=2), 23, "Not feasible without significant change", ["052-C1-01", "052-C1-02"], 60, []),  # 23.4
+            # Measure 052 in the pilot: workload 105 (C1–C4), class set by 052-C3-01, flag 052-C5-02
             (
                 spread(
                     C1=dict(minor=4, moderate=2),
@@ -112,9 +112,9 @@ class ScoringTests(unittest.TestCase):
                 ),
                 46,  # 59 − 19 × 105/150 = 45.7 (C5's 23 points don't count)
                 "Low feasibility",
-                ["C3-01"],
+                ["052-C3-01"],
                 105,
-                ["C5-02"],
+                ["052-C5-02"],
             ),
         ]
         for fs, overall, label, set_by, load, flags in cases:
@@ -138,13 +138,13 @@ class ScoringTests(unittest.TestCase):
     def test_c5_major_is_a_flag(self):
         result = calculate_scores(spread(C5=dict(major=1, moderate=1)), self.config)
         self.assertEqual((result["overall"], result["band"]), (100, "High feasibility"))
-        self.assertEqual(result["flags"], ["C5-01"])  # the moderate one isn't a flag
+        self.assertEqual(result["flags"], ["052-C5-01"])  # the moderate one isn't a flag
         self.assertEqual(result["blockedBy"], [])
 
     def test_c5_severe_blocks(self):
         result = calculate_scores(spread(C1=dict(minor=1), C5=dict(severe=1, major=1)), self.config)
-        self.assertEqual(result["blockedBy"], ["C5-01"])
-        self.assertEqual(result["flags"], ["C5-02"])  # severe blocks, major still flags
+        self.assertEqual(result["blockedBy"], ["052-C5-01"])
+        self.assertEqual(result["flags"], ["052-C5-02"])  # severe blocks, major still flags
         self.assertEqual(result["band"], "High feasibility")  # technical effort is unchanged
 
     def test_technical_severe_does_not_block(self):

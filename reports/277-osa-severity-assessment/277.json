@@ -26,7 +26,7 @@
   "summary": "This measure asks whether adults with a new sleep apnea diagnosis had a sleep study severity index (AHI, RDI or REI) recorded within two months of their first evaluation. The diagnosis, visit and age data fit US Quality Core, and the measure is a simple proportion that MADiE can handle once it is set up per encounter. The main difficulty is that the numerator and exception use reporting-only G-codes and the denominator uses M1441, so each has to be replaced by real clinical data: a coded sleep study result, a defined list of reasons for not testing, and logic to find the first diagnosis. The biggest open questions are how to define the 'initial evaluation' that starts the two-month clock, and whether sleep study results are held as structured values in EHRs. Permission from the American Academy of Sleep Medicine to adapt the measure should also be confirmed.",
   "findings": [
     {
-      "id": "C1-01",
+      "id": "277-C1-01",
       "criterion": "C1",
       "severity": "minor",
       "finding": "The two sleep apnea ICD-10-CM codes (G47.30 sleep apnea unspecified, G47.33 obstructive sleep apnea) are in VSAC. Existing VSAC value sets ObstructiveSleepApnea (2.16.840.1.113762.1.4.1034.479) and ObstructiveSleepApneaICD10CM (2.16.840.1.113762.1.4.1034.477) each contain both codes (100% coverage), but neither is in the newest eCQM release library, and the best eCQM-release coverage is 0%. A new eCQM-release diagnosis value set is needed (or one of these has to be adopted into the release). Note that G47.30 is unspecified sleep apnea, while the measure description says 'diagnosis of obstructive sleep apnea'; the denominator code list is the spec's definition and should be kept, but the steward may want to confirm it.",
@@ -56,7 +56,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C1-02",
+      "id": "277-C1-02",
       "criterion": "C1",
       "severity": "minor",
       "finding": "The 41 CPT encounter codes (telemedicine E/M 98000-98016, office visits 99202-99205 and 99211-99215, nursing facility 99304-99310, home or residence visits 99341-99350 as listed) are all in VSAC. Two eCQM-release value sets, EncounterToDocumentMedications (2.16.840.1.113883.3.600.1.1834) and EncounterToScreenForDepression (2.16.840.1.113883.3.600.1916), each cover 40 of 41 codes (97.6%, above the 80% reuse threshold) and miss only 99211. Both are built for other measures' purposes. The reuse threshold is therefore met, but either 99211 has to be added or a measure-specific encounter value set authored. CPT licensing applies to a value set containing these codes.",
@@ -85,10 +85,10 @@
       "confidence": "verified"
     },
     {
-      "id": "C1-03",
+      "id": "277-C1-03",
       "criterion": "C1",
       "severity": "trivial",
-      "finding": "M1441 ('encounter corresponds to initial diagnosis of sleep apnea or first contact with sleep apnea diagnosed patient') is a quality-data code that states a conclusion about the encounter. It is in no value set and its code system is not named in the spec (the terminology file infers the HCPCS release code set by code match only). It has no clinical equivalent as a code: an eCQM has to infer 'initial diagnosis or first contact' from the diagnosis date and the patient's prior encounters (see C3-02 for the logic). No value set is needed for it, only the removal of the code.",
+      "finding": "M1441 ('encounter corresponds to initial diagnosis of sleep apnea or first contact with sleep apnea diagnosed patient') is a quality-data code that states a conclusion about the encounter. It is in no value set and its code system is not named in the spec (the terminology file infers the HCPCS release code set by code match only). It has no clinical equivalent as a code: an eCQM has to infer 'initial diagnosis or first contact' from the diagnosis date and the patient's prior encounters (see 277-C3-02 for the logic). No value set is needed for it, only the removal of the code.",
       "evidence": [
         {
           "type": "spec",
@@ -101,11 +101,11 @@
           "note": "0 value sets; system inferred as the HCPCS release code set by code match only"
         }
       ],
-      "recommendation": "Drop M1441 from the eCQM and replace it with derived logic on the diagnosis and encounter history (C3-02).",
+      "recommendation": "Drop M1441 from the eCQM and replace it with derived logic on the diagnosis and encounter history (277-C3-02).",
       "confidence": "verified"
     },
     {
-      "id": "C1-04",
+      "id": "277-C1-04",
       "criterion": "C1",
       "severity": "moderate",
       "finding": "The three performance codes, G8842 (performance met), G8843 (denominator exception) and G8844 (performance not met, reason not given), are quality-reporting G-codes, not clinical facts. None is in any VSAC value set. An eCQM needs the underlying clinical data instead: (1) LOINC-coded AHI, RDI and REI results, as new value sets (the spec gives no clinical codes for any of them); (2) for the exception, a defined set of reasons (medical, neurological or psychiatric disease, dementia, risk greater than benefit, patient declined, financial or payer reasons, test ordered but not completed, severity assessed by another provider) as new value sets or the US Quality Core negation reason value set; (3) for performance not met, no code at all, since it is the residual of the denominator less the numerator and the exception. The reason list is open-ended ('e.g.'), so the steward has to fix the qualifying reasons.",
@@ -165,7 +165,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C2-01",
+      "id": "277-C2-01",
       "criterion": "C2",
       "severity": "minor",
       "finding": "Age, the sleep apnea diagnosis and the qualifying encounter map directly to US Quality Core profiles: Patient.birthDate (age on the encounter date), Condition Encounter Diagnosis or Condition Problems and Health Concerns (Condition.code, with onset[x], recordedDate and encounter for timing), and Encounter (type for the CPT codes, period for the performance period test, class to distinguish virtual encounters). The spec states no status for the diagnosis, only 'on date of encounter', so the eCQM needs the retrospective diagnosis-during-encounter pattern across the encounter diagnosis, the problem list and Encounter.reasonCode rather than a current-status test. The 98000-98016 telemedicine codes need no exclusion because the measure is telehealth eligible.",
@@ -205,10 +205,10 @@
       "confidence": "verified"
     },
     {
-      "id": "C2-02",
+      "id": "277-C2-02",
       "criterion": "C2",
       "severity": "trivial",
-      "finding": "AHI, RDI and REI results map to the US Quality Core Observation Clinical Result profile (QDM Diagnostic Study, Performed): Observation.code, Observation.value[x] (Quantity or other result value), Observation.effective[x] (the study date, needed for the 2-month window) and Observation.status (final, amended, corrected). The one modelling choice is whether the measure retrieves the result Observation or the performed sleep study as a Procedure; the QDM mapping directs result-based measures to Observation Clinical Result, so Observation is the default. Which LOINC codes and units are used is charged in C1-04, and whether a narrative-only result counts as documented is covered in C5-01.",
+      "finding": "AHI, RDI and REI results map to the US Quality Core Observation Clinical Result profile (QDM Diagnostic Study, Performed): Observation.code, Observation.value[x] (Quantity or other result value), Observation.effective[x] (the study date, needed for the 2-month window) and Observation.status (final, amended, corrected). The one modelling choice is whether the measure retrieves the result Observation or the performed sleep study as a Procedure; the QDM mapping directs result-based measures to Observation Clinical Result, so Observation is the default. Which LOINC codes and units are used is charged in 277-C1-04, and whether a narrative-only result counts as documented is covered in 277-C5-01.",
       "evidence": [
         {
           "type": "profile",
@@ -235,10 +235,10 @@
       "confidence": "verified"
     },
     {
-      "id": "C2-03",
+      "id": "277-C2-03",
       "criterion": "C2",
       "severity": "moderate",
-      "finding": "The denominator exception ('documentation of reason(s) for not measuring') is negation rationale, and the reasons are mixed: patient declined, medical or psychiatric disease, dementia, financial or payer reasons, and 'test ordered but not completed'. US Quality Core has several candidate negation profiles and none is a clear single fit: Procedure Not Done (Procedure.status not-done, statusReason, code.extension:notDoneValueSet) if the sleep study is modelled as a procedure; Service Not Requested; Task Rejected with focus on a ServiceRequest for the study (the cms-qmd pattern for a declined or rejected study); and Observation Cancelled, which the 0.5.0 negation page and the QDM mapping give for a Diagnostic Study, Performed, but which the cms-qmd negation page notes is removed in future US Quality Core versions because observations not performed are rarely recorded as Observation resources. Which of these the exception uses is a design decision with known patterns (the reason value sets are authored under C1-04). Where no reason is needed (performance not met, reason not given) absence of an AHI, RDI or REI Observation is enough and no negation profile applies.",
+      "finding": "The denominator exception ('documentation of reason(s) for not measuring') is negation rationale, and the reasons are mixed: patient declined, medical or psychiatric disease, dementia, financial or payer reasons, and 'test ordered but not completed'. US Quality Core has several candidate negation profiles and none is a clear single fit: Procedure Not Done (Procedure.status not-done, statusReason, code.extension:notDoneValueSet) if the sleep study is modelled as a procedure; Service Not Requested; Task Rejected with focus on a ServiceRequest for the study (the cms-qmd pattern for a declined or rejected study); and Observation Cancelled, which the 0.5.0 negation page and the QDM mapping give for a Diagnostic Study, Performed, but which the cms-qmd negation page notes is removed in future US Quality Core versions because observations not performed are rarely recorded as Observation resources. Which of these the exception uses is a design decision with known patterns (the reason value sets are authored under 277-C1-04). Where no reason is needed (performance not met, reason not given) absence of an AHI, RDI or REI Observation is enough and no negation profile applies.",
       "evidence": [
         {
           "type": "profile",
@@ -275,7 +275,7 @@
       "confidence": "verified"
     },
     {
-      "id": "C3-01",
+      "id": "277-C3-01",
       "criterion": "C3",
       "severity": "major",
       "finding": "The 2-month numerator window starts at the 'initial evaluation for suspected obstructive sleep apnea', and the spec does not define that event, give a code for it, or say whether it is the denominator encounter. It can differ from the denominator encounter (which is the initial diagnosis encounter or first contact with an already-diagnosed patient, coded by M1441), and it may happen at another practice or before the diagnosis. The AHI, RDI or REI is often measured before or at the visit where the diagnosis is made, so it is unclear whether a study done before the denominator encounter, or on the same day, falls inside the window. The eCQM needs a defined anchor (for example, the first encounter with a sleep-related reason, a sleep referral ServiceRequest, or the denominator encounter itself) and a rule on whether earlier results count. No existing pattern was found: a search of the cms-qmd pages and the Pattern Index for sleep, apnea, initial evaluation and first-diagnosis anchors found nothing, and no CMS id was available to cite.",
@@ -305,7 +305,7 @@
       "confidence": "inferred"
     },
     {
-      "id": "C3-02",
+      "id": "277-C3-02",
       "criterion": "C3",
       "severity": "moderate",
       "finding": "The denominator restricts each episode to the encounter that 'corresponds to initial diagnosis of sleep apnea or first contact with sleep apnea diagnosed patient' (M1441). In CQL this needs a look-back: the encounter is the first one with a sleep apnea diagnosis, or the first encounter by this clinician or practice with an already-diagnosed patient. Date of diagnosis has no single element in Condition (onset, asserted date or recorded date) and 'first contact with this clinician' is a provider-level notion that an eCQM built on Encounter and Condition data does not express directly. cql:cms-qmd gives the patterns for the pieces (history of a condition, diagnosis date and relevant period, earliest()), but no published measure logic for 'first diagnosis' was opened in this run, so the combined logic is new.",
@@ -335,10 +335,10 @@
       "confidence": "inferred"
     },
     {
-      "id": "C3-03",
+      "id": "277-C3-03",
       "criterion": "C3",
       "severity": "moderate",
-      "finding": "The 2-month window can run past the end of the measurement period. The spec handles this by telling the clinician to report the denominator exception when there is not adequate time (for example an initial evaluation in December). An eCQM has to build that rule into the logic: either exclude or except episodes where the anchor plus 2 months falls after the measurement period end, or extend data capture beyond the period. This is a design decision on timing, tied to the anchor in C3-01.",
+      "finding": "The 2-month window can run past the end of the measurement period. The spec handles this by telling the clinician to report the denominator exception when there is not adequate time (for example an initial evaluation in December). An eCQM has to build that rule into the logic: either exclude or except episodes where the anchor plus 2 months falls after the measurement period end, or extend data capture beyond the period. This is a design decision on timing, tied to the anchor in 277-C3-01.",
       "evidence": [
         {
           "type": "spec",
@@ -355,10 +355,10 @@
       "confidence": "inferred"
     },
     {
-      "id": "C3-04",
+      "id": "277-C3-04",
       "criterion": "C3",
       "severity": "minor",
-      "finding": "The measure is episode-based: each denominator-eligible encounter is an episode, and the sample calculation counts episodes, not patients. The initial population, denominator, numerator and exception each have to be evaluated per encounter, with the numerator window measured from that encounter's anchor. Because M1441 limits episodes to the initial diagnosis or first-contact encounter, a patient will usually have one episode, but a patient seen by more than one clinician can have several. This is routine encounter-based logic, but it has to be consistent with the anchor in C3-01.",
+      "finding": "The measure is episode-based: each denominator-eligible encounter is an episode, and the sample calculation counts episodes, not patients. The initial population, denominator, numerator and exception each have to be evaluated per encounter, with the numerator window measured from that encounter's anchor. Because M1441 limits episodes to the initial diagnosis or first-contact encounter, a patient will usually have one episode, but a patient seen by more than one clinician can have several. This is routine encounter-based logic, but it has to be consistent with the anchor in 277-C3-01.",
       "evidence": [
         {
           "type": "spec",
@@ -375,7 +375,7 @@
       "confidence": "inferred"
     },
     {
-      "id": "C4-01",
+      "id": "277-C4-01",
       "criterion": "C4",
       "severity": "trivial",
       "finding": "The measure is a process proportion: denominator, numerator, denominator exception and an implicit performance-not-met residual, with one rate and one group and no stratification ('one strata defined by a single submission criteria'). MADiE's population types include Initial Population, Denominator, Numerator and Denominator Exception, so the populations can be mapped. The spec states no improvement notation; a higher rate is assumed to be better (assumed increase). The cql:cms-qmd MADiE field table lists scoring, improvement notation and measure type as required per group but does not list their allowed values, so proportion support and the notation setting are assumed.",
@@ -405,10 +405,10 @@
       "confidence": "inferred"
     },
     {
-      "id": "C4-02",
+      "id": "277-C4-02",
       "criterion": "C4",
       "severity": "trivial",
-      "finding": "MADiE does not check a population definition's return type against the population basis for US Quality Core measures, so the encounter basis chosen in C3-04 has to be checked by hand. Test cases need expected episode counts per population, and at least one test patient with more than one eligible encounter.",
+      "finding": "MADiE does not check a population definition's return type against the population basis for US Quality Core measures, so the encounter basis chosen in 277-C3-04 has to be checked by hand. Test cases need expected episode counts per population, and at least one test patient with more than one eligible encounter.",
       "evidence": [
         {
           "type": "madie",
@@ -425,10 +425,10 @@
       "confidence": "verified"
     },
     {
-      "id": "C5-01",
+      "id": "277-C5-01",
       "criterion": "C5",
       "severity": "major",
-      "finding": "AHI, RDI and REI come from polysomnography or home sleep apnea tests, which are performed in sleep labs or by testing vendors and are reported in a sleep study report, often as a PDF or narrative note, not as a discrete, LOINC-coded value in the ordering practice's EHR. The spec accepts results 'documented or measured', including results from another provider. A sleep-study-based eCQM would depend on discrete capture (or import) of the index value with a LOINC code and date, which many EHRs do not hold. This is an assumption from domain knowledge and has not been checked against EHR data. (The code mapping itself is in C2-02; this finding is the data availability.)",
+      "finding": "AHI, RDI and REI come from polysomnography or home sleep apnea tests, which are performed in sleep labs or by testing vendors and are reported in a sleep study report, often as a PDF or narrative note, not as a discrete, LOINC-coded value in the ordering practice's EHR. The spec accepts results 'documented or measured', including results from another provider. A sleep-study-based eCQM would depend on discrete capture (or import) of the index value with a LOINC code and date, which many EHRs do not hold. This is an assumption from domain knowledge and has not been checked against EHR data. (The code mapping itself is in 277-C2-02; this finding is the data availability.)",
       "evidence": [
         {
           "type": "spec",
@@ -449,7 +449,7 @@
       "confidence": "inferred"
     },
     {
-      "id": "C5-02",
+      "id": "277-C5-02",
       "criterion": "C5",
       "severity": "major",
       "finding": "The measure's copyright statement allows reproduction and distribution of the measure 'without modification' for noncommercial purposes, says the AASM is solely responsible for its maintenance, and disclaims use 'outside of the AASM registry'. Converting the measure to an eCQM modifies it (the quality-data codes are replaced, an anchor is defined, the logic is rewritten), so steward permission and coordination are probably needed.",
@@ -474,7 +474,7 @@
       "valueSets": [],
       "status": "mapped",
       "findingIds": [
-        "C2-01"
+        "277-C2-01"
       ]
     },
     {
@@ -491,8 +491,8 @@
       ],
       "status": "mapped",
       "findingIds": [
-        "C1-01",
-        "C2-01"
+        "277-C1-01",
+        "277-C2-01"
       ]
     },
     {
@@ -509,9 +509,9 @@
       ],
       "status": "mapped",
       "findingIds": [
-        "C1-02",
-        "C2-01",
-        "C3-04"
+        "277-C1-02",
+        "277-C2-01",
+        "277-C3-04"
       ]
     },
     {
@@ -525,8 +525,8 @@
       "valueSets": [],
       "status": "quality-data-code",
       "findingIds": [
-        "C1-03",
-        "C3-02"
+        "277-C1-03",
+        "277-C3-02"
       ]
     },
     {
@@ -538,7 +538,7 @@
       "valueSets": [],
       "status": "unmapped",
       "findingIds": [
-        "C3-01"
+        "277-C3-01"
       ]
     },
     {
@@ -552,10 +552,10 @@
       "valueSets": [],
       "status": "partial",
       "findingIds": [
-        "C1-04",
-        "C2-02",
-        "C3-03",
-        "C5-01"
+        "277-C1-04",
+        "277-C2-02",
+        "277-C3-03",
+        "277-C5-01"
       ]
     },
     {
@@ -567,9 +567,9 @@
       "valueSets": [],
       "status": "partial",
       "findingIds": [
-        "C1-04",
-        "C2-03",
-        "C3-03"
+        "277-C1-04",
+        "277-C2-03",
+        "277-C3-03"
       ]
     },
     {
@@ -581,31 +581,31 @@
       "valueSets": [],
       "status": "quality-data-code",
       "findingIds": [
-        "C1-04"
+        "277-C1-04"
       ]
     }
   ],
   "itemsToVerify": [
-    "Definition of the 'initial evaluation for suspected obstructive sleep apnea' (data element, codes, and relation to the denominator encounter) and whether results measured before the denominator encounter count (C3-01).",
-    "The rule for 'initial diagnosis or first contact' and whether it is practice-level or clinician-level (C3-02).",
-    "Which LOINC codes and units represent AHI, RDI and REI (C1-04); no LOINC codes were looked up in this run. Whether narrative-only documentation counts as 'documented' (C5-01).",
-    "The qualifying reasons for the denominator exception, and whether the US Quality Core negation reason value set contains suitable codes (its content was not looked up) (C1-04, C2-03).",
-    "Which negation profile (Task Rejected, Procedure Not Done or Observation Cancelled) fits each exception reason (C2-03).",
-    "MADiE 4.2.3's allowed scoring values (proportion support is assumed; population types and episode handling were checked in the cql:madie and cql:cms-qmd content) (C4-01).",
-    "Discrete EHR capture of AHI, RDI and REI and import of outside sleep lab results is an assumption, not checked against EHR data (C5-01).",
-    "AASM permission to adapt the measure, given the 'without modification' copyright statement (C5-02).",
+    "Definition of the 'initial evaluation for suspected obstructive sleep apnea' (data element, codes, and relation to the denominator encounter) and whether results measured before the denominator encounter count (277-C3-01).",
+    "The rule for 'initial diagnosis or first contact' and whether it is practice-level or clinician-level (277-C3-02).",
+    "Which LOINC codes and units represent AHI, RDI and REI (277-C1-04); no LOINC codes were looked up in this run. Whether narrative-only documentation counts as 'documented' (277-C5-01).",
+    "The qualifying reasons for the denominator exception, and whether the US Quality Core negation reason value set contains suitable codes (its content was not looked up) (277-C1-04, 277-C2-03).",
+    "Which negation profile (Task Rejected, Procedure Not Done or Observation Cancelled) fits each exception reason (277-C2-03).",
+    "MADiE 4.2.3's allowed scoring values (proportion support is assumed; population types and episode handling were checked in the cql:madie and cql:cms-qmd content) (277-C4-01).",
+    "Discrete EHR capture of AHI, RDI and REI and import of outside sleep lab results is an assumption, not checked against EHR data (277-C5-01).",
+    "AASM permission to adapt the measure, given the 'without modification' copyright statement (277-C5-02).",
     "No published eCQM or dQM with similar logic (an initial-diagnosis anchored episode with a timed look-forward numerator) was opened in this run; the cms-qmd content has patterns but no measures, so the similar-logic search in C3 is limited to the pattern pages."
   ],
   "scores": {
     "overall": 51,
     "band": "Low feasibility",
     "classSetBy": [
-      "C3-01"
+      "277-C3-01"
     ],
     "workload": 63,
     "flags": [
-      "C5-01",
-      "C5-02"
+      "277-C5-01",
+      "277-C5-02"
     ],
     "blockedBy": [],
     "byCriterion": {

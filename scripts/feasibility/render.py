@@ -84,9 +84,11 @@ def paragraph(text: str) -> list[str]:
     return textwrap.wrap(inline(" ".join(text.split())), WRAP, **_WRAP_OPTS) or [""]
 
 
-def bullet(text: str) -> list[str]:
+def bullet(text: str, escape: bool = True) -> list[str]:
+    """A wrapped list item. escape=False for our own fixed text that already uses Markdown."""
+    body = " ".join(text.split())
     return textwrap.wrap(
-        inline(" ".join(text.split())), WRAP, initial_indent="- ", subsequent_indent="  ", **_WRAP_OPTS
+        inline(body) if escape else body, WRAP, initial_indent="- ", subsequent_indent="  ", **_WRAP_OPTS
     )
 
 
@@ -121,9 +123,32 @@ def _severity_rank(finding: dict) -> int:
     return SEVERITIES.index(finding["severity"])
 
 
+def reading_guide(config: dict, rubric: str, example: str = "052") -> list[str]:
+    """The "Reading This Report" section. `rubric` is the relative path to rubric/."""
+    names = "; ".join(f"{c} {name}" for c, name in config["criteria"].items())
+    out = ["## Reading This Report", ""]
+    out += bullet(
+        f"**Finding IDs** are `<measure>-<criterion>-<index>`. For example, {example}-C3-01 is the "
+        f"first C3 finding for measure {example}. The index counts within one measure and one "
+        "criterion, so the same index in another measure is a different finding.",
+        escape=False,
+    )
+    out += bullet(f"**Criteria:** {names}. C5 is non-technical and doesn't change the score. "
+                  f"See [the criteria]({rubric}/criteria.md).", escape=False)
+    out += bullet(
+        "**Severity** runs trivial, minor, moderate, major, severe. **Score:** the most serious "
+        "C1–C4 finding sets the class; more C1–C4 work places the measure lower within it. "
+        f"See [severity and scoring]({rubric}/severity-and-scoring.md).",
+        escape=False,
+    )
+    out.append("")
+    return out
+
+
 def render_markdown(report: dict, config: dict) -> str:
     m, src, env = report["measure"], report["source"], report["environment"]
     out: list[str] = [f"# Measure {m['number']}: {m['title']}", "", "[Back to the summary](../summary.md)", ""]
+    out += reading_guide(config, "../../rubric", example=m["number"])
 
     out += ["## Header", ""]
     out += table(
@@ -206,10 +231,7 @@ def render_markdown(report: dict, config: dict) -> str:
     if not findings:
         out += ["No findings.", ""]
     for criterion, name in config["criteria"].items():
-        group = sorted(
-            (f for f in findings if f["criterion"] == criterion),
-            key=lambda f: (-_severity_rank(f), f["id"]),
-        )
+        group = sorted((f for f in findings if f["criterion"] == criterion), key=lambda f: f["id"])
         if not group:
             continue
         out += [f"### {criterion}. {name}", ""]
@@ -318,6 +340,7 @@ def render_summary(reports: list[dict], config: dict, links: dict[str, str] | No
         return "; ".join(f"{i}: {first_sentence(by_id[i]['finding'])}" for i in r["scores"]["flags"])
 
     out = ["# Feasibility Summary", ""]
+    out += reading_guide(config, "../rubric")
     out += paragraph(
         "Scores measure how hard each measure is to convert to a FHIR eCQM. The class comes from "
         "the most serious terminology, data model, CQL or MADiE finding (C1–C4), and more work "

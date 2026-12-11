@@ -111,9 +111,12 @@ def check_consistency(report: dict, file_stem: str | None = None) -> list[str]:
     if duplicates:
         errors.append(f"duplicate finding id(s): {', '.join(duplicates)}")
 
-    for f in findings:
-        if not f["id"].startswith(f["criterion"] + "-"):
-            errors.append(f"finding {f['id']}: id prefix does not match criterion {f['criterion']}")
+    for f in findings:  # ids are <measure>-<criterion>-<index>, e.g. 052-C3-01
+        if not f["id"].startswith(f"{number}-{f['criterion']}-"):
+            errors.append(
+                f"finding {f['id']}: id must start with '{number}-{f['criterion']}-' "
+                "(measure number and criterion)"
+            )
 
     if report["status"] == "no-specification":
         if findings:

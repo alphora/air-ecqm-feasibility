@@ -9,6 +9,12 @@ or from the first words of the title if there is no short name. It holds two fil
 - `<number>.md` — a readable report generated from the JSON, with a link back to the
   summary.
 
+Every report and the summary start with a **Reading This Report** section that explains
+the finding IDs and links to the criteria and the severity and scoring rules. A finding
+ID is `<measure>-<criterion>-<index>`, for example `052-C3-01`, the first C3 finding for
+measure 052. Indexes count within one measure and one criterion. In the Findings
+section, each criterion's findings are listed in ID order.
+
 A new report written as `reports/<number>.json` is moved into its folder by
 `scripts/score.py`, which also renames the folder if the short name changes.
 
@@ -31,7 +37,7 @@ Two roll-up files cover all measures:
    blocking non-technical issue, the flags (major C5 concerns), and the C1–C5 sub-scores
    (ADR-0013).
 3. **Summary** — 3–5 plain-language sentences for a non-technical reader.
-4. **Findings** — grouped by criterion, sorted by severity:
+4. **Findings** — grouped by criterion, in ID order:
 
    | ID | Severity | Finding | Evidence | Recommendation | Confidence |
    | --- | --- | --- | --- | --- | --- |

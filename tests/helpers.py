@@ -20,10 +20,10 @@ def load_scoring_config() -> dict:
     return json.loads(SCORING_PATH.read_text(encoding="utf-8"))
 
 
-def make_finding(fid="C1-01", severity="minor", **overrides) -> dict:
+def make_finding(fid="052-C1-01", severity="minor", **overrides) -> dict:
     finding = {
         "id": fid,
-        "criterion": fid.split("-")[0],
+        "criterion": fid.split("-")[-2],  # <measure>-<criterion>-<index>
         "severity": severity,
         "finding": f"Finding {fid}",
         "evidence": [{"type": "spec", "ref": "Numerator"}],

@@ -115,10 +115,10 @@ class RenderMarkdownTests(unittest.TestCase):
     def setUp(self):
         self.report = scored(
             findings=[
-                make_finding("C1-01", "minor", finding="Minor one"),
-                make_finding("C1-02", "severe", finding="Severe one"),
-                make_finding("C1-03", "major", finding="Major one", confidence="unverified"),
-                make_finding("C2-01", "trivial", finding="Other criterion"),
+                make_finding("052-C1-01", "minor", finding="Minor one"),
+                make_finding("052-C1-02", "severe", finding="Severe one"),
+                make_finding("052-C1-03", "major", finding="Major one", confidence="unverified"),
+                make_finding("052-C2-01", "trivial", finding="Other criterion"),
             ],
             summary="word " * 80,
             itemsToVerify=["Check the thing " * 20],
@@ -143,15 +143,28 @@ class RenderMarkdownTests(unittest.TestCase):
         s = self.report["scores"]
         self.assertIn(f"**{s['overall']} / 100** — {s['band']}", self.md)
 
-    def test_findings_sorted_by_severity(self):
-        pos = {fid: self.md.index(f"| {fid} |") for fid in ("C1-01", "C1-02", "C1-03")}
-        self.assertLess(pos["C1-02"], pos["C1-03"])  # severe before major
-        self.assertLess(pos["C1-03"], pos["C1-01"])  # major before minor
+    def test_findings_sorted_by_id_not_severity(self):
+        pos = {fid: self.md.index(f"| {fid} |") for fid in ("052-C1-01", "052-C1-02", "052-C1-03")}
+        self.assertLess(pos["052-C1-01"], pos["052-C1-02"])  # minor 01 before severe 02
+        self.assertLess(pos["052-C1-02"], pos["052-C1-03"])
 
-    def test_same_severity_sorted_by_id(self):
-        report = scored(findings=[make_finding("C1-02", "minor"), make_finding("C1-01", "minor")])
+    def test_sorted_by_id_whatever_the_input_order(self):
+        ids = ["052-C1-10", "052-C1-02", "052-C1-01", "052-C1-09"]
+        report = scored(findings=[make_finding(i, "minor") for i in ids])
         md = render_markdown(report, CONFIG)
-        self.assertLess(md.index("| C1-01 |"), md.index("| C1-02 |"))
+        pos = [md.index(f"| {i} |") for i in sorted(ids)]
+        self.assertEqual(pos, sorted(pos))
+
+    def test_reading_guide_in_report(self):
+        guide = " ".join(self.md.split("## Reading This Report")[1].split("\n## ")[0].split())
+        self.assertIn("`<measure>-<criterion>-<index>`", guide)
+        self.assertIn("052-C3-01", guide)
+        self.assertIn("[the criteria](../../rubric/criteria.md)", guide)
+        self.assertIn("[severity and scoring](../../rubric/severity-and-scoring.md)", guide)
+        self.assertIn("C1 Terminology (VSAC)", guide)
+        self.assertIn("- **Finding IDs** are", guide)  # bold, not escaped
+        self.assertNotIn("\\*", guide)
+        self.assertLess(self.md.index("## Reading This Report"), self.md.index("## Header"))
 
     def test_criterion_groups_in_order(self):
         self.assertLess(self.md.index("### C1."), self.md.index("### C2."))
@@ -159,8 +172,8 @@ class RenderMarkdownTests(unittest.TestCase):
 
     def test_unverified_under_items_to_verify(self):
         tail = self.md.split("## Items to Verify")[1]
-        self.assertIn("C1-03: Major one", tail)
-        self.assertNotIn("C1-01: Minor one", tail)
+        self.assertIn("052-C1-03: Major one", tail)
+        self.assertNotIn("052-C1-01: Minor one", tail)
         self.assertIn("Check the thing", tail)
 
     def test_no_long_lines_outside_tables(self):
@@ -171,7 +184,7 @@ class RenderMarkdownTests(unittest.TestCase):
 
     def test_urls_in_findings_and_summary_are_links(self):
         url = "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-procedure"
-        f = make_finding("C2-01", finding=f"Use {url}.", evidence=[{"type": "profile", "ref": url}])
+        f = make_finding("052-C2-01", finding=f"Use {url}.", evidence=[{"type": "profile", "ref": url}])
         md = render_markdown(scored(findings=[f], summary=f"See {url}."), CONFIG)
         self.assertNotIn(f" {url}", md)
         self.assertIn(f"<{url}>", md)
@@ -179,55 +192,55 @@ class RenderMarkdownTests(unittest.TestCase):
     def test_score_explains_class_workload_and_flags(self):
         report = scored(
             findings=[
-                make_finding("C3-01", "major"),
-                make_finding("C5-01", "major", finding="Licensed instrument. Needs permission."),
-                make_finding("C5-02", "minor"),
+                make_finding("052-C3-01", "major"),
+                make_finding("052-C5-01", "major", finding="Licensed instrument. Needs permission."),
+                make_finding("052-C5-02", "minor"),
             ]
         )
         md = render_markdown(report, CONFIG)
         score = md.split("## Score")[1].split("## Summary")[0]
         flat = " ".join(score.split())
-        self.assertIn("most serious C1–C4 finding is major (C3-01)", flat)
+        self.assertIn("most serious C1–C4 finding is major (052-C3-01)", flat)
         self.assertIn("Workload is 15 points over the C1–C4 findings", flat)
         self.assertIn("**Flags**", score)
-        self.assertIn("- C5-01 (major): Licensed instrument.", score)
+        self.assertIn("- 052-C5-01 (major): Licensed instrument.", score)
         self.assertNotIn("Needs permission", score)
-        self.assertNotIn("C5-02", score)
+        self.assertNotIn("052-C5-02", score)
 
     def test_plural_when_several_findings_set_the_class(self):
-        report = scored(findings=[make_finding("C1-01", "moderate"), make_finding("C2-01", "moderate")])
-        self.assertIn("findings are moderate (C1-01, C2-01)", render_markdown(report, CONFIG))
+        report = scored(findings=[make_finding("052-C1-01", "moderate"), make_finding("052-C2-01", "moderate")])
+        self.assertIn("findings are moderate (052-C1-01, 052-C2-01)", render_markdown(report, CONFIG))
 
     def test_blocked_measure_says_so(self):
         report = scored(
-            findings=[make_finding("C1-01", "minor"), make_finding("C5-01", "severe", finding="Licence forbids it. More.")]
+            findings=[make_finding("052-C1-01", "minor"), make_finding("052-C5-01", "severe", finding="Licence forbids it. More.")]
         )
         score = render_markdown(report, CONFIG).split("## Score")[1].split("## Summary")[0]
         self.assertIn("**Blocked by a non-technical issue.**", score)
-        self.assertIn("- C5-01 (severe): Licence forbids it.", score)
+        self.assertIn("- 052-C5-01 (severe): Licence forbids it.", score)
         self.assertNotIn("**Flags**", score)
 
     def test_score_without_class_findings_or_flags(self):
-        md = render_markdown(scored(findings=[make_finding("C5-01", "moderate")]), CONFIG)
+        md = render_markdown(scored(findings=[make_finding("052-C5-01", "moderate")]), CONFIG)
         score = md.split("## Score")[1].split("## Summary")[0]
         self.assertIn("There are no C1–C4 findings, so the class is High.", score)
         self.assertNotIn("**Flags**", score)
 
     def test_minor_only_class_names_the_findings(self):
-        md = render_markdown(scored(findings=[make_finding("C1-01", "minor")]), CONFIG)
-        self.assertIn("most serious C1–C4 finding is minor (C1-01)", " ".join(md.split()))
+        md = render_markdown(scored(findings=[make_finding("052-C1-01", "minor")]), CONFIG)
+        self.assertIn("most serious C1–C4 finding is minor (052-C1-01)", " ".join(md.split()))
 
     def test_unverified_not_duplicated_when_already_listed(self):
         report = scored(
             findings=[
-                make_finding("C4-03", "minor", finding="Scoring list", confidence="unverified"),
-                make_finding("C4-13", "minor", finding="Other one", confidence="unverified"),
+                make_finding("052-C4-03", "minor", finding="Scoring list", confidence="unverified"),
+                make_finding("052-C4-13", "minor", finding="Other one", confidence="unverified"),
             ],
-            itemsToVerify=["Confirm the MADiE scoring list (C4-03)."],
+            itemsToVerify=["Confirm the MADiE scoring list (052-C4-03)."],
         )
         tail = render_markdown(report, CONFIG).split("## Items to Verify")[1]
-        self.assertEqual(tail.count("C4-03"), 1)
-        self.assertIn("C4-13: Other one", tail)  # C4-03 in the text doesn't match C4-13
+        self.assertEqual(tail.count("052-C4-03"), 1)
+        self.assertIn("052-C4-13: Other one", tail)  # 052-C4-03 in the text doesn't match 052-C4-13
 
     def test_no_findings(self):
         md = render_markdown(scored(), CONFIG)
@@ -236,12 +249,12 @@ class RenderMarkdownTests(unittest.TestCase):
         self.assertIn("**100 / 100**", md)
 
     def test_pipe_in_finding_escaped(self):
-        report = scored(findings=[make_finding("C1-01", finding="a | b")])
+        report = scored(findings=[make_finding("052-C1-01", finding="a | b")])
         self.assertIn("a \\| b", render_markdown(report, CONFIG))
 
     def test_evidence_formatting(self):
         f = make_finding(
-            "C1-01",
+            "052-C1-01",
             evidence=[{"type": "spec", "ref": "Denominator", "page": 3, "note": "see here"}],
         )
         md = render_markdown(scored(findings=[f]), CONFIG)
@@ -249,9 +262,9 @@ class RenderMarkdownTests(unittest.TestCase):
 
     def test_data_element_section(self):
         report = scored(
-            findings=[make_finding("C1-01")],
+            findings=[make_finding("052-C1-01")],
             dataElements=[
-                {"name": "Age", "status": "mapped", "findingIds": ["C1-01"], "codeSystems": ["LOINC", "SNOMED"]}
+                {"name": "Age", "status": "mapped", "findingIds": ["052-C1-01"], "codeSystems": ["LOINC", "SNOMED"]}
             ],
         )
         md = render_markdown(report, CONFIG)
@@ -277,9 +290,9 @@ class RenderSummaryTests(unittest.TestCase):
             return r
 
         self.reports = [
-            measure("100", [make_finding("C1-01", "moderate")]),
-            measure("200", [make_finding("C1-01", "minor"), make_finding("C5-01", "major", finding="Needs a licence. X.")]),
-            measure("300", [make_finding("C1-01", "minor"), make_finding("C5-01", "severe", finding="Licence forbids it.")]),
+            measure("100", [make_finding("052-C1-01", "moderate")]),
+            measure("200", [make_finding("052-C1-01", "minor"), make_finding("052-C5-01", "major", finding="Needs a licence. X.")]),
+            measure("300", [make_finding("052-C1-01", "minor"), make_finding("052-C5-01", "severe", finding="Licence forbids it.")]),
             make_no_spec_report(),
         ]
         self.md = render_summary(self.reports, CONFIG)
@@ -297,20 +310,26 @@ class RenderSummaryTests(unittest.TestCase):
         ranked = self.section("Measures by Effort Class")
         self.assertLess(ranked.index("| 200 |"), ranked.index("| 100 |"))  # High before Moderate
         self.assertNotIn("| 300 |", ranked)
-        self.assertIn("C5-01: Needs a licence.", ranked)
+        self.assertIn("052-C5-01: Needs a licence.", ranked)
 
     def test_blocked_section(self):
         blocked = self.section("Blocked by Non-Technical Issues")
         self.assertIn("| 300 |", blocked)
-        self.assertIn("C5-01: Licence forbids it.", blocked)
+        self.assertIn("052-C5-01: Licence forbids it.", blocked)
         self.assertNotIn("| 200 |", blocked)
 
     def test_not_assessed(self):
         self.assertIn("No specification document available", self.section("Not Assessed"))
 
+    def test_reading_guide_in_summary(self):
+        guide = " ".join(self.md.split("## Reading This Report")[1].split("\n## ")[0].split())
+        self.assertIn("[the criteria](../rubric/criteria.md)", guide)
+        self.assertIn("[severity and scoring](../rubric/severity-and-scoring.md)", guide)
+
     def test_empty_sections_say_none(self):
         md = render_summary([], CONFIG)
         self.assertEqual(md.count("None."), 3)
+        self.assertIn("## Reading This Report", md)
 
     def test_no_long_lines_outside_tables(self):
         for line in self.md.split("\n"):
@@ -322,8 +341,8 @@ class SummaryRowTests(unittest.TestCase):
     def test_assessed(self):
         report = scored(
             findings=[
-                make_finding("C1-01", "minor", confidence="unverified"),
-                make_finding("C2-01", "severe"),
+                make_finding("052-C1-01", "minor", confidence="unverified"),
+                make_finding("052-C2-01", "severe"),
             ]
         )
         row = summary_row(report)
@@ -333,7 +352,7 @@ class SummaryRowTests(unittest.TestCase):
         self.assertEqual(row["overall"], 30)  # severe class: 39 − 39 × 33/150 = 30.4
         self.assertEqual(row["band"], "Not feasible without significant change")
         self.assertEqual(row["workload"], 33)
-        self.assertEqual(row["classSetBy"], "C2-01")
+        self.assertEqual(row["classSetBy"], "052-C2-01")
         self.assertEqual(row["flags"], "")
         self.assertEqual(row["blockedBy"], "")
         self.assertEqual(row["C1"], 97)

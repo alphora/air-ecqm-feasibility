@@ -153,7 +153,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^C[1-5]-[0-9]{2}$"
+            "pattern": "^[0-9]{3}-C[1-5]-[0-9]{2}$"
           }
         },
         "workload": {
@@ -166,7 +166,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^C[1-5]-[0-9]{2}$"
+            "pattern": "^[0-9]{3}-C[1-5]-[0-9]{2}$"
           }
         },
         "blockedBy": {
@@ -174,7 +174,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^C[1-5]-[0-9]{2}$"
+            "pattern": "^[0-9]{3}-C[1-5]-[0-9]{2}$"
           }
         },
         "byCriterion": {
@@ -226,7 +226,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^C[1-5]-[0-9]{2}$"
+            "pattern": "^[0-9]{3}-C[1-5]-[0-9]{2}$"
           },
           "criterion": {
             "type": "string",
