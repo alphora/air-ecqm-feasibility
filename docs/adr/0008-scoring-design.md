@@ -2,6 +2,8 @@
 
 - **Status:** Accepted. The values are starting values, to be calibrated after the pilot.
   Updated 2026-12-11: grading rules for major and for quality-data codes (see Update).
+  The rule for quality-data codes is amended by
+  [ADR-0014](0014-design-decisions-and-direct-mappings.md).
   The overall-score formula was replaced by
   [ADR-0012](0012-overall-score-is-mean-of-criteria.md) and then
   [ADR-0013](0013-effort-class-and-workload-score.md). The severity points, sub-scores

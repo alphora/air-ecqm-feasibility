@@ -103,6 +103,20 @@ class CheckReportTests(unittest.TestCase):
     def test_valid(self):
         self.assertEqual(check_report(make_report(), self.schema, "052"), [])
 
+    def test_direct_mapping_needs_no_finding(self):
+        # ADR-0014: a direct mapping is recorded only in dataElements, with no finding.
+        report = make_report(
+            findings=[make_finding("052-C1-01", "moderate")],
+            dataElements=[
+                {"name": "Spirometry result", "profile": "Observation Clinical Result",
+                 "element": "valueQuantity", "status": "mapped"},
+                {"name": "COPD symptoms", "profile": "Simple Observation", "element": "code",
+                 "status": "mapped", "findingIds": []},
+                {"name": "COPD diagnosis", "status": "mapped", "findingIds": ["052-C1-01"]},
+            ],
+        )
+        self.assertEqual(check_report(report, self.schema, "052"), [])
+
     def test_schema_errors_returned_first(self):
         # Also has a stem mismatch, but only schema errors should be reported.
         report = make_report(findings=[make_finding("052-C1-01", "critical")])

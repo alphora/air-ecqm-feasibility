@@ -20,7 +20,8 @@ The values below are in [`scoring.json`](scoring.json), which the scoring script
 
 These rules sharpen the table above. They come from the 2026-12-11 test run, where most
 disagreements between assessor and reviewer were about major versus moderate
-([ADR-0008](../docs/adr/0008-scoring-design.md), Update).
+([ADR-0008](../docs/adr/0008-scoring-design.md), Update), and from two runs of measure 052
+on 2026-12-14 ([ADR-0014](../docs/adr/0014-design-decisions-and-direct-mappings.md)).
 
 ### When a Finding Is Major
 
@@ -56,19 +57,58 @@ Two things are never major on their own:
 ### Replacing Quality-Data Codes
 
 Replacing a quality-data code (M-codes, quality G-codes, CPT II) with clinical data is
-expected in every conversion. Grade it by what the replacement needs:
+expected in every conversion. Grade it by what the replacement needs. A design decision,
+not a new value set, is what makes it moderate:
 
 | Replacement needs | Severity |
 | --- | --- |
-| Published value sets (VSAC, eCQM release or a published eCQM) already cover the clinical data | Minor |
-| New value sets or a design decision about which data counts | Moderate |
+| Active published value sets (VSAC, eCQM release or a published eCQM) already cover the clinical data | Minor |
+| A new value set whose codes the spec determines | Minor |
+| A design decision about which data counts, with or without a new value set | Moderate |
 | No structured equivalent (after the checks above) | Major |
+
+- **Cover** means an **active** value set whose codes match the clinical data. A retired
+  value set covers nothing, though it can seed a new one. Check the status with
+  `uv run python scripts/vsac.py valueset <oid>`. Taking out codes that plainly don't match
+  the spec's concept, such as "FEV1/FVC percent change" in an FEV1/FVC value set, is
+  authoring, not a design decision.
+- **A design decision** is needed when the spec doesn't determine which codes or data
+  count, so the conversion must choose between readings that count different patients and
+  the steward should sign off. Signs: the spec gives only examples ("e.g.", "such as"),
+  leaves a parameter open (pre- or post-bronchodilator results, which drug classes count),
+  or names a concept that published value sets define differently.
+- **Not a design decision:** the spec lists the codes (even if it allows others that "meet
+  the intent"), or names a concept that maps one-to-one to codes, such as a telehealth
+  encounter to the virtual encounter class.
+
+The same test applies outside quality-data codes: authoring a value set from codes the
+spec lists is minor, the example in the severity table above.
 
 ## One Finding per Distinct Issue
 
 Points add up, so **each distinct issue is recorded once**. If the same issue appears in
 several places in the spec, record one finding with several evidence items. Don't split
 it into several findings, and don't record it under two criteria.
+
+A design decision is one issue too. Record it once, under its owner: which codes count
+belongs to the C1 finding that replaces the quality-data code, which profile or source
+holds the data belongs to C2, and timing, thresholds and how values are compared belong to
+C3. For example, choosing pre- or post-bronchodilator spirometry results is a choice
+between LOINC codes, so it belongs to C1.
+
+## Direct Mappings Are Not Findings
+
+Every data element is mapped to a US Quality Core 0.5.0 profile and element in the
+report's data element table. A **direct** mapping is not a finding: it is recorded only in
+that table, with status `mapped` and no finding ids. Direct includes the general-purpose
+profiles where the QDM-to-US Quality Core mapping puts the QDM datatype, for example
+Diagnostic Study, Performed to Observation Clinical Result, and Symptom to Simple
+Observation.
+
+Record a C2 finding only when an element needs more than a direct mapping: no suitable
+profile, an extension, a negation profile, a choice between profiles that changes which
+data counts, or an instrument or assessment result that needs LOINC-coded observations. A
+criterion with no findings has a sub-score of 100.
 
 ## Score
 

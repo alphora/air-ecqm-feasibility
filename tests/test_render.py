@@ -305,6 +305,23 @@ class RenderMarkdownTests(unittest.TestCase):
         self.assertIn("## Data Element Mapping", md)
         self.assertIn("LOINC, SNOMED", md)
 
+    def test_direct_mapping_and_criterion_without_findings(self):
+        # ADR-0014: a direct mapping has no finding, so its Findings cell is a dash, and a
+        # criterion with no findings has no heading under Findings but keeps its sub-score.
+        report = scored(
+            findings=[make_finding("052-C1-01", "moderate")],
+            dataElements=[
+                {"name": "Spirometry result", "profile": "Observation Clinical Result",
+                 "element": "valueQuantity", "status": "mapped"}
+            ],
+        )
+        md = render_markdown(report, CONFIG)
+        self.assertIn(
+            "| Spirometry result | — | Observation Clinical Result | valueQuantity | — | — | mapped | — |", md
+        )
+        self.assertNotIn("### C2.", md)
+        self.assertIn("| C2. Data Model (US Quality Core 0.5.0) | 100 |", md)
+
     def test_no_specification(self):
         md = render_markdown(make_no_spec_report(), CONFIG)
         self.assertIn("## Status", md)

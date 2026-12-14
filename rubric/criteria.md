@@ -31,8 +31,9 @@ consistently. Each finding belongs to exactly one criterion.
   that an eCQM would have to use instead. These codes are a reporting artifact, so they
   usually cannot be carried over as they are. Billing G-codes such as G0438 are ordinary
   terminology, not quality-data codes. Grade the replacement by what it needs: **minor**
-  if published value sets already cover the clinical data, **moderate** if new value sets
-  or a design decision are needed (see Grading Rules in `severity-and-scoring.md`).
+  if active published value sets already cover the clinical data or the spec determines
+  the codes of a new value set, **moderate** if a design decision about which data counts
+  is needed (see Grading Rules in `severity-and-scoring.md`).
 - **Direct-reference codes.** Note any code used on its own rather than through a value
   set.
 
@@ -43,11 +44,15 @@ data elements.
 
 **Additional checks:**
 
-- Map each data element to a specific US Quality Core 0.5.0 profile and element.
+- Map each data element to a specific US Quality Core 0.5.0 profile and element, in the
+  report's data element table. A direct mapping is not a finding (see Direct Mappings Are
+  Not Findings in `severity-and-scoring.md`).
 - Flag data elements with no suitable profile.
 - Flag data elements that need an extension.
 - Flag data elements that need a negation-rationale profile (e.g., "not done for medical
   reason").
+- Flag data elements where the choice between profiles changes which data counts.
+- Flag instrument or assessment results that need LOINC-coded observations.
 
 ## C3. CQL Expressibility
 

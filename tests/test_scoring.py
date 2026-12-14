@@ -126,6 +126,44 @@ class ScoringTests(unittest.TestCase):
                 self.assertEqual(result["workload"], load)
                 self.assertEqual(result["flags"], flags)
 
+    def test_adr_0014_worked_examples(self):
+        # ADR-0014 Worked Examples: the two runs of measure 052 on 2026-12-14, before and
+        # after its rules (a design decision makes terminology work moderate; direct
+        # mappings are not findings). Both runs end at 69 and stay in the same class.
+        first_run = dict(C3=dict(moderate=2, minor=1), C4=dict(moderate=1), C5=dict(major=1, moderate=2))
+        second_run = dict(C3=dict(moderate=3, minor=1), C4=dict(moderate=1), C5=dict(major=1, minor=2))
+        cases = [
+            # 052-C1-01 minor -> moderate (pre/post-bronchodilator decision); 052-C2-01 dropped
+            (
+                spread(C1=dict(minor=4, moderate=3), C2=dict(minor=1, moderate=1), **first_run),
+                spread(C1=dict(minor=3, moderate=4), C2=dict(moderate=1), **first_run),
+                (74, 70),
+                (76, 69),
+            ),
+            # Direct mappings 052-C2-02 and 052-C2-03 dropped
+            (
+                spread(C1=dict(moderate=4, minor=2), C2=dict(moderate=1, minor=2), **second_run),
+                spread(C1=dict(moderate=4, minor=2), C2=dict(moderate=1), **second_run),
+                (87, 68),
+                (81, 69),
+            ),
+        ]
+        for before, after, expected_before, expected_after in cases:
+            with self.subTest(before=expected_before):
+                b = calculate_scores(before, self.config)
+                a = calculate_scores(after, self.config)
+                self.assertEqual((b["workload"], b["overall"]), expected_before)
+                self.assertEqual((a["workload"], a["overall"]), expected_after)
+                self.assertEqual(a["band"], b["band"])
+
+    def test_criterion_with_no_findings_scores_100(self):
+        # ADR-0014: a direct mapping is not a finding, so C2 can have no findings at all.
+        result = calculate_scores(spread(C1=dict(moderate=1), C3=dict(minor=1)), self.config)
+        self.assertEqual(result["byCriterion"]["C2"], 100)
+        self.assertEqual(result["workload"], 11)
+        self.assertEqual(result["overall"], 78)  # 79 − 19 × 11/150 = 77.6
+        self.assertEqual(result["classSetBy"], ["052-C1-01"])
+
     def test_c5_never_changes_the_score(self):
         base = calculate_scores(findings(moderate=1), self.config)
         for c5 in (dict(trivial=3), dict(minor=2), dict(moderate=4), dict(major=2), dict(severe=1)):

@@ -13,7 +13,7 @@ into its folder. To revise an existing report, edit it in its folder
 
 Read first: `rubric/criteria.md`, `rubric/severity-and-scoring.md`,
 `rubric/report-format.md`, `rubric/report.schema.json`, and ADRs 0004, 0007, 0008,
-0011 and 0013.
+0011, 0013 and 0014.
 
 ## 1. Preflight (stop on any failure)
 
@@ -85,20 +85,29 @@ in the extract.
   - **Quality-data codes:** use the terminology file. For each quality-data code,
     record what clinical data an eCQM would need instead. Group related codes (for
     example all performance-met/not-met codes for one submission criteria) into **one
-    finding**. Grade the replacement **minor** if published value sets (VSAC, eCQM
-    release, or a published eCQM's value sets) already cover the clinical data, and
-    **moderate** if new value sets or a design decision are needed.
+    finding**. Grade the replacement **minor** if active published value sets (VSAC,
+    eCQM release, or a published eCQM's value sets) already cover the clinical data, or
+    if it needs a new value set whose codes the spec determines. Grade it **moderate**
+    if a design decision about which data counts is needed: the spec gives only
+    examples, leaves a parameter open, or names a concept that published value sets
+    define differently. A retired value set covers nothing, though it can seed a new
+    one. Check each value set's status with
+    `uv run python scripts/vsac.py valueset <oid>`.
   - **Value set coverage:** report which data elements already have an
     eCQM-release value set covering ≥ 80% of their codes (reuse), and which would need
     new value sets.
   - **System-agnostic matches:** a value-set match for a code isn't proof of the same
     code system (see the caveats in the terminology file).
 - **C2 Data model:** map every extract data element to a US Quality Core 0.5.0
-  profile and element, and record it in `dataElements`. Flag:
+  profile and element, and record it in `dataElements`. A direct mapping, including to
+  the general-purpose profile the QDM mapping names (such as Observation Clinical Result
+  or Simple Observation), is **not a finding**: give it status `mapped` and no
+  `findingIds`. Record a C2 finding only to flag:
   - missing profiles
   - extensions needed
   - negation rationale (medical/system reason exceptions map to US Quality Core
     negation profiles: check which ones exist)
+  - a choice between profiles that changes which data counts
   - instrument or assessment results that need LOINC-coded observations
 - **C3 CQL expressibility:** timing relationships, episode vs patient basis,
   multiple submission criteria, minimum thresholds, risk adjustment, patient-reported
@@ -129,6 +138,10 @@ text without a finding:
 
 For example, "no structured data for 'symptomatic'" is a C2 finding (no element captures
 it) or a C3 finding (it needs clinician judgement), not both: pick the root cause.
+
+A design decision is one issue too, recorded once under its owner: which codes count
+belongs to the C1 finding that replaces the quality-data code, which profile or source
+holds the data to C2, and timing, thresholds and how values are compared to C3.
 
 **Severity:** apply the definitions and the **Grading Rules** in
 `rubric/severity-and-scoring.md` exactly. Ask yourself: is it mechanical (trivial),
@@ -222,13 +235,16 @@ inputs and the rubric, and checks:
 - that no issue is split into several findings, charged under two criteria (see "One
   criterion owns each issue" in the brief), or missing (every quality-data code group,
   every data element, every criterion)
+- that no direct mapping is recorded as a finding, and that each design decision is
+  charged once, under its owner (ADR-0014)
 - that every `ecqm` or pattern citation is real and says what the finding claims, and
   that `verified` findings point at content that was actually checked
 
 - that every finding at the measure's highest C1–C4 severity is graded correctly. These
   set the measure's effort class (ADR-0013), so confirm or challenge each one explicitly.
   For a major finding, check that the three Grading Rules checks were run and recorded;
-  for a quality-data-code finding, check it is minor when published value sets cover it.
+  for a quality-data-code finding, check it is minor unless a design decision about which
+  data counts is needed, and that every value set it cites as cover is active in VSAC.
 - that no technical issue is filed under C5, and that every major or severe C5 finding
   is graded correctly (severe marks the measure as blocked)
 

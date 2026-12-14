@@ -43,7 +43,10 @@ that the reports follow them):
 - Severity follows rubric/severity-and-scoring.md, including its Grading Rules. Major
   only for "no home" (US Quality Core, cms-qmd patterns and any published eCQM all
   checked, and new data capture needed) or "changed meaning". Record the checks.
-- Replacing quality-data codes is minor when published value sets cover the data.
+- Replacing quality-data codes is minor when active published value sets cover the data
+  or the spec determines a new value set's codes; moderate only when a design decision
+  about which data counts is needed. Direct mappings go in dataElements, not findings
+  (ADR-0014).
 - If the measure has a CMS eCQM ID, fetch and read its published CQL (for example from
   the cqframework GitHub repositories) and cite it. Never claim "no pattern exists"
   from the skills alone.

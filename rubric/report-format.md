@@ -45,7 +45,8 @@ Two roll-up files cover all measures:
    these headings.
 
 5. **Data element mapping** — spec data element → US Quality Core profile and element →
-   code system / value set → status.
+   code system / value set → status. A direct mapping appears only here, with no finding
+   ([ADR-0014](../docs/adr/0014-design-decisions-and-direct-mappings.md)).
 6. **Items to verify** — every `unverified` finding, and every assumption about MADiE
    support.
 
