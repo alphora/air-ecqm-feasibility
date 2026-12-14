@@ -12,7 +12,7 @@
     "specYear": 2026,
     "targetProgramYear": 2027,
     "substantiveChangesInTargetYear": false,
-    "notes": "No substantive changes are flagged for 2027, no CMS eCQM ID exists, and this is a process measure with one submission criteria and one rate. M1227 and G8851/G8854/G8855 have no named code system in the spec; the terminology file infers HCPCS Level II by code match only. Page 5 of the spec is an image-only flow diagram, read during extraction."
+    "notes": "No substantive changes are flagged for 2027, no CMS eCQM ID exists, and this is a process measure with one submission criteria and one rate. M1227 and G8851/G8854/G8855 have no named code system in the spec; the terminology file infers HCPCS Level II by code match only. Page 5 of the spec is an image-only flow diagram, read during extraction. Re-checked under ADR-0014 on 2026-12-14: deleted direct-mapping findings 279-C2-01 and 279-C2-02; no quality-data-code finding changed severity (279-C1-03, 279-C1-04, 279-C1-05 stay moderate); moved the exception-reason and therapy-list decisions to their C1 owners. 279-C2-04 moderate -> minor in the main-session review: once the objective/self-report decision moved to 279-C1-04, nothing else in it needed a design decision."
   },
   "environment": {
     "usQualityCore": "0.5.0",
@@ -89,7 +89,7 @@
       "id": "279-C1-03",
       "criterion": "C1",
       "severity": "moderate",
-      "finding": "The denominator is gated by the quality-data code M1227 ('Evidence-based therapy was prescribed'). It is a reporting flag, in no VSAC value set (0 found), and it stands for a defined clinical class of therapy: positive airway pressure, oral appliances, positional therapy, hypoglossal nerve stimulation, or other devices with monitoring capabilities. An eCQM needs new value sets of device, procedure or service codes for each therapy type, which the spec does not provide. The code system is not named; VSAC matched it by code only (inferred HCPCS release code set).",
+      "finding": "The denominator is gated by the quality-data code M1227 ('Evidence-based therapy was prescribed'). It is a reporting flag, in no VSAC value set (0 found), and it stands for a defined clinical class of therapy: positive airway pressure, oral appliances, positional therapy, hypoglossal nerve stimulation, or other devices with monitoring capabilities. An eCQM needs new value sets of device, procedure or service codes for each therapy type. The spec names therapy classes but lists no codes, and 'other devices with monitoring capabilities' is open, so which therapies count is a design decision for the steward (moderate under ADR-0014). Which codes count is charged here only. The code system is not named; VSAC matched it by code only (inferred HCPCS release code set).",
       "evidence": [
         {
           "type": "spec",
@@ -114,7 +114,7 @@
       "id": "279-C1-04",
       "criterion": "C1",
       "severity": "moderate",
-      "finding": "Replace G8851 (performance met) and G8855 (performance not met) with a coded adherence-assessment observation. Both are quality-data codes with no VSAC value set (0 found). G8851 stands for the clinical fact that adherence to therapy was assessed in the year, and an eCQM needs a coded observation for it. VSAC searches show a split. Objective adherence has LOINC device-usage codes: 69988-4 (PAP device usage per 24 hours) and 69989-2 (PAP device usage, 1-month mean). Self-reported adherence has only general SNOMED CT concepts, such as 7058009 Noncompliance with treatment and 711033003 Reinforcement of adherence to treatment regimen, and no PAP-specific adherence concept, so it needs a design decision (use a general concept, use a LOINC question, or ask for a new code). G8855 is the residual (denominator, not met, no exception) and needs no code of its own. Group treated as one issue.",
+      "finding": "Replace G8851 (performance met) and G8855 (performance not met) with a coded adherence-assessment observation. Both are quality-data codes with no VSAC value set (0 found). G8851 stands for the clinical fact that adherence to therapy was assessed in the year, and an eCQM needs a coded observation for it. VSAC searches show a split. Objective adherence has LOINC device-usage codes: 69988-4 (PAP device usage per 24 hours) and 69989-2 (PAP device usage, 1-month mean). Self-reported adherence has only general SNOMED CT concepts, such as 7058009 Noncompliance with treatment and 711033003 Reinforcement of adherence to treatment regimen, and no PAP-specific adherence concept, so which codes count is a design decision (use a general concept, use a LOINC question, or ask for a new code). G8855 is the residual (denominator, not met, no exception) and needs no code of its own. No active published value set covers either part. Group treated as one issue; the choice of codes, including how objective and self-reported assessments are told apart, is charged here (moderate under ADR-0014).",
       "evidence": [
         {
           "type": "spec",
@@ -170,7 +170,7 @@
       "id": "279-C1-05",
       "criterion": "C1",
       "severity": "moderate",
-      "finding": "Replace G8854 with a defined set of exception-reason codes. G8854 stands for documented reasons for not objectively reporting adherence. The spec gives only open examples (life expectancy under 6 months, patient declines therapy, does not return for follow-up at least annually, cannot access or afford therapy, insurance will not cover therapy). G8854 is in no value set (0 found). The US Quality Core negation reason is bound extensibly to the Negation Reason value set (notDoneReason extension), so reasons outside that value set may still be used. The value set's member codes are not in the usqualitycore skill (its terminology page lists none), so whether it already contains these five reasons could not be confirmed.",
+      "finding": "Replace G8854 with a defined set of exception-reason codes. G8854 stands for documented reasons for not objectively reporting adherence. The spec gives only open examples (life expectancy under 6 months, patient declines therapy, does not return for follow-up at least annually, cannot access or afford therapy, insurance will not cover therapy). G8854 is in no value set (0 found). The US Quality Core negation reason is bound extensibly to the Negation Reason value set (notDoneReason extension), so reasons outside that value set may still be used. The value set's member codes are not in the usqualitycore skill (its terminology page lists none), so whether it already contains these five reasons could not be confirmed. Which reasons count is a design decision charged here: the examples include 'patients who decline therapy' although the denominator requires that therapy was prescribed, and several (limited life expectancy, no follow-up visit, insurance coverage) are patient circumstances rather than reasons an activity was not done.",
       "evidence": [
         {
           "type": "spec",
@@ -193,64 +193,14 @@
           "note": "Opened in this run: reasons 'preferably' from the Negation Reason Codes; no member list given"
         }
       ],
-      "recommendation": "Define an exception-reason value set (SNOMED CT) from the five example reasons, or check the published Negation Reason value set on the IG site for coverage. Ask the steward to close the open 'e.g.' list.",
+      "recommendation": "Define an exception-reason value set (SNOMED CT) from the five example reasons, or check the published Negation Reason value set on the IG site for coverage. Ask the steward to close the open 'e.g.' list and say whether 'declines therapy' belongs in the exception.",
       "confidence": "inferred"
-    },
-    {
-      "id": "279-C2-01",
-      "criterion": "C2",
-      "severity": "trivial",
-      "finding": "Diagnosis of OSA maps to US Quality Core Condition Problems and Health Concerns (code) and/or Condition Encounter Diagnosis (code); both profiles have the primary code path `code`. Which one(s) to union is a measure-intent choice (cms-qmd documents the three sources of 'diagnosis during an encounter'). Timing is in 279-C3-01.",
-      "evidence": [
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-problems-health-concerns",
-          "note": "Condition.code; primary code path code (modelinfo README)"
-        },
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-encounter-diagnosis",
-          "note": "Condition.code; primary code path code (modelinfo README)"
-        },
-        {
-          "type": "spec",
-          "ref": "Diagnosis for obstructive sleep apnea on date of encounter",
-          "page": 2
-        }
-      ],
-      "recommendation": "Retrieve both condition profiles, as in the cms-qmd 'Evidence of Diagnosis during an Encounter' pattern.",
-      "confidence": "verified"
-    },
-    {
-      "id": "279-C2-02",
-      "criterion": "C2",
-      "severity": "trivial",
-      "finding": "Visit codes map to US Quality Core Encounter (type), the profile's primary code path. Age maps to Patient.birthDate in US Quality Core Patient. Telehealth CPT codes 98000-98016 are CPT-coded Encounter.type like the others; telehealth-eligible per the spec, no extension needed.",
-      "evidence": [
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
-          "note": "Encounter.type is the primary code path (modelinfo README)"
-        },
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-patient",
-          "note": "Patient.birthDate"
-        },
-        {
-          "type": "spec",
-          "ref": "Patients aged >= 18 on date of encounter; Patient encounter during the performance period",
-          "page": 2
-        }
-      ],
-      "recommendation": "Use [USQualityCore.Encounter: type in value set] and Patient.ageInYearsAt for the age rule.",
-      "confidence": "verified"
     },
     {
       "id": "279-C2-03",
       "criterion": "C2",
       "severity": "moderate",
-      "finding": "'Evidence-based therapy prescribed' is several kinds of thing, so no single US Quality Core profile covers it. Patient-use devices (CPAP/PAP, oral appliances, other monitoring devices) map to DeviceRequest (code[x], intent order) with Device Not Requested for negation; an implanted hypoglossal nerve stimulator is a surgical service (ServiceRequest or Procedure); positional therapy may be only an instruction or a device with no order. The cms-qmd Devices pattern (CPAP examples) and Procedure ordered pattern cover the first two, so a known pattern exists, but the measure author must combine them in one 'prescribed' definition and decide whether non-order documentation counts.",
+      "finding": "'Evidence-based therapy prescribed' is several kinds of thing, so no single US Quality Core profile covers it. Patient-use devices (CPAP/PAP, oral appliances, other monitoring devices) map to DeviceRequest (code[x], intent order) with Device Not Requested for negation; an implanted hypoglossal nerve stimulator is a surgical service (ServiceRequest or Procedure); positional therapy may be only an instruction or a device with no order. The cms-qmd Devices pattern (CPAP examples) and Procedure ordered pattern cover the first two, so a known pattern exists, but the measure author must combine them in one 'prescribed' definition and decide whether non-order documentation counts (which therapies count is in 279-C1-03).",
       "evidence": [
         {
           "type": "profile",
@@ -273,14 +223,14 @@
           "page": 2
         }
       ],
-      "recommendation": "Model 'prescribed' as a union of DeviceRequest (PAP, oral appliance) and ServiceRequest or Procedure (HGNS, positional therapy), excluding TaskRejected requests; have the steward confirm the therapy list.",
+      "recommendation": "Model 'prescribed' as a union of DeviceRequest (PAP, oral appliance) and ServiceRequest or Procedure (HGNS, positional therapy), excluding TaskRejected requests; which therapies count is decided in 279-C1-03.",
       "confidence": "verified"
     },
     {
       "id": "279-C2-04",
       "criterion": "C2",
-      "severity": "moderate",
-      "finding": "The adherence assessment has no dedicated profile. The best fit is US Quality Core Simple Observation (or Observation Screening Assessment if a questionnaire is used), coded with the adherence-assessment code, effective date inside the period, and a value. The spec distinguishes objective informatics (a telemonitoring download) from self-report, and Observation.method exists in the profile but is only an example binding and not Must Support, so the source type would need a convention (method, category or two separate codes). Instrument or assessment results need coded observations (279-C1-04).",
+      "severity": "minor",
+      "finding": "The adherence assessment maps to US Quality Core Simple Observation (or Observation Screening Assessment if a questionnaire is used), coded with the adherence-assessment code from 279-C1-04, an effective date inside the period, and a value. It stays a C2 flag because the assessment result needs coded observations, but the work is routine: the design decision on how objective informatics and self-reported assessments are told apart is charged in 279-C1-04 (ADR-0014). Observation.method exists in the profile but is only an example binding and not Must Support, so the measure should not rely on it to carry the source type.",
       "evidence": [
         {
           "type": "profile",
@@ -298,14 +248,14 @@
           "page": 2
         }
       ],
-      "recommendation": "Use SimpleObservation with a coded assessment and a method or value that records objective vs self-reported. Document the convention in the measure.",
+      "recommendation": "Use SimpleObservation with the coded assessment from 279-C1-04, and tell objective and self-reported assessments apart by code (279-C1-04) rather than by Observation.method, which is not Must Support.",
       "confidence": "verified"
     },
     {
       "id": "279-C2-05",
       "criterion": "C2",
       "severity": "moderate",
-      "finding": "The denominator exception (G8854) needs negation of the adherence assessment with a reason. US Quality Core 0.5.0 has Observation Cancelled (reason via notDoneReason), but the cms-qmd Negation page says it is being removed in later versions because observations not performed are rarely stored as Observation resources, and points to ServiceNotRequested or TaskRejected instead. Those patterns need a request for the assessment, which OSA follow-up rarely has, so they fit only partly. The exception boundary also needs a decision: the example reasons include 'patients who decline therapy' although the denominator requires that therapy was prescribed, and several reasons (limited life expectancy, no follow-up visit, insurance coverage) are patient circumstances rather than reasons an activity was not done. The negation profiles are known, but the mapping needs a design decision.",
+      "finding": "The denominator exception (G8854) needs negation of the adherence assessment with a reason. US Quality Core 0.5.0 has Observation Cancelled (reason via notDoneReason), but the cms-qmd Negation page says it is being removed in later versions because observations not performed are rarely stored as Observation resources, and points to ServiceNotRequested or TaskRejected instead. Those patterns need a request for the assessment, which OSA follow-up rarely has, so they fit only partly. Which reasons count is charged in 279-C1-05. The negation profiles are known, but the mapping needs a design decision on which profile holds the exception.",
       "evidence": [
         {
           "type": "profile",
@@ -328,7 +278,7 @@
           "page": 2
         }
       ],
-      "recommendation": "Use the ServiceNotRequested or TaskRejected pattern for reasons that are real declinations, and capture other reasons (limited life expectancy, coverage) as conditions or coverage data usable with absence-of-evidence logic. Do not rely on Observation Cancelled. Ask the steward which reasons must be capturable and whether 'declines therapy' belongs in the exception.",
+      "recommendation": "Use the ServiceNotRequested or TaskRejected pattern for reasons that are real declinations, and capture other reasons (limited life expectancy, coverage) as conditions or coverage data usable with absence-of-evidence logic. Do not rely on Observation Cancelled.",
       "confidence": "verified"
     },
     {
@@ -475,7 +425,7 @@
       "id": "279-C5-03",
       "criterion": "C5",
       "severity": "trivial",
-      "finding": "The CQM reporting concepts do not carry over to an eCQM: the 'data completeness' rate (the Sample Calculations count performance met, exception and not met against the denominator), and the 'most advantageous quality data code' rule for patients submitted more than once. An eCQM reports one proportion, and data completeness has no eCQM equivalent. No 2027 substantive change is flagged (substantiveChanges2027 false) and this is not an inverse measure. The exception-boundary question is under 279-C2-05.",
+      "finding": "The CQM reporting concepts do not carry over to an eCQM: the 'data completeness' rate (the Sample Calculations count performance met, exception and not met against the denominator), and the 'most advantageous quality data code' rule for patients submitted more than once. An eCQM reports one proportion, and data completeness has no eCQM equivalent. No 2027 substantive change is flagged (substantiveChanges2027 false) and this is not an inverse measure. The exception-boundary question is under 279-C1-05.",
       "evidence": [
         {
           "type": "spec",
@@ -500,10 +450,7 @@
       "element": "Patient.birthDate",
       "codeSystems": [],
       "valueSets": [],
-      "status": "mapped",
-      "findingIds": [
-        "279-C2-02"
-      ]
+      "status": "mapped"
     },
     {
       "name": "Diagnosis for obstructive sleep apnea",
@@ -520,7 +467,6 @@
       "status": "mapped",
       "findingIds": [
         "279-C1-01",
-        "279-C2-01",
         "279-C3-01"
       ]
     },
@@ -539,7 +485,6 @@
       "status": "mapped",
       "findingIds": [
         "279-C1-02",
-        "279-C2-02",
         "279-C3-01"
       ]
     },
@@ -616,19 +561,18 @@
     "AASM permission for converting the measure and CPT licensing for the value sets (279-C5-02)."
   ],
   "scores": {
-    "overall": 69,
+    "overall": 70,
     "band": "Moderate feasibility",
     "classSetBy": [
       "279-C1-03",
       "279-C1-04",
       "279-C1-05",
       "279-C2-03",
-      "279-C2-04",
       "279-C2-05",
       "279-C3-02",
       "279-C3-03"
     ],
-    "workload": 79,
+    "workload": 72,
     "flags": [
       "279-C5-01",
       "279-C5-02"
@@ -636,7 +580,7 @@
     "blockedBy": [],
     "byCriterion": {
       "C1": 70,
-      "C2": 74,
+      "C2": 81,
       "C3": 78,
       "C4": 99,
       "C5": 69

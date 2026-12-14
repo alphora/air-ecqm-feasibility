@@ -11,7 +11,7 @@
     "specYear": 2026,
     "targetProgramYear": 2027,
     "substantiveChangesInTargetYear": false,
-    "notes": "No substantive changes are flagged for 2027, and the measure is not new in 2027. The spec names no steward; the measure list names Insignia Health (a Phreesia subsidiary). The spec produces two performance rates from three submission criteria (SC1 has no rate; it only sets the denominator and the minimum threshold for SC2 and SC3). Scoring type 'proportion' and basis 'patient' are inferred (not stated): the spec reports 'Percentage of patients' (pp. 1, 6, 8) and calls the measure 'patient-periodic' (pp. 1, 16). The p. 6 and p. 8 'average net 3 (or 6) point increase' wording and the CBE 2483 average-change basis (p. 9) may point to a continuous-variable measure; see 503-C4-03. The M-numbers have no code system in the spec; the terminology file infers HCPCS by code match only. PDF pages 10-15 (flow diagrams) are image-only; the extract checked them visually. Spec page 14 labels the SC3 denominator 'd2' where the text says d3 (label error, no logic impact)."
+    "notes": "No substantive changes are flagged for 2027, and the measure is not new in 2027. The spec names no steward; the measure list names Insignia Health (a Phreesia subsidiary). The spec produces two performance rates from three submission criteria (SC1 has no rate; it only sets the denominator and the minimum threshold for SC2 and SC3). Scoring type 'proportion' and basis 'patient' are inferred (not stated): the spec reports 'Percentage of patients' (pp. 1, 6, 8) and calls the measure 'patient-periodic' (pp. 1, 16). The p. 6 and p. 8 'average net 3 (or 6) point increase' wording and the CBE 2483 average-change basis (p. 9) may point to a continuous-variable measure; see 503-C4-03. The M-numbers have no code system in the spec; the terminology file infers HCPCS by code match only. PDF pages 10-15 (flow diagrams) are image-only; the extract checked them visually. Spec page 14 labels the SC3 denominator 'd2' where the text says d3 (label error, no logic impact). Re-checked under ADR-0014 on 2026-12-14: deleted 503-C2-04 (direct mappings only; the elements stay in the data element table as mapped); re-graded 503-C1-01 moderate to minor (no new terminology or design decision of its own; codes charged in 503-C1-05) and 503-C1-02 minor to moderate (the spec gives no list of reasons, so which reasons count is a design decision); 503-C1-03 stays minor (spec lists the codes). Scores not recalculated here."
   },
   "environment": {
     "usQualityCore": "0.5.0",
@@ -27,8 +27,8 @@
     {
       "id": "503-C1-01",
       "criterion": "C1",
-      "severity": "moderate",
-      "finding": "The six result codes for Submission Criteria 1, 2 and 3 are reporting codes, not clinical facts: M1345 (SC1 performance met, also reused as the SC2 and SC3 denominator test), M1344 (SC1 performance not met), M1347 and M1349 (SC2 met and not met, at least 3 points), M1348 and M1346 (SC3 met and not met, at least 6 points). None is in any value set. The terminology file matched all six to VSAC only as inferred HCPCS Level II release codes (match by code, no system named in the spec). An eCQM would use the underlying data instead: the baseline and follow-up PAM score observations, their dates, and a calculated score change (at least 3 and at least 6). 'Performance not met' would be the denominator members who are not in the numerator, not a separate code. M1344 is an SC1 code; SC1 has no submitted rate, so M1344 is needed only if SC1 is modelled as a scored group.",
+      "severity": "minor",
+      "finding": "The six result codes for Submission Criteria 1, 2 and 3 are reporting codes, not clinical facts: M1345 (SC1 performance met, also reused as the SC2 and SC3 denominator test), M1344 (SC1 performance not met), M1347 and M1349 (SC2 met and not met, at least 3 points), M1348 and M1346 (SC3 met and not met, at least 6 points). None is in any value set. The terminology file matched all six to VSAC only as inferred HCPCS Level II release codes (match by code, no system named in the spec). An eCQM would use the underlying data instead: the baseline and follow-up PAM score observations, their dates, and a calculated score change (at least 3 and at least 6). 'Performance not met' would be the denominator members who are not in the numerator, not a separate code. M1344 is an SC1 code; SC1 has no submitted rate, so M1344 is needed only if SC1 is modelled as a scored group. Graded minor: the replacement needs no value set or design decision of its own. It is logic over the PAM score observations, whose codes and forms are charged once in 503-C1-05, and the change test is charged in 503-C3-01.",
       "evidence": [
         {
           "type": "spec",
@@ -57,13 +57,14 @@
     {
       "id": "503-C1-02",
       "criterion": "C1",
-      "severity": "minor",
-      "finding": "The SC1 denominator-exception M1385 (documentation of patient reasons for not being seen for the second PAM survey) has no reason value set. The spec lists no reasons; its only example, 'less than four months between baseline and follow-up', is a timing condition, not a patient reason. A value set of patient reasons (or the US Quality Core negation reason value set) would be needed. M1385 is in no value set. M1343 (the other SC1 exception) is replaced by the level concept (503-C1-05) and the survey-quality flags (503-C2-02), so it is not charged here. SC2 and SC3 require SC1 performance met, and SC1 has no submitted rate, so these exceptions do not change either scored rate; they matter only if SC1 is modelled as a scored group.",
+      "severity": "moderate",
+      "finding": "The SC1 denominator-exception M1385 (documentation of patient reasons for not being seen for the second PAM survey) has no reason value set. The spec lists no reasons; its only example, 'less than four months between baseline and follow-up', is a timing condition, not a patient reason. Which patient reasons count is therefore a design decision for the steward, because the spec gives only an example (p. 4) and no list. The US Quality Core negation reason value set could be a starting point (not checked in VSAC in this re-check), or a new reason value set would be authored once the steward decides. M1385 is in no value set, so no active published value set covers it. M1343 (the other SC1 exception) is replaced by the level concept (503-C1-05) and the survey-quality flags (503-C2-02), so it is not charged here. SC2 and SC3 require SC1 performance met, and SC1 has no submitted rate, so these exceptions do not change either scored rate; they matter only if SC1 is modelled as a scored group.",
       "evidence": [
         {
           "type": "spec",
           "ref": "Denominator exceptions M1343 and M1385, with definitions of Level 4, straight-line and excessive missing responses",
-          "page": 4
+          "page": 4,
+          "note": "The only example of a reason is a timing condition ('e.g., less than four months'); no list of reasons"
         },
         {
           "type": "code",
@@ -78,7 +79,7 @@
       "id": "503-C1-03",
       "criterion": "C1",
       "severity": "minor",
-      "finding": "The six denominator-exclusion M-codes are reporting codes with clinical equivalents. M1384 (died during the performance period) needs no code, only Patient.deceased[x] as a dateTime (503-C2-04). M1474 (dementia, 81 ICD-10-CM codes), M1475 (Huntington's disease, G10), M1476 (cognitive impairment or Alzheimer's disease, 16 ICD-10-CM codes), M1477 (delirium, F05) and M1478 (psychoactive substance abuse, 22 ICD-10-CM codes) each have a reference ICD-10-CM list in the spec, so five diagnosis value sets can be authored. All 120 ICD-10-CM codes are in VSAC. Counting only the ICD codes (the M-code itself is in no value set), eCQM-release value sets cover them as follows: dementia 81 of 81 in MentalBehavioralAndNeurodevelopmentalDisorders (a broad comorbidity grouping, so a poor fit for intent); Huntington's G10 in AdvancedIllness (release) and in non-release HuntingtonSDisease; cognitive impairment 12 of 16 (75%) in AdvancedIllness, below the 80% threshold, with I67.850 in no release value set; delirium F05 in the release Delirium set; psychoactive substance abuse 21 of 22 (95%) in the same broad grouping, with F19.23 in no release value set. Reuse is therefore partial and by membership only, not by clinical intent. The spec also says the reference codes are examples ('other codes that meet the intent may also be used'), so the value sets are a design choice.",
+      "finding": "The six denominator-exclusion M-codes are reporting codes with clinical equivalents. M1384 (died during the performance period) needs no code, only Patient.deceased[x] as a dateTime (see the data element table). M1474 (dementia, 81 ICD-10-CM codes), M1475 (Huntington's disease, G10), M1476 (cognitive impairment or Alzheimer's disease, 16 ICD-10-CM codes), M1477 (delirium, F05) and M1478 (psychoactive substance abuse, 22 ICD-10-CM codes) each have a reference ICD-10-CM list in the spec, so five diagnosis value sets can be authored. All 120 ICD-10-CM codes are in VSAC. Counting only the ICD codes (the M-code itself is in no value set), eCQM-release value sets cover them as follows: dementia 81 of 81 in MentalBehavioralAndNeurodevelopmentalDisorders (a broad comorbidity grouping, so a poor fit for intent); Huntington's G10 in AdvancedIllness (release) and in non-release HuntingtonSDisease; cognitive impairment 12 of 16 (75%) in AdvancedIllness, below the 80% threshold, with I67.850 in no release value set; delirium F05 in the release Delirium set; psychoactive substance abuse 21 of 22 (95%) in the same broad grouping, with F19.23 in no release value set. Reuse is therefore partial and by membership only, not by clinical intent. The spec lists the codes for each concept, so each value set is authored from the spec's lists; its allowance for other codes that 'meet the intent' does not make which codes count a design decision. All four value sets cited here were checked in VSAC and are active, so they can seed the new sets. Graded minor: the replacement needs new value sets whose codes the spec determines.",
       "evidence": [
         {
           "type": "spec",
@@ -94,22 +95,22 @@
         {
           "type": "value-set",
           "ref": "2.16.840.1.113883.3.464.1003.105.12.1203",
-          "note": "MentalBehavioralAndNeurodevelopmentalDisorders (eCQM release): 81 of 81 dementia ICD codes and 21 of 22 substance-abuse ICD codes; broad grouping"
+          "note": "MentalBehavioralAndNeurodevelopmentalDisorders (eCQM release): 81 of 81 dementia ICD codes and 21 of 22 substance-abuse ICD codes; broad grouping; active in VSAC"
         },
         {
           "type": "value-set",
           "ref": "2.16.840.1.113883.3.464.1003.110.12.1082",
-          "note": "AdvancedIllness (eCQM release): 12 of 16 cognitive-impairment ICD codes (75%); includes G10"
+          "note": "AdvancedIllness (eCQM release): 12 of 16 cognitive-impairment ICD codes (75%); includes G10; active in VSAC"
         },
         {
           "type": "value-set",
           "ref": "2.16.840.1.113762.1.4.1248.165",
-          "note": "Delirium (eCQM release): covers F05"
+          "note": "Delirium (eCQM release): covers F05; active in VSAC"
         },
         {
           "type": "value-set",
           "ref": "2.16.840.1.114222.4.11.7356",
-          "note": "DiagnosisICD10CM (not in release): 16 of 16 cognitive-impairment ICD codes, 22 of 22 substance-abuse ICD codes"
+          "note": "DiagnosisICD10CM (not in release): 16 of 16 cognitive-impairment ICD codes, 22 of 22 substance-abuse ICD codes; active in VSAC"
         }
       ],
       "recommendation": "Author five measure-specific ICD-10-CM value sets from the spec's reference lists (or adopt existing non-release sets that match intent) and confirm the lists with the steward. Death needs no value set.",
@@ -178,7 +179,7 @@
           "page": 4
         }
       ],
-      "recommendation": "Use Observation Screening Assessment with a coded PAM concept and a numeric value for each score; agree with the steward how the form variant (PAM-10 or PAM-13) is recorded.",
+      "recommendation": "Use Observation Screening Assessment with a coded PAM concept and a numeric value for each score; which PAM forms and codes count is decided under 503-C1-05.",
       "confidence": "verified"
     },
     {
@@ -229,37 +230,6 @@
         }
       ],
       "recommendation": "Pick one negation pattern with the measure team. If the survey is never ordered, Observation Cancelled with a not-done reason is the simpler fit. Use absence of the follow-up Observation as the default and only record a reason where the measure needs the exception.",
-      "confidence": "verified"
-    },
-    {
-      "id": "503-C2-04",
-      "criterion": "C2",
-      "severity": "minor",
-      "finding": "The remaining data elements map directly with no extension. Patient age maps to Patient.birthDate (USCDI+Q). Death during the performance period maps to Patient.deceased[x]; the period test needs the dateTime form, so a plain boolean is not enough. Qualifying encounters, including telehealth, map to the US Quality Core Encounter (Encounter.type, primary code path, USCDI+Q; Encounter.period; Encounter.class for virtual visits). The five exclusion diagnoses map to Condition Problems and Health Concerns and Condition Encounter Diagnosis (Condition.code, onset[x], recordedDate), which have to be combined in CQL. The reporting M-codes, the percentage thresholds (25%, 50 patients) and the calculated change score have no resource element; they are calculated, see C3.",
-      "evidence": [
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-patient",
-          "note": "Opened: Patient.birthDate and Patient.deceased[x] (boolean, dateTime), both USCDI+Q"
-        },
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
-          "note": "Opened: Encounter.type 1..* USCDI+Q (extensible), Encounter.period USCDI+Q, Encounter.class 1..1"
-        },
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-problems-health-concerns",
-          "note": "Opened: Condition.code 1..1 USCDI+Q; the Encounter Diagnosis profile has the same code element"
-        },
-        {
-          "type": "spec",
-          "ref": "Patient age 14 or older on date of encounter; telehealth allowed; death during performance period",
-          "page": 2,
-          "note": "Death and exclusions on page 3"
-        }
-      ],
-      "recommendation": "Map as stated. Retrieve with qualified US Quality Core types and union the two Condition profiles.",
       "confidence": "verified"
     },
     {
@@ -625,7 +595,6 @@
       "status": "mapped",
       "findingIds": [
         "503-C1-04",
-        "503-C2-04",
         "503-C3-04"
       ]
     },
@@ -640,8 +609,7 @@
       "valueSets": [],
       "status": "mapped",
       "findingIds": [
-        "503-C1-04",
-        "503-C2-04"
+        "503-C1-04"
       ]
     },
     {
@@ -653,7 +621,6 @@
       "valueSets": [],
       "status": "mapped",
       "findingIds": [
-        "503-C2-04",
         "503-C3-04"
       ]
     },
@@ -666,8 +633,7 @@
       "valueSets": [],
       "status": "mapped",
       "findingIds": [
-        "503-C1-03",
-        "503-C2-04"
+        "503-C1-03"
       ]
     },
     {
@@ -684,7 +650,6 @@
       "status": "mapped",
       "findingIds": [
         "503-C1-03",
-        "503-C2-04",
         "503-C3-03"
       ]
     },
@@ -702,7 +667,6 @@
       "status": "mapped",
       "findingIds": [
         "503-C1-03",
-        "503-C2-04",
         "503-C3-03"
       ]
     },
@@ -720,7 +684,6 @@
       "status": "mapped",
       "findingIds": [
         "503-C1-03",
-        "503-C2-04",
         "503-C3-03"
       ]
     },
@@ -738,7 +701,6 @@
       "status": "mapped",
       "findingIds": [
         "503-C1-03",
-        "503-C2-04",
         "503-C3-03"
       ]
     },
@@ -756,7 +718,6 @@
       "status": "mapped",
       "findingIds": [
         "503-C1-03",
-        "503-C2-04",
         "503-C3-03"
       ]
     },
@@ -782,17 +743,17 @@
     "Page 14 of the spec labels the SC3 denominator 'd2' while the text uses d3; treated as a label error with no logic impact."
   ],
   "scores": {
-    "overall": 69,
+    "overall": 70,
     "band": "Moderate feasibility",
     "classSetBy": [
-      "503-C1-01",
+      "503-C1-02",
       "503-C1-05",
       "503-C2-01",
       "503-C3-01",
       "503-C3-02",
       "503-C4-01"
     ],
-    "workload": 78,
+    "workload": 75,
     "flags": [
       "503-C5-01",
       "503-C5-02"
@@ -800,7 +761,7 @@
     "blockedBy": [],
     "byCriterion": {
       "C1": 75,
-      "C2": 83,
+      "C2": 86,
       "C3": 78,
       "C4": 86,
       "C5": 69

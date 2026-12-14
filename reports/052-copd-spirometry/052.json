@@ -12,471 +12,354 @@
     "specYear": 2026,
     "targetProgramYear": 2027,
     "substantiveChangesInTargetYear": false,
-    "notes": "No substantive changes are flagged for 2027. Measure has two submission criteria (two proportion rates, simple average). The M-series and G-series codes have no named code system in the spec; the terminology file infers HCPCS by code match only. The extract resolved a markdown/PDF discrepancy on page 3 in favour of the PDF (M1215, M1213 and M1217 are denominator exceptions, only M1216 is performance not met)."
+    "notes": "No CMS eCQM ID (cmsEcqmId is null), so check 3 of the major-grading checks (published eCQM logic) could not be run. No published eCQM was opened in this run, so no eCQM is cited as precedent. Spec pages 7 to 10 are image-only flow diagrams whose codes already appear in the text. Re-checked under ADR-0014 on 2026-12-14: deleted 052-C2-02 and 052-C2-03 (direct mappings to Observation Clinical Result and Simple Observation, now only in the data element table); the quality-data-code findings 052-C1-01 to 052-C1-05 were re-graded and keep their severities (moderate, moderate, moderate, moderate, minor)."
   },
   "environment": {
     "usQualityCore": "0.5.0",
     "madie": "4.2.3",
     "vsacAvailable": true,
     "aiModel": "claude-sonnet-5-5",
-    "runDate": "2026-12-10",
+    "runDate": "2026-12-14",
     "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
   },
   "status": "assessed",
-  "summary": "This measure asks whether adults with COPD have a spirometry result showing airflow obstruction, and whether symptomatic patients with that result were prescribed a long-acting inhaled bronchodilator. The diagnosis, visit, age and medication data all fit US Quality Core, and MADiE supports more than one population group, so the two rates can be set up as two groups; how a combined rate is produced has not been confirmed. Most of the measure's logic is written with reporting-only codes (M- and G-codes), so each one has to be replaced by real clinical data: a coded spirometry result, a list of symptoms and defined reasons for not testing or not prescribing. The two biggest practical issues are defining who counts as 'symptomatic' and getting structured spirometry results into the EHR.",
+  "summary": "Measure 052 has two parts, each reported as its own rate: whether COPD patients have spirometry showing airflow obstruction, and whether symptomatic COPD patients were prescribed a long-acting inhaled bronchodilator. Every part has a home in US Quality Core (diagnosis, encounter, spirometry result, symptom, medication order and negation profiles), and the measure fits MADiE as two proportion groups with denominator exceptions, so nothing blocks conversion. The work is moderate: twelve quality-reporting codes (M-codes and G-codes) must be replaced with clinical data and several new value sets written (long-acting bronchodilator drugs, COPD diagnosis, symptoms, exception reasons) and a decision on which spirometry results count. The hardest logic questions are how far back spirometry may be looked up, what counts as 'symptomatic', and how an existing prescription counts as 'prescribed'. A concern outside the technical score is that spirometry results are often held as scanned reports rather than structured values, and the 'reviewed' wording is a clinician attestation an eCQM cannot test.",
   "findings": [
     {
       "id": "052-C1-01",
       "criterion": "C1",
-      "severity": "minor",
-      "finding": "The 13 COPD ICD-10-CM codes (J41.0-J41.8, J42, J43.0-J43.9, J44.0, J44.1, J44.89, J44.9) are all in VSAC and the code system is available. Existing VSAC value sets Conditions_COPD (2.16.840.1.113762.1.4.1078.161) and Conditions_COPDI10 (2.16.840.1.113762.1.4.1078.159) cover all 13 codes, and COPD (2.16.840.1.113762.1.4.1200.228) covers 12 of 13, but none of these is in the newest eCQM release library. The best eCQM-release coverage is only 38%, from comorbidity or advanced-illness value sets built for other purposes. A new eCQM-release COPD diagnosis value set is needed (or an existing non-release one has to be adopted).",
+      "severity": "moderate",
+      "finding": "Submission Criteria 1 numerator and denominator rely on quality-data codes that report spirometry results instead of recording them: M1214 (performance met: obstruction documented and reviewed), M1216 (performance not met), M1213 (exception: no prior obstruction and present spirometry >= 70%), and G8924 (spirometry FEV1/FVC < 70% documented, used in the Submission Criteria 2 denominator). An eCQM needs the underlying clinical data instead: an FEV1/FVC spirometry result (LOINC-coded Observation with a ratio value). None of the four codes is in an eCQM-release value set, and the only VSAC value set holding G8924 (FEV1FVC70FEV160AndCOPDSymptoms, 1182.31) is retired and lists the G-code itself. Published terminology does exist: the active VSAC value set ForcedExpiratoryVolumeInOneSecondFEV1ForcedVitalCapacityFVCMeasurement (2.16.840.1.113762.1.4.1219.124, steward CMS Documentation Requirement Lookup Service, version 20220315, not in the eCQM release) has 4 codes: 19926-5 FEV1/FVC, 20153-3 FEV1/FEV total, 69970-2 FEV1/FVC --post bronchodilation and 69984-3 FEV1/FVC percent change. (The retired Change Healthcare LOINC sets FEV1FVCTestsLOINC 1182.37 and FEV1FVCTests 1182.39 are also not usable.) This is moderate because of the design decision on which observations count, not because a value set must be authored: 69984-3 (percent change) and 20153-3 (FEV1/FEV total) are not the FEV1/FVC ratio the spec compares with 70%; the spec does not say pre- or post-bronchodilator; and the steward must say whether a ratio derived from separate FEV1 and FVC results counts. M1213 needs no code of its own: it is an FEV1/FVC >= 70% result plus logic (see 052-C3-01). Missing-result ('not performed') cases need no code: they are absence of a qualifying result (performance not met). Unit handling when comparing the value is in 052-C3-04.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Diagnosis for COPD (ICD-10-CM) in Denominator Criteria 1 and 2",
+          "ref": "Submission Criteria 1 numerator: Performance Met M1214; Numerator Note with the five-year look-back for the M1213 exception",
           "page": 2
         },
         {
+          "type": "spec",
+          "ref": "Numerator options M1213 and M1216; Denominator Criteria 2 (G8924)",
+          "page": 3
+        },
+        {
           "type": "code",
-          "ref": "ICD-10-CM J41.0, J41.1, J41.8, J42, J43.0, J43.1, J43.2, J43.8, J43.9, J44.0, J44.1, J44.89, J44.9",
-          "note": "All 13 present in VSAC ICD-10-CM (version 2027)"
+          "ref": "M1214, M1216, M1213 (codeSystem not named in spec)",
+          "note": "Terminology file: all present in the VSAC code system but in 0 value sets"
+        },
+        {
+          "type": "code",
+          "ref": "G8924",
+          "note": "Terminology file: in 1 value set, FEV1FVC70FEV160AndCOPDSymptoms (retired); 0 in the eCQM release"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113762.1.4.1078.161",
-          "note": "Conditions_COPD: 13 of 13 codes, not in the eCQM release"
+          "ref": "2.16.840.1.113762.1.4.1182.31",
+          "note": "FEV1FVC70FEV160AndCOPDSymptoms: retired (checked with vsac.py valueset); contained only the quality-reporting G-code"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113762.1.4.1078.159",
-          "note": "Conditions_COPDI10: 13 of 13 codes, not in the eCQM release"
+          "ref": "2.16.840.1.113762.1.4.1219.124",
+          "note": "ForcedExpiratoryVolumeInOneSecondFEV1ForcedVitalCapacityFVCMeasurement: active, version 20220315, not in the eCQM release; expansion 19926-5, 20153-3, 69970-2, 69984-3 (vsac.py valueset and expand)"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113762.1.4.1200.228",
-          "note": "COPD: 12 of 13 codes, not in the eCQM release"
+          "ref": "2.16.840.1.113762.1.4.1182.37, 2.16.840.1.113762.1.4.1182.39",
+          "note": "FEV1FVCTestsLOINC and FEV1FVCTests: retired (checked with vsac.py valueset)"
         }
       ],
-      "recommendation": "Author a COPD diagnosis value set for the eCQM release from the 13 codes (or adopt Conditions_COPD). Direct-reference codes are not used here.",
+      "recommendation": "Start from value set 1219.124 and agree with the steward which of its codes count (19926-5 and 69970-2 are ratios; 20153-3 and 69984-3 are not the 70% ratio), whether pre-bronchodilator, post-bronchodilator or either counts, and whether a ratio derived from FEV1 and FVC results counts.",
       "confidence": "verified"
     },
     {
       "id": "052-C1-02",
       "criterion": "C1",
-      "severity": "minor",
-      "finding": "The 10 CPT encounter codes (99202-99205, 99212-99215, 99424, 99426) are in VSAC. The eCQM-release value set EncounterToDocumentMedications covers 9 of 10 (90%, above the 80% reuse threshold) but lacks 99426, and it is built for a different measure purpose. Office-visit value sets in the release do not include the principal care management codes 99424 and 99426. A measure-specific encounter value set will probably be needed.",
+      "severity": "moderate",
+      "finding": "The four denominator-exception codes carry clinical reasons as quality-data codes: M1215 (medical reason for not documenting and reviewing spirometry, for example dementia or tracheostomy), M1217 (system reason, for example spirometry equipment unavailable), G9696 (medical reason for not prescribing a long-acting bronchodilator, for example intolerance or history of side effects) and G9698 (system reason, for example cost or lack of insurance). An eCQM would record the reason as coded clinical data in a negation profile. The reasons the spec gives are open-ended examples, so new value sets (or use of the US Quality Core negation reason value set) and a design decision about which reasons count are needed. The only VSAC value sets that list the G-codes (MedicalReasonsForNotPrescribingLABronchodilator 1182.33 and SystemReasonsForNotPrescribingLABronchodilator 1182.35) are retired Change Healthcare sets, and none exists for M1215 or M1217; none is in the eCQM release. Where the negation profile sits is covered by 052-C2-01.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Patient encounter during the performance period (CPT)",
-          "page": 2
+          "ref": "Denominator exceptions M1215, M1217 (Criteria 1) and G9696, G9698 (Criteria 2)",
+          "page": 3
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator exceptions G9696, G9698",
+          "page": 4
         },
         {
           "type": "code",
-          "ref": "CPT 99202, 99203, 99204, 99205, 99212, 99213, 99214, 99215, 99424, 99426"
+          "ref": "M1215, M1217",
+          "note": "Terminology file: 0 value sets"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113883.3.600.1.1834",
-          "note": "EncounterToDocumentMedications: 9 of 10 codes, in the eCQM release; 99426 missing"
+          "ref": "2.16.840.1.113762.1.4.1182.33",
+          "note": "MedicalReasonsForNotPrescribingLABronchodilator: retired (checked with vsac.py valueset); contained G9696 only, not in the eCQM release"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1182.35",
+          "note": "SystemReasonsForNotPrescribingLABronchodilator: retired (checked with vsac.py valueset); contained G9698 only, not in the eCQM release"
         }
       ],
-      "recommendation": "Reuse or extend an eCQM-release encounter value set, or author a new one from the 10 CPT codes. Note CPT licensing on the value set.",
+      "recommendation": "Define reason value sets (dementia, tracheostomy, drug intolerance or adverse-effect history for medical reasons; equipment, cost and coverage for system reasons) or agree with the steward that US Quality Core negation reason codes suffice.",
       "confidence": "verified"
     },
     {
       "id": "052-C1-03",
       "criterion": "C1",
       "severity": "moderate",
-      "finding": "The spirometry quality-data codes M1214 (Criteria 1 performance met), M1216 (performance not met), M1213 (exception: no spirometry history and present spirometry >= 70%) and G8924 (Criteria 2 denominator: spirometry results documented, FEV1/FVC < 70%) are reporting codes, not clinical facts. M1214, M1216 and M1213 are in no value set; G8924 matches only a VSAC value set whose only member is the code itself. An eCQM needs the underlying clinical data instead: a spirometry Observation (LOINC-coded FEV1/FVC ratio, value compared with 70%), the absence of one, or a most recent result >= 70%. The spec gives no clinical codes for spirometry, so a new LOINC value set has to be chosen and defined. The M-codes have no code system named in the spec; VSAC matched them by code only (inferred HCPCS release code set).",
+      "finding": "Submission Criteria 2 numerator codes G9695 (long-acting inhaled bronchodilator prescribed) and G9699 (not prescribed, reason not otherwise specified) must be replaced by a medication order for a drug in a long-acting inhaled bronchodilator value set (RxNorm). The spec lists no drugs. VSAC was checked in this run (valuesets-for-code on RxNorm 69120 tiotropium, 36117 salmeterol, 1162108 and 1114326): no long-acting bronchodilator value set is in the eCQM release ecqm-update-2026-05-14. The relevant VSAC sets are retired: LongActingInhaledBronchodilators 1182.60 (Change Healthcare, 263 codes, includes ICS-only products), LongActingBetaAgonistsLABA 1078.71, LongActingMuscarinicAntagonistsLAMA 1078.146 and LAMA_LABACombination1Inhaler 1078.697, and the G-code sets LongActingBronchodilatorPrescribed 1182.32 and LABronchodilatorNotPrescribedReasonNotSpecified 1182.36 are retired too. Medications_COPD 1078.168 is active but broad (it includes prednisolone, antibiotics, albuterol, theophylline and roflumilast), so it can't be used as is. A new RxNorm value set and a decision on which drug classes count (LABA, LAMA, LABA/LAMA and whether ICS/LABA combinations count) are therefore needed. G9699 needs no replacement code: it is simply no qualifying order and no exception reason.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Numerator Options: M1214, M1216, M1213",
-          "page": 2
+          "ref": "Submission Criteria 2 numerator options G9695, G9696, G9698, G9699",
+          "page": 4
         },
         {
           "type": "spec",
-          "ref": "Numerator Options (continued): M1213, M1216",
-          "page": 3
-        },
-        {
-          "type": "spec",
-          "ref": "Denominator Criteria 2: Spirometry results documented (FEV1/FVC < 70%): G8924",
+          "ref": "Definition: Prescribed",
           "page": 3
         },
         {
           "type": "code",
-          "ref": "M1214",
-          "note": "Spirometry results with confirmed airflow obstruction documented and reviewed; 0 value sets"
-        },
-        {
-          "type": "code",
-          "ref": "M1216",
-          "note": "No spirometry results ... documented; 0 value sets"
-        },
-        {
-          "type": "code",
-          "ref": "M1213",
-          "note": "No history of spirometry ... present spirometry >= 70%; 0 value sets"
-        },
-        {
-          "type": "code",
-          "ref": "G8924",
-          "note": "1 value set, whose only member is the code"
+          "ref": "G9695",
+          "note": "Terminology file: only in LongActingBronchodilatorPrescribed (retired)"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113762.1.4.1182.31",
-          "note": "FEV1FVC70FEV160AndCOPDSymptoms: only member is the quality-data code G8924"
+          "ref": "2.16.840.1.113762.1.4.1182.32",
+          "note": "LongActingBronchodilatorPrescribed: retired (checked with vsac.py valueset); held the G-code only"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1182.36",
+          "note": "LABronchodilatorNotPrescribedReasonNotSpecified: retired (checked); held G9699 only"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1182.60",
+          "note": "LongActingInhaledBronchodilators: retired, 263 codes including ICS-only products (VSAC valuesets-for-code on RxNorm 69120, 36117, 1162108, 1114326 in this run)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1078.71, 2.16.840.1.113762.1.4.1078.146, 2.16.840.1.113762.1.4.1078.697",
+          "note": "LongActingBetaAgonistsLABA, LongActingMuscarinicAntagonistsLAMA, LAMA_LABACombination1Inhaler: all retired (1078.71, .146 and .697 checked with vsac.py valueset)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1078.168",
+          "note": "Medications_COPD: active but broad (prednisolone, antibiotics, albuterol, theophylline, roflumilast)"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-medicationrequest MedicationRequest.medication[x]",
+          "note": "Extensible binding to the RxNorm MedicationClinicalDrug value set 2.16.840.1.113762.1.4.1010.4"
         }
       ],
-      "recommendation": "Replace with logic on a spirometry (FEV1/FVC) Observation and its value; define a LOINC value set for the FEV1/FVC ratio. Performance not met is the residual population.",
+      "recommendation": "Build an RxNorm long-acting inhaled bronchodilator value set with the steward (spec gives no drug list); the retired LABA, LAMA and LAMA/LABA sets are a starting point for the code lists.",
       "confidence": "verified"
     },
     {
       "id": "052-C1-04",
       "criterion": "C1",
       "severity": "moderate",
-      "finding": "The exception codes M1215 and M1217 (spirometry not documented, medical or system reason) and G9696 and G9698 (long-acting bronchodilator not prescribed, medical or system reason) are quality-data codes with no clinical code or value set. The reasons are given only as open examples (dementia, tracheostomy, equipment unavailable, intolerance or side effects, cost or lack of insurance). The only VSAC value sets that match are ones whose only member is the G-code itself. An eCQM needs a defined set of reason codes (for example SNOMED CT) in new value sets or the US Quality Core negation reason value set.",
+      "finding": "M1218 ('patient has COPD symptoms, e.g. dyspnea, cough/sputum, wheezing') is a quality-data code that stands in for a clinical assessment. The terminology file finds it in 0 value sets, and no COPD-symptoms value set was found. The spec gives only examples, so the steward must decide which symptoms count. Active per-symptom VSAC sets exist that can be combined or used as a base (all steward Council of State and Territorial Epidemiologists, checked with vsac.py valueset in this run): DyspneaSNOMED 2.16.840.1.113762.1.4.1146.867, CoughSNOMED 2.16.840.1.113762.1.4.1146.91 and WheezingSNOMED 2.16.840.1.113762.1.4.1146.1314; none covers sputum production and none is in the eCQM release. A new composite COPD-symptom value set and the decision on which symptoms count are needed. Where the symptom is recorded is in the data element table, and the logic is 052-C3-02.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Denominator Exception: M1215, M1217",
+          "ref": "Denominator Criteria 2: Patient has COPD symptoms (M1218)",
           "page": 3
         },
         {
-          "type": "spec",
-          "ref": "Denominator Exception: G9696, G9698",
-          "page": 4
-        },
-        {
           "type": "code",
-          "ref": "M1215"
-        },
-        {
-          "type": "code",
-          "ref": "M1217"
-        },
-        {
-          "type": "code",
-          "ref": "G9696"
-        },
-        {
-          "type": "code",
-          "ref": "G9698"
+          "ref": "M1218",
+          "note": "Terminology file: in the VSAC code system, 0 value sets"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113762.1.4.1182.33",
-          "note": "MedicalReasonsForNotPrescribingLABronchodilator: only member is the G-code, not clinical codes"
+          "ref": "2.16.840.1.113762.1.4.1146.867",
+          "note": "DyspneaSNOMED: active, version 20230124 (vsac.py valueset)"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113762.1.4.1182.35",
-          "note": "SystemReasonsForNotPrescribingLABronchodilator: only member is the G-code"
+          "ref": "2.16.840.1.113762.1.4.1146.91",
+          "note": "CoughSNOMED: active, version 20250620 (vsac.py valueset)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1146.1314",
+          "note": "WheezingSNOMED: active, version 20240619 (vsac.py valueset)"
         }
       ],
-      "recommendation": "Work with the steward to list the qualifying medical and system reasons as clinical codes and build value sets (or bind to the negation reason value set). Both reason types lead to the same exception, so they need not be told apart in logic.",
+      "recommendation": "Author a composite COPD-symptom value set with the steward, starting from the per-symptom SNOMED sets and adding sputum production.",
+      "confidence": "verified"
+    },
+    {
+      "id": "052-C1-05",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "M1426 ('encounters conducted via telehealth', used as an exclusion in both denominators) is a quality-data code with no VSAC value set. The clinical data is the encounter's class: US Quality Core logic filters virtual encounters with Encounter.class ~ the ActCode 'VR' (USQualityCoreCommon defines code 'virtual'), so published terminology covers it. If a site records telehealth only in a CPT modifier or place of service on claims, it won't be in Encounter.class.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "WITHOUT Encounters conducted via telehealth: M1426; 'NOT TELEHEALTH ELIGIBLE'",
+          "page": 2
+        },
+        {
+          "type": "code",
+          "ref": "M1426",
+          "note": "Terminology file: in the VSAC code system, 0 value sets"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_encounters.md, 'Encounters by class'",
+          "note": "Opened: [USQualityCore.Encounter: class ~ USQualityCoreCommon.\"virtual\"] (pattern, not a CMS measure id)"
+        }
+      ],
+      "recommendation": "Exclude encounters whose class is virtual (VR); no new value set needed.",
       "confidence": "verified"
     },
     {
       "id": "052-C1-06",
       "criterion": "C1",
       "severity": "minor",
-      "finding": "The telehealth exclusion is carried by quality-data code M1426 (encounters conducted via telehealth). It is not in any value set. In an eCQM, telehealth would be identified from the encounter itself (Encounter.class), not from a code reported by the clinician.",
+      "finding": "Value set coverage for the data elements with ordinary codes. Encounter (10 CPT codes): EncounterToDocumentMedications (2.16.840.1.113883.3.600.1.1834) in the eCQM release covers 9 of 10 (90%, reuse); only 99426 is missing, and the 99424/99426 principal care management codes are in few or no eCQM value sets, so a small measure-specific value set is the cleaner choice. COPD diagnosis (13 ICD-10-CM codes): the best eCQM-release value set covers only 38% (5 of 13, ComorbidConditionsForRespiratoryConditions). The VSAC sets that matched all 13 codes, Conditions_COPDI10 (1078.159) and Conditions_COPD (1078.161), are retired. The only active COPD ICD-10 set found, ChronicObstructiveLungDiseaseCOPDICD10CM (2.16.840.1.113762.1.4.1219.4), covers 3 of the 13 codes, so a new COPD diagnosis value set is authored from the 13 spec codes. The remaining data elements (spirometry, symptoms, bronchodilator, reasons, telehealth) have no eCQM-release value set (only the encounter element reaches 80% in the eCQM release: see 052-C1-01 to 052-C1-05). No codes are used directly rather than through a value set in the spec. ICD-10-CM, CPT and the M/G codes are all in VSAC code systems (35 of 35). The match is by code only (see the terminology caveats), so the E/M and ICD-10-CM matches were not checked for a system mismatch beyond the spec naming ICD-10-CM and CPT.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "WITHOUT Encounters conducted via telehealth: M1426",
+          "ref": "Denominator Criteria 1: ICD-10-CM J41.0 to J44.9 and CPT 99202 to 99426",
           "page": 2
         },
         {
-          "type": "spec",
-          "ref": "Telehealth: not telehealth eligible",
-          "page": 2
-        },
-        {
-          "type": "code",
-          "ref": "M1426",
-          "note": "0 value sets; not in any eCQM-release value set"
-        },
-        {
-          "type": "other",
-          "ref": "cql:cms-qmd pattern_encounters.md, 'Virtual Encounters' pattern",
-          "note": "[USQualityCore.Encounter: class ~ USQualityCoreCommon.\"virtual\"]; the code is VR from ActCode"
-        }
-      ],
-      "recommendation": "Exclude encounters matched by the 'Virtual Encounters' pattern in cql:cms-qmd (Encounter.class ~ USQualityCoreCommon.\"virtual\", ActCode VR); add a type-based value set only if sites record telehealth in Encounter.type.",
-      "confidence": "verified"
-    },
-    {
-      "id": "052-C1-07",
-      "criterion": "C1",
-      "severity": "minor",
-      "finding": "G9695 (long-acting inhaled bronchodilator prescribed) and G9699 (not prescribed, reason not otherwise specified) are quality-data codes. The matching VSAC value sets each contain only the G-code. An eCQM needs a new medication value set of long-acting inhaled bronchodilators (LABA, LAMA and combinations, RxNorm); the spec does not list the drugs. G9699 is the absence of a prescription with no reason, so it needs no code. This is minor, unlike 052-C1-03 and 052-C1-04, because a prescribed or not-prescribed MedicationRequest tested against an RxNorm long-acting bronchodilator value set is a routine, well-established pattern with no clinical judgement or new data capture.",
-      "evidence": [
-        {
-          "type": "spec",
-          "ref": "Numerator Options: G9695, G9699",
-          "page": 4
-        },
-        {
-          "type": "code",
-          "ref": "G9695",
-          "note": "1 value set whose only member is the code: LongActingBronchodilatorPrescribed"
-        },
-        {
-          "type": "code",
-          "ref": "G9699",
-          "note": "1 value set whose only member is the code: LABronchodilatorNotPrescribedReasonNotSpecified"
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.600.1.1834",
+          "note": "EncounterToDocumentMedications, eCQM release, 9 of 10 encounter codes"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113762.1.4.1182.32",
-          "note": "LongActingBronchodilatorPrescribed: only member is G9695"
+          "ref": "2.16.840.1.113762.1.4.1078.159",
+          "note": "Conditions_COPDI10: retired (checked with vsac.py valueset); had matched 13 of 13 COPD codes"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113762.1.4.1182.36",
-          "note": "LABronchodilatorNotPrescribedReasonNotSpecified: only member is G9699"
+          "ref": "2.16.840.1.113762.1.4.1078.161",
+          "note": "Conditions_COPD: retired (checked with vsac.py valueset)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1219.4",
+          "note": "ChronicObstructiveLungDiseaseCOPDICD10CM: active, covers 3 of the 13 COPD codes"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.464.1003.102.12.1025",
+          "note": "ComorbidConditionsForRespiratoryConditions: best eCQM-release match for COPD, 5 of 13 (38%)"
         }
       ],
-      "recommendation": "Build a long-acting inhaled bronchodilator RxNorm value set (verify the drug list with the steward and GOLD-based guidance in the spec).",
+      "recommendation": "Reuse EncounterToDocumentMedications or an office-visit value set and add 99426; author a COPD diagnosis value set from the 13 ICD-10-CM codes in the spec.",
       "confidence": "verified"
     },
     {
       "id": "052-C2-01",
       "criterion": "C2",
-      "severity": "trivial",
-      "finding": "Age, COPD diagnosis, qualifying encounter and the bronchodilator prescription map directly to US Quality Core profiles: Patient.birthDate (age at encounter), Condition Encounter Diagnosis or Condition Problems and Health Concerns (Condition.code), Encounter (type, period) and MedicationRequest (medication[x], status, intent, authoredOn, encounter). The spec states no status or timing for the COPD diagnosis, so the eCQM logic needs the standard retrospective condition pattern: a prevalence-period test overlapping the encounter, with clinical status handled, rather than a current-status isActive() test.",
+      "severity": "moderate",
+      "finding": "The four denominator-exception reasons need negation-rationale profiles, which exist. For 'not prescribing a long-acting bronchodilator' use US Quality Core MedicationNotRequested (doNotPerform true, reasonCode from the negation reason value set, medication from the bronchodilator value set; or its notDoneValueSet extension for the whole value set), or TaskRejected with focus a MedicationRequest and statusReason. For 'not documenting and reviewing spirometry' the data is an Observation Clinical Result: the US Quality Core negation page says ObservationCancelled SHOULD be used for negation of Simple Observation, Clinical Result, Lab and Screening observations, with the notDoneReason and notDoneValueSet extensions (qdm-to-us-quality-core.md, 'Negation Rationale for Diagnostic Study, Performed'). ObservationCancelled exists in 0.5.0, but pattern_negation.md notes it is removed in future versions; the current cms-qmd pattern for an observation not done is TaskRejected whose focus references a ServiceRequest for the intended observation (pattern_observations.md, 'Observations Not Done'). The design decision is which of these the spirometry exception uses. If the reason is not wanted, absence of a qualifying record is enough, but the spec's exceptions are defined by the reason, so a negation profile is needed. This is moderate, not major: profiles and CQL patterns exist for each. Checks: US Quality Core profiles (found), cql:cms-qmd pattern pages (found), no CMS eCQM ID so published logic was not available.",
       "evidence": [
         {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-patient",
-          "note": "birthDate"
-        },
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-encounter-diagnosis",
-          "note": "Condition.code; also condition-problems-health-concerns"
-        },
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
-          "note": "Encounter.type, Encounter.period"
-        },
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-medicationrequest",
-          "note": "MedicationRequest.medication[x]"
-        },
-        {
           "type": "spec",
-          "ref": "Denominator criteria and Numerator Criteria 2",
+          "ref": "Denominator exceptions for medical and system reasons (M1215, M1217, G9696, G9698)",
           "page": 3
         },
         {
-          "type": "other",
-          "ref": "cql:cms-qmd pattern_conditions.md: 'Active conditions' and 'Onset, abatement, and prevalence period'",
-          "note": "retrospective measures use prevalencePeriod()/relevantPeriod() overlap, not isActive()"
-        }
-      ],
-      "recommendation": "Use these profiles directly; qualify retrieves as [USQualityCore.<Type>]. Apply the cql:cms-qmd condition pattern (prevalencePeriod() or relevantPeriod() overlapping the encounter) to the COPD diagnosis.",
-      "confidence": "verified"
-    },
-    {
-      "id": "052-C2-02",
-      "criterion": "C2",
-      "severity": "minor",
-      "finding": "The spirometry result (FEV1/FVC ratio) maps to the US Quality Core Observation Clinical Result profile (QDM Diagnostic Study, Performed), with Observation.code a LOINC FEV1/FVC test, Observation.value[x] Quantity (ratio or percent) and Observation.effective[x] the test date. The profile does not say whether the ratio is pre- or post-bronchodilator (GOLD uses post-bronchodilator); the spec is silent, so the value type, unit and the pre/post choice need a decision.",
-      "evidence": [
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-clinical-result",
-          "note": "Observation.code, value[x], effective[x]; USCDI+Q flagged"
-        },
-        {
           "type": "spec",
-          "ref": "Spirometry results (FEV1/FVC < 70%) documented",
-          "page": 2
+          "ref": "Denominator exceptions G9696, G9698",
+          "page": 4
         },
-        {
-          "type": "spec",
-          "ref": "Clinical recommendation: post-bronchodilator FEV1/FVC < 0.70 (GOLD 2022)",
-          "page": 5
-        }
-      ],
-      "recommendation": "Map to Observation Clinical Result with a LOINC FEV1/FVC code and a numeric value; ask the steward whether pre-bronchodilator values count.",
-      "confidence": "verified"
-    },
-    {
-      "id": "052-C2-03",
-      "criterion": "C2",
-      "severity": "moderate",
-      "finding": "Medical and system reasons for not prescribing a long-acting inhaled bronchodilator (G9696, G9698) are negation rationale. US Quality Core has the Medication Not Requested profile for this (MedicationRequest.doNotPerform fixed true, with reasonCode, and the notDoneValueSet extension to say no medication in the bronchodilator value set was requested), and cql:cms-qmd has a 'Medication Not Ordered' pattern that tests reasonCode against a reason value set. Choosing this profile is a design decision with a known pattern. G9699 (no reason) is plain absence of evidence (not exists over MedicationRequest) and needs no negation profile.",
-      "evidence": [
         {
           "type": "profile",
           "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-medicationnotrequested",
-          "note": "doNotPerform, reasonCode, medication[x].extension:notDoneValueSet"
+          "note": "usqualitycore SKILL.md negation table: MedicationRequest to Medication Not Requested; Procedure to Procedure Not Done; ServiceRequest to Service Not Requested; Task to Task Rejected"
         },
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-notDoneValueSet"
-        },
-        {
-          "type": "other",
-          "ref": "fhir:usqualitycore pages/negation.md: Medication Not Requested is the negation profile for MedicationRequest",
-          "note": "verified from the negation profile index"
-        },
-        {
-          "type": "other",
-          "ref": "cql:cms-qmd pattern_medications.md, 'Medication Not Ordered' (USQualityCore.MedicationNotRequested)",
-          "note": "verified pattern with reasonCode in a reason value set"
-        },
-        {
-          "type": "spec",
-          "ref": "Denominator Exception: G9696, G9698",
-          "page": 4
-        }
-      ],
-      "recommendation": "Use Medication Not Requested with the notDoneValueSet extension; use 'not exists' over MedicationRequest for performance not met.",
-      "confidence": "verified"
-    },
-    {
-      "id": "052-C2-04",
-      "criterion": "C2",
-      "severity": "moderate",
-      "finding": "The Criteria 1 exceptions for medical or system reasons for not documenting and reviewing spirometry (M1215, M1217) are negation of a spirometry observation. The QDM mapping for Diagnostic Study, Performed negation rationale gives Observation Cancelled (status cancelled, notDoneReason extension, notDoneValueSet on Observation.code), which is a verified mapping. Whether 'could not document' means a cancelled observation (ordered and not done) or a spirometry never ordered, or a Procedure Not Done, is a semantic judgement for the steward.",
-      "evidence": [
         {
           "type": "profile",
           "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observationcancelled",
-          "note": "notDoneReason extension, status, code.extension:notDoneValueSet"
+          "note": "fhir:usqualitycore negation.md: ObservationCancelled SHOULD be used for negation of Simple Observation, Clinical Result, Lab and Screening observations"
         },
         {
           "type": "other",
-          "ref": "fhir:usqualitycore pages/qdm-to-us-quality-core.md, 'Negation Rationale for Diagnostic Study, Performed'",
-          "note": "maps to Observation Cancelled with notDoneReason and notDoneValueSet"
+          "ref": "fhir:usqualitycore qdm-to-us-quality-core.md, 'Negation Rationale for Diagnostic Study, Performed'",
+          "note": "Opened: ObservationCancelled with the notDoneReason and notDoneValueSet extensions"
         },
         {
           "type": "other",
-          "ref": "cql:cms-qmd pattern_observations.md, 'Observations Not Done'"
+          "ref": "cql:cms-qmd pattern_medications.md, 'Medication Not Ordered'",
+          "note": "Opened: MedicationNotRequested and TaskRejected patterns for not-ordered with reason"
         },
         {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-procedurenotdone",
-          "note": "alternative if spirometry is modelled as a procedure"
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_observations.md, 'Observations Not Done'",
+          "note": "Opened: TaskRejected with focus referencing a ServiceRequest for the intended observation"
         },
         {
-          "type": "spec",
-          "ref": "Denominator Exception: M1215, M1217",
-          "page": 3
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_negation.md",
+          "note": "Opened: ObservationCancelled is removed in future US Quality Core versions; ServiceNotRequested, ProcedureNotDone or TaskRejected used instead"
         }
       ],
-      "recommendation": "Use Observation Cancelled for the exception once the steward confirms that the exception means spirometry was not done for a reason.",
+      "recommendation": "Use MedicationNotRequested (or TaskRejected) for the bronchodilator exceptions, and TaskRejected on a spirometry ServiceRequest for the spirometry exceptions (the current cms-qmd pattern), noting ObservationCancelled is available in 0.5.0 but is being removed.",
       "confidence": "verified"
     },
     {
       "id": "052-C3-01",
       "criterion": "C3",
-      "severity": "major",
-      "finding": "Criteria 2 includes only symptomatic patients (quality-data code M1218: dyspnea, cough/sputum, wheezing; the list is 'e.g.'). The symptom set is open-ended and a clinician judgement, and no time rule is stated (at the encounter? ever?), so the CQL cannot decide who is symptomatic without a steward definition of the symptoms and their timing.",
+      "severity": "moderate",
+      "finding": "Spirometry timing and exception logic needs a design decision. The numerator accepts spirometry documented at any time, even before the performance period (page 2), but the exception note applies a five-year look-back: with no obstruction result within five years of the encounter and a current FEV1/FVC >= 70%, M1213 may be reported (page 2). The CQL must define the look-back for the numerator, how the exception relates to an older result, and that exceptions are 'determined on the date of the denominator eligible encounter' (page 3). These are interval and look-back patterns (Observation retrieve with effective[x] before the encounter), a known technique, but no published eCQM with this combination was opened (the measure has no CMS ID).",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Patient has COPD symptoms (e.g., dyspnea, cough/sputum, wheezing): M1218",
+          "ref": "Numerator instructions and Numerator Note: documentation can occur before the performance period; five-year look-back for the exception",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Numerator Note for Criteria 2: denominator exceptions are determined on the date of the denominator eligible encounter",
           "page": 3
         },
         {
-          "type": "code",
-          "ref": "M1218",
-          "note": "0 value sets"
-        },
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-simple-observation",
-          "note": "QDM Symptom maps to Simple Observation (code to Observation.value[x]); verified in fhir:usqualitycore pages/qdm-to-us-quality-core.md, Symptom section"
-        },
-        {
           "type": "other",
-          "ref": "cql:cms-qmd pattern_index.md searched for symptom, spirometry and pulmonary patterns",
-          "note": "no matching pattern found"
+          "ref": "cql:cms-qmd pattern_observations.md and pattern_encounters.md",
+          "note": "Opened: observation retrieve patterns and encounter class filtering exist; no look-back pattern is named in them"
         }
       ],
-      "recommendation": "Define the symptom list (a symptom value set) and a timing rule (for example documented at or before the encounter) with the steward.",
+      "recommendation": "Agree the look-back with the steward (unbounded, or five years for both) and evaluate the exception on the qualifying encounter date.",
       "confidence": "inferred"
     },
     {
       "id": "052-C3-02",
       "criterion": "C3",
       "severity": "moderate",
-      "finding": "The spirometry criterion has an open-ended lookback: results 'can take place before the performance period' and there is no stated limit except the five-year note for the exception. The CQL must take the most recent FEV1/FVC result on or before the encounter, test < 70%, and use it both for the Criteria 1 numerator and the Criteria 2 denominator. The timings in the spec differ: M1216 (performance not met) speaks of results documented 'during the encounter', while the numerator allows documentation before the performance period. This is a known timing pattern (most recent result on or before the encounter): cql:cms-qmd has a Clinical Result retrieve pattern but no lookback-specific pattern, so it stays moderate, routine logic once the steward confirms the rule; also no published eCQM with an airflow-obstruction threshold on spirometry was identified (not searched exhaustively).",
+      "finding": "Logic for 'patient has COPD symptoms'. The spec states no time rule: it does not say whether symptoms must be present at the encounter, during the performance period, or ever. The assessment is a clinician judgement, and the CQL relies on a coded symptom record in place of the clinician's assessment, so the window and the comparison point (encounter date or period) must be defined. Once a window is chosen the CQL is a routine Observation or Condition retrieve with an interval test, so this is moderate. Which symptoms count is 052-C1-04 and where the symptom is recorded is in the data element table. No published eCQM was opened that uses a symptom as a denominator condition.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Numerator Instructions: documentation can take place before the performance period",
-          "page": 2
-        },
-        {
-          "type": "spec",
-          "ref": "Numerator Note: no documented spirometry within five years",
-          "page": 2
-        },
-        {
-          "type": "spec",
-          "ref": "Performance Not Met: M1216, results documented during the encounter",
-          "page": 3
-        },
-        {
-          "type": "spec",
-          "ref": "Denominator Criteria 2: spirometry results documented",
+          "ref": "Denominator Criteria 2: 'and have symptoms (e.g., dyspnea, cough/sputum, wheezing)'; no time rule stated",
           "page": 3
         },
         {
           "type": "other",
-          "ref": "cql:cms-qmd pattern_observations.md, 'Clinical Result'",
-          "note": "retrieve pattern only; no lookback pattern found"
+          "ref": "fhir:usqualitycore qdm-to-us-quality-core.md, 'Symptom'",
+          "note": "Opened: Symptom maps to Simple Observation; FHIR guidance says symptoms are typically Observations"
         }
       ],
-      "recommendation": "Write a lookback expression on Observation Clinical Result up to the encounter date; confirm with the steward whether a maximum lookback applies and reconcile the M1216 'during the encounter' wording.",
+      "recommendation": "Define a window for the coded symptom relative to the denominator-eligible encounter and record that the eCQM tests recorded symptoms, not the clinician's judgement.",
       "confidence": "inferred"
     },
     {
       "id": "052-C3-03",
       "criterion": "C3",
       "severity": "moderate",
-      "finding": "The M1213 exception is derived: no documented spirometry with FEV1/FVC < 70% within five years of the encounter and the current result >= 70%. It needs two spirometry conditions (history and current) evaluated at the date of the encounter, in an exception population evaluated per encounter, ahead of 'Performance Not Met'. The note ties the five-year window only to this exception, so how it interacts with the unlimited lookback for the numerator (052-C3-02) needs a definition. No cql:cms-qmd pattern for a derived, lookback-based exception was found; only the Clinical Result retrieve pattern applies, so it is moderate: two known lookback timing tests, routine logic once the steward defines the five-year interaction. MADiE's population rules (Denominator Exception removed when in the Numerator) give the order.",
-      "evidence": [
-        {
-          "type": "spec",
-          "ref": "Numerator Note: exception if no spirometry in five years and current result >= 70%",
-          "page": 2
-        },
-        {
-          "type": "spec",
-          "ref": "Denominator Exception: M1213",
-          "page": 3
-        },
-        {
-          "type": "code",
-          "ref": "M1213"
-        },
-        {
-          "type": "other",
-          "ref": "cql:cms-qmd pattern_observations.md, 'Clinical Result'",
-          "note": "no derived-exception or lookback pattern found"
-        }
-      ],
-      "recommendation": "Write Denominator Exception logic combining a five-year lookback with the current spirometry result; clarify precedence with the steward.",
-      "confidence": "inferred"
-    },
-    {
-      "id": "052-C3-04",
-      "criterion": "C3",
-      "severity": "moderate",
-      "finding": "'Prescribed' includes a medication ordered before an encounter in the performance period, as long as it is prescribed (assessed) at an encounter in the period. A MedicationRequest does not record being 'prescribed at an encounter' unless linked through MedicationRequest.encounter or an authored date; ongoing prescriptions carried on from before the encounter need a rule such as active at the encounter date. The CMS QMD medication patterns cover medication orders and active medications but do not give this exact rule, but it is moderate: it combines two known patterns (order at the encounter, active at the encounter) once the steward confirms the definition.",
+      "finding": "'Prescribed' includes a bronchodilator ordered before the encounter, as long as it was prescribed 'at an encounter during the performance period'. The CQL must treat an existing order as satisfying the numerator on the encounter date, which means reasoning about whether a MedicationRequest was active or valid on that date. MedicationRequest.status describes the current state, so authoredOn, status and any dispense-request validity period must be combined to decide this retrospectively. cql:cms-qmd has patterns for ordered, not-ordered and in-use medications (MedicationRequest with isActive/isCompleted and an order intent, without a TaskRejected), so a known pattern exists, but the retrospective-status treatment is a design decision.",
       "evidence": [
         {
           "type": "spec",
@@ -485,211 +368,164 @@
         },
         {
           "type": "spec",
-          "ref": "Numerator Criteria 2",
-          "page": 3
+          "ref": "Numerator options G9695 to G9699",
+          "page": 4
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_medications.md, 'Medication ordered' and 'Medication in use'",
+          "note": "Opened: MedicationRequest with order intent, isActive()/isCompleted(), without a TaskRejected"
         },
         {
           "type": "profile",
           "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-medicationrequest",
-          "note": "authoredOn, encounter, status, intent"
-        },
-        {
-          "type": "other",
-          "ref": "cql:cms-qmd pattern_medications.md (Medication ordered; active medications)",
-          "note": "orders and active-medication patterns exist; no 'prescribed at an encounter' rule"
+          "note": "status, intent, authoredOn, medication[x] elements opened"
         }
       ],
-      "recommendation": "Combine an order at the encounter (MedicationRequest.encounter or authoredOn within the encounter) with an active-at-encounter test, using MedicationRequest status and intent functions.",
-      "confidence": "inferred"
+      "recommendation": "Use order-intent MedicationRequest records that are active or completed with authoredOn on or before the encounter and not past their validity at the encounter date.",
+      "confidence": "verified"
     },
     {
-      "id": "052-C3-05",
+      "id": "052-C3-04",
       "criterion": "C3",
-      "severity": "moderate",
-      "finding": "The measure is submitted per patient (patient-process, at least once per performance period, with the most advantageous quality data code used if submitted more than once), but eligibility, exceptions and the prescription are tied to a denominator-eligible encounter date. An eCQM has no 'most advantageous submission'; it needs a rule for which encounter the patient is evaluated at (first, last or any qualifying visit) and how exceptions on one encounter relate to another. A search of the cql:cms-qmd Pattern Index for patient-based or episode patterns found no pattern for patient-level reporting built from qualifying encounters, so this is a design decision; it stays moderate because the options (first, last, most recent qualifying encounter) are known and routine once the steward picks one.",
+      "severity": "minor",
+      "finding": "Comparing the FEV1/FVC value with 70% needs unit handling. EHRs store the ratio as a fraction (0.70) or a percentage (70 %), so the CQL must compare a UCUM Quantity with the right unit, and MADiE translates with unit validation on. This is routine Quantity comparison work. Which observations and codes count (pre- or post-bronchodilator, derived ratios) is decided in 052-C1-01.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Implementation Considerations: patient-process, most advantageous quality data code",
-          "page": 1
+          "ref": "Numerator Criteria 1: FEV1/FVC < 70%",
+          "page": 2
         },
         {
-          "type": "spec",
-          "ref": "Reporting Frequency: minimum once per performance period",
-          "page": 1
+          "type": "madie",
+          "ref": "cql:cms-qmd MADiE.md, Table 4-2: validate-units true",
+          "note": "Opened: MADiE translator parameters"
         },
         {
-          "type": "spec",
-          "ref": "Numerator Note: Denominator Exceptions determined on the date of the denominator eligible encounter",
-          "page": 3
-        },
-        {
-          "type": "other",
-          "ref": "cql:cms-qmd pattern_index.md searched for patient-based and episode patterns",
-          "note": "no matching pattern found"
+          "type": "profile",
+          "ref": "us-quality-core-observation-clinical-result Observation.value[x]",
+          "note": "Quantity value"
         }
       ],
-      "recommendation": "Use a patient-based measure, with an Initial Population on a qualifying encounter selected by a defined rule (for example the most recent qualifying encounter), and document the rule.",
+      "recommendation": "Compare a UCUM Quantity with an explicit unit, handling both fraction and percent.",
       "confidence": "inferred"
     },
     {
       "id": "052-C4-01",
       "criterion": "C4",
-      "severity": "trivial",
-      "finding": "The two submission criteria can be two population criteria (groups) in one MADiE measure, each a proportion with its own populations. MADiE test cases carry one MeasureReport group per population criteria (Group_1, Group_2) and the MADiE field list has Population Criteria as one or more groups, plus an optional Rate Aggregation field. Each group must also have an improvement notation and a measure type, which are required fields.",
-      "evidence": [
-        {
-          "type": "spec",
-          "ref": "Measure Strata and Performance Rates: two submission criteria and two performance rates",
-          "page": 1
-        },
-        {
-          "type": "madie",
-          "ref": "cql:madie test-case-files.md: one MeasureReport group per population criteria, Group_1, Group_2",
-          "note": "verified: multiple groups supported in test cases"
-        },
-        {
-          "type": "madie",
-          "ref": "cql:cms-qmd MADiE.md Table 4-1: Population Criteria (one or more groups); Improvement Notation and Measure Type required per group; Rate Aggregation optional",
-          "note": "verified from the MADiE field table"
-        }
-      ],
-      "recommendation": "Model as one proportion measure with two groups; set improvement notation and measure type (process) on each group; test cases need expected values for both groups.",
-      "confidence": "verified"
-    },
-    {
-      "id": "052-C4-02",
-      "criterion": "C4",
-      "severity": "trivial",
-      "finding": "Each criterion is a patient-based proportion measure with denominator exceptions and no stratification. MADiE maps Initial Population, Denominator, Numerator, Denominator Exclusion and Denominator Exception, so the populations are supported; MADiE does not check population return types for US Quality Core, so the boolean basis must be checked by hand. Improvement notation is increase (a higher rate is better); this is not an inverse measure. The 'Measure Strata' heading lists no strata. The list of MADiE scoring types was not looked up.",
-      "evidence": [
-        {
-          "type": "madie",
-          "ref": "cql:madie measure-cql.md, Populations: PopulationType includes Denominator Exception and Denominator Exclusion"
-        },
-        {
-          "type": "madie",
-          "ref": "cql:madie measure-cql.md, No return-type check: no population return-type check for US Quality Core measures"
-        },
-        {
-          "type": "spec",
-          "ref": "Measure Strata and Performance Rates",
-          "page": 1
-        },
-        {
-          "type": "spec",
-          "ref": "Description: percentage of patients prescribed a long-acting inhaled bronchodilator (higher is better)",
-          "page": 1
-        }
-      ],
-      "recommendation": "Use population basis boolean, scoring proportion and improvement notation increase; test each group's populations with MeasureReport expected values.",
-      "confidence": "verified"
-    },
-    {
-      "id": "052-C4-03",
-      "criterion": "C4",
       "severity": "moderate",
-      "finding": "The spec requires both rates and a simple average of them as the overall performance. Nothing in the MADiE and CMS QMD content checked says how a combined rate across two groups is produced or reported by MADiE (the Rate Aggregation field is descriptive only as far as read), and how the MIPS program aggregates the two rates for an eCQM submission is not stated. This needs confirming with the MADiE team and CMS.",
+      "finding": "The measure has two submission criteria, each its own proportion with its own denominator, numerator and denominator exceptions, and the overall result is a simple average of the two rates. The MADiE route is one measure with two population groups: MADiE's population types include Denominator Exception and its test case MeasureReport has one group per population criteria (Group_1, Group_2), each with a boolean patient basis; the scoring field is per group. The simple average across groups is not a MADiE population calculation: Rate Aggregation is an optional field, and whether it produces this average is inferred, not checked. There is no stratification or supplemental data in the spec. Higher is better (not an inverse measure). The alternative of two separate measures is a design decision.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Measure Strata and Performance Rates: simple average of the two performance rates",
+          "ref": "Measure Strata and Performance Rates: 2 Submission Criteria, 2 rates, simple average",
           "page": 1
         },
         {
           "type": "madie",
-          "ref": "cql:cms-qmd MADiE.md Table 4-1: Population Criteria Rate Aggregation (optional)",
-          "note": "field exists; computation not documented"
+          "ref": "cql:madie resources/test-case-files.md: one group per population criteria (Group_1, Group_2), populations in the measure's order",
+          "note": "Opened; verified for groups and boolean basis"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:madie resources/measure-cql.md, Populations: PopulationType includes Denominator Exception",
+          "note": "Opened; verified"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd MADiE.md Table 4-1: Population Criteria Rate Aggregation (optional), Scoring, Population Basis, Stratifier fields",
+          "note": "Opened; the field exists, but that it yields this simple average is inferred"
         }
       ],
-      "recommendation": "Confirm with the MADiE team and CMS how the two group rates are reported and combined; describe the average in Rate Aggregation.",
-      "confidence": "unverified"
+      "recommendation": "Author one measure with two proportion groups (boolean basis, patient-based) and calculate the average outside MADiE or via rate aggregation if the steward needs a single rate.",
+      "confidence": "verified"
     },
     {
       "id": "052-C5-01",
       "criterion": "C5",
-      "severity": "moderate",
-      "finding": "The Criteria 1 numerator is spirometry 'documented and reviewed' (M1214), and the exceptions are about not 'documenting and reviewing'. A clinician's review is an attestation; there is no discrete data element for it in US Quality Core. The established eCQM approach treats a documented result as the proxy for 'documented and reviewed', so the measure intent changes from 'reviewed' to 'present in the record', but a known pattern exists, which is why this is moderate.",
+      "severity": "major",
+      "finding": "Both rates depend on a structured FEV1/FVC value, but spirometry is frequently done on stand-alone devices or in outside pulmonary function labs, and the result is often held as a scanned or PDF report, not as a structured observation in the EHR. If a result is not stored as a structured value, patients with spirometry on file would be counted as not meeting the measure. This is a data-availability concern (a flag), not a technical gap: the data has a home (see the data element table). Symptom data capture has the same concern: symptoms such as dyspnea or cough are often recorded only in narrative notes, not as coded problem-list entries or observations (see 052-C1-04).",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Performance Met: documented and reviewed (M1214)",
+          "ref": "Numerator Criteria 1: documented spirometry with FEV1/FVC < 70%",
           "page": 2
         },
         {
-          "type": "spec",
-          "ref": "Denominator Exception: not documenting and reviewing (M1215, M1217)",
-          "page": 3
-        },
-        {
-          "type": "code",
-          "ref": "M1214"
+          "type": "profile",
+          "ref": "us-quality-core-observation-clinical-result",
+          "note": "Observation.value[x] holds the result only when structured data is captured"
         }
       ],
-      "recommendation": "Drop 'reviewed' from the eCQM logic (documented result only) and record the change of intent with the steward.",
+      "recommendation": "Ask the steward and EHR vendors how often the FEV1/FVC value is structured; consider accepting a DiagnosticReport or documented result in the test-case design.",
       "confidence": "inferred"
     },
     {
       "id": "052-C5-02",
       "criterion": "C5",
-      "severity": "major",
-      "finding": "Structured FEV1/FVC values are often held in pulmonary function lab systems, scanned reports or documents rather than as discrete EHR results, and the numerator allows results from any time before the period and from outside the practice. A spirometry-based eCQM would depend on new or changed discrete capture of a numeric FEV1/FVC value with a LOINC code, and on importing outside results, that many outpatient EHRs do not provide. This is an assumption from domain knowledge and has not been checked against EHR data.",
+      "severity": "minor",
+      "finding": "The numerator for Submission Criteria 1 requires spirometry results 'documented and reviewed' (M1214), and the exceptions are for not 'documenting and reviewing'. 'Reviewed' is a clinician attestation with no structured EHR element, so an eCQM would test only that a qualifying result exists, which is a slightly looser measure than the spec. Not a technical gap.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Numerator Instructions: results can be documented before the performance period",
+          "ref": "Performance Met: Spirometry results ... documented and reviewed (M1214)",
           "page": 2
+        }
+      ],
+      "recommendation": "Confirm with the steward that a documented qualifying result is enough in the eCQM.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "052-C5-03",
+      "criterion": "C5",
+      "severity": "minor",
+      "finding": "ATS owns the measure and CPT codes are AMA-copyrighted, so an eCQM needs the steward's agreement to the changed definitions (telehealth, symptoms, reasons, drug list) and CPT use in value sets under the AMA terms that apply in VSAC. No licensed instrument, 2027 substantive change (flag is false) or inverse scoring applies. The spec's telehealth section says the measure is not telehealth eligible, which the eCQM handles by the exclusion in 052-C1-05.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "COPYRIGHT: measure owned by ATS; CPT copyright AMA",
+          "page": 6
         },
         {
           "type": "spec",
-          "ref": "Criteria 1: documented airflow obstruction as measured by spirometry in the medical record",
+          "ref": "Telehealth: NOT TELEHEALTH ELIGIBLE",
           "page": 2
-        },
-        {
-          "type": "profile",
-          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-clinical-result"
         }
       ],
-      "recommendation": "Survey EHR vendors or pilot sites for discrete spirometry capture; consider DiagnosticReport or document-based evidence as an interim route.",
+      "recommendation": "Involve ATS as steward and confirm CPT value-set licensing.",
       "confidence": "inferred"
     }
   ],
   "dataElements": [
     {
-      "name": "Diagnosis of COPD",
-      "specRef": "Denominator Criteria 1 and 2, pages 2-3",
-      "profile": "us-quality-core-condition-encounter-diagnosis (or condition-problems-health-concerns)",
-      "element": "Condition.code",
-      "codeSystems": [
-        "ICD-10-CM"
-      ],
-      "valueSets": [
-        "2.16.840.1.113762.1.4.1078.161",
-        "2.16.840.1.113762.1.4.1078.159"
-      ],
-      "status": "mapped",
-      "findingIds": [
-        "052-C1-01",
-        "052-C2-01"
-      ]
-    },
-    {
-      "name": "Age 18 years or older",
-      "specRef": "Denominator, pages 2-3",
+      "name": "Patient age on date of encounter",
+      "specRef": "Denominator Criteria 1 and 2",
       "profile": "us-quality-core-patient",
       "element": "Patient.birthDate",
       "codeSystems": [],
       "valueSets": [],
       "status": "mapped",
+      "findingIds": []
+    },
+    {
+      "name": "COPD diagnosis (ICD-10-CM)",
+      "specRef": "Denominator Criteria 1 and 2",
+      "profile": "us-quality-core-condition-problems-health-concerns, us-quality-core-condition-encounter-diagnosis",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [],
+      "status": "mapped",
       "findingIds": [
-        "052-C2-01"
+        "052-C1-06"
       ]
     },
     {
       "name": "Patient encounter during the performance period",
-      "specRef": "Denominator, pages 2-3",
+      "specRef": "Denominator Criteria 1 and 2",
       "profile": "us-quality-core-encounter",
-      "element": "Encounter.type; Encounter.period",
+      "element": "Encounter.type, Encounter.period",
       "codeSystems": [
         "CPT"
       ],
@@ -698,81 +534,114 @@
       ],
       "status": "mapped",
       "findingIds": [
-        "052-C1-02",
-        "052-C2-01"
-      ]
-    },
-    {
-      "name": "Encounter conducted via telehealth",
-      "specRef": "WITHOUT clause, pages 2-3 (M1426)",
-      "profile": "us-quality-core-encounter",
-      "element": "Encounter.class",
-      "codeSystems": [
-        "HCPCS-style quality-data code (system not named in spec)"
-      ],
-      "valueSets": [],
-      "status": "quality-data-code",
-      "findingIds": [
         "052-C1-06"
       ]
     },
     {
-      "name": "Spirometry with confirmed airflow obstruction documented and reviewed",
-      "specRef": "Criteria 1 performance met, page 2 (M1214)",
-      "profile": "us-quality-core-observation-clinical-result",
-      "element": "Observation.value[x]; Observation.effective[x]",
+      "name": "Encounters conducted via telehealth",
+      "specRef": "Denominator Criteria 1 and 2 (WITHOUT M1426)",
+      "profile": "us-quality-core-encounter",
+      "element": "Encounter.class (VR)",
       "codeSystems": [
-        "LOINC (to be chosen)"
+        "ActCode"
       ],
       "valueSets": [],
       "status": "quality-data-code",
       "findingIds": [
-        "052-C1-03",
-        "052-C2-02",
-        "052-C3-02",
+        "052-C1-05"
+      ]
+    },
+    {
+      "name": "Spirometry results with confirmed airflow obstruction documented and reviewed",
+      "specRef": "Numerator Criteria 1 (M1214, M1216)",
+      "profile": "us-quality-core-observation-clinical-result",
+      "element": "Observation.code, Observation.value[x], Observation.effective[x]",
+      "codeSystems": [
+        "LOINC"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1219.124"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "052-C1-01",
+        "052-C3-01",
+        "052-C3-04",
         "052-C5-01",
         "052-C5-02"
       ]
     },
     {
       "name": "Spirometry results documented (FEV1/FVC < 70%)",
-      "specRef": "Denominator Criteria 2, page 3 (G8924)",
+      "specRef": "Denominator Criteria 2 (G8924)",
       "profile": "us-quality-core-observation-clinical-result",
-      "element": "Observation.value[x]; Observation.effective[x]",
+      "element": "Observation.code, Observation.value[x]",
       "codeSystems": [
-        "LOINC (to be chosen)"
+        "LOINC"
       ],
       "valueSets": [
-        "2.16.840.1.113762.1.4.1182.31"
+        "2.16.840.1.113762.1.4.1219.124"
       ],
       "status": "quality-data-code",
       "findingIds": [
-        "052-C1-03",
-        "052-C2-02",
-        "052-C3-02"
-      ]
-    },
-    {
-      "name": "COPD symptoms",
-      "specRef": "Denominator Criteria 2, page 3 (M1218); fhir:usqualitycore QDM mapping page, Symptom section (QDM Symptom to Simple Observation)",
-      "profile": "us-quality-core-simple-observation",
-      "element": "Observation.value[x]; Observation.effective[x]",
-      "codeSystems": [
-        "SNOMED CT (to be chosen)"
-      ],
-      "valueSets": [],
-      "status": "quality-data-code",
-      "findingIds": [
-        "052-C3-01"
+        "052-C1-01",
+        "052-C3-04"
       ]
     },
     {
       "name": "No history of spirometry with confirmed airflow obstruction and present spirometry >= 70%",
-      "specRef": "Criteria 1 exception, page 3 (M1213); note page 2",
+      "specRef": "Denominator exception M1213; Numerator Note",
       "profile": "us-quality-core-observation-clinical-result",
-      "element": "Observation.value[x]; Observation.effective[x]",
+      "element": "Observation.value[x], Observation.effective[x]",
       "codeSystems": [
-        "LOINC (to be chosen)"
+        "LOINC"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "052-C1-01",
+        "052-C3-01"
+      ]
+    },
+    {
+      "name": "Medical or system reason for not documenting and reviewing spirometry",
+      "specRef": "Denominator exceptions M1215, M1217",
+      "profile": "us-quality-core-taskrejected, us-quality-core-observationcancelled",
+      "element": "Task.statusReason, with Task.focus referencing the spirometry ServiceRequest; Observation.extension:notDoneReason (ObservationCancelled, available in 0.5.0 but being removed)",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "052-C1-02",
+        "052-C2-01"
+      ]
+    },
+    {
+      "name": "COPD symptoms",
+      "specRef": "Denominator Criteria 2 (M1218)",
+      "profile": "us-quality-core-simple-observation",
+      "element": "Observation.code / Observation.value[x]",
+      "codeSystems": [
+        "SNOMED CT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1146.867",
+        "2.16.840.1.113762.1.4.1146.91",
+        "2.16.840.1.113762.1.4.1146.1314"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "052-C1-04",
+        "052-C3-02"
+      ]
+    },
+    {
+      "name": "Long-acting inhaled bronchodilator prescribed",
+      "specRef": "Numerator Criteria 2 (G9695, G9699)",
+      "profile": "us-quality-core-medicationrequest",
+      "element": "MedicationRequest.medication[x], status, intent, authoredOn",
+      "codeSystems": [
+        "RxNorm"
       ],
       "valueSets": [],
       "status": "quality-data-code",
@@ -782,142 +651,51 @@
       ]
     },
     {
-      "name": "Medical reason for not documenting and reviewing spirometry",
-      "specRef": "Criteria 1 exception, page 3 (M1215)",
-      "profile": "us-quality-core-observationcancelled",
-      "element": "Observation.extension:notDoneReason",
-      "codeSystems": [
-        "SNOMED CT (to be chosen)"
-      ],
-      "valueSets": [],
-      "status": "quality-data-code",
-      "findingIds": [
-        "052-C1-04",
-        "052-C2-04"
-      ]
-    },
-    {
-      "name": "System reason for not documenting and reviewing spirometry",
-      "specRef": "Criteria 1 exception, page 3 (M1217)",
-      "profile": "us-quality-core-observationcancelled",
-      "element": "Observation.extension:notDoneReason",
-      "codeSystems": [
-        "SNOMED CT (to be chosen)"
-      ],
-      "valueSets": [],
-      "status": "quality-data-code",
-      "findingIds": [
-        "052-C1-04",
-        "052-C2-04"
-      ]
-    },
-    {
-      "name": "No spirometry results with confirmed airflow obstruction documented during the encounter",
-      "specRef": "Criteria 1 performance not met, page 3 (M1216)",
-      "profile": "us-quality-core-observation-clinical-result",
-      "element": "absence of qualifying Observation",
+      "name": "Medical or system reason for not prescribing a long-acting inhaled bronchodilator",
+      "specRef": "Denominator exceptions G9696, G9698",
+      "profile": "us-quality-core-medicationnotrequested, us-quality-core-taskrejected",
+      "element": "MedicationRequest.reasonCode (doNotPerform true); Task.statusReason",
       "codeSystems": [],
       "valueSets": [],
       "status": "quality-data-code",
       "findingIds": [
-        "052-C1-03",
-        "052-C3-05"
-      ]
-    },
-    {
-      "name": "Long-acting inhaled bronchodilator prescribed",
-      "specRef": "Criteria 2 performance met, page 4 (G9695)",
-      "profile": "us-quality-core-medicationrequest",
-      "element": "MedicationRequest.medication[x]; authoredOn; encounter",
-      "codeSystems": [
-        "RxNorm (to be chosen)"
-      ],
-      "valueSets": [
-        "2.16.840.1.113762.1.4.1182.32"
-      ],
-      "status": "partial",
-      "findingIds": [
-        "052-C1-07",
-        "052-C2-01",
-        "052-C3-04"
-      ]
-    },
-    {
-      "name": "Medical reason for not prescribing a long-acting inhaled bronchodilator",
-      "specRef": "Criteria 2 exception, page 4 (G9696)",
-      "profile": "us-quality-core-medicationnotrequested",
-      "element": "MedicationRequest.doNotPerform; reasonCode",
-      "codeSystems": [
-        "SNOMED CT (to be chosen)"
-      ],
-      "valueSets": [
-        "2.16.840.1.113762.1.4.1182.33"
-      ],
-      "status": "quality-data-code",
-      "findingIds": [
-        "052-C1-04",
-        "052-C2-03"
-      ]
-    },
-    {
-      "name": "System reason for not prescribing a long-acting inhaled bronchodilator",
-      "specRef": "Criteria 2 exception, page 4 (G9698)",
-      "profile": "us-quality-core-medicationnotrequested",
-      "element": "MedicationRequest.doNotPerform; reasonCode",
-      "codeSystems": [
-        "SNOMED CT (to be chosen)"
-      ],
-      "valueSets": [
-        "2.16.840.1.113762.1.4.1182.35"
-      ],
-      "status": "quality-data-code",
-      "findingIds": [
-        "052-C1-04",
-        "052-C2-03"
-      ]
-    },
-    {
-      "name": "Long-acting inhaled bronchodilator not prescribed, reason not otherwise specified",
-      "specRef": "Criteria 2 performance not met, page 4 (G9699)",
-      "profile": "us-quality-core-medicationrequest",
-      "element": "absence of qualifying MedicationRequest",
-      "codeSystems": [],
-      "valueSets": [
-        "2.16.840.1.113762.1.4.1182.36"
-      ],
-      "status": "quality-data-code",
-      "findingIds": [
-        "052-C1-07",
-        "052-C2-03"
+        "052-C1-02",
+        "052-C2-01"
       ]
     }
   ],
   "itemsToVerify": [
-    "Whether the spirometry FEV1/FVC value counts pre- or post-bronchodilator results (spec silent; GOLD uses post-bronchodilator) and which LOINC codes qualify.",
-    "Symptom definition and timing for M1218 (value set and whether a lookback applies).",
-    "How the combined (simple average) performance rate across the two groups is produced and reported by MADiE 4.2.3 and aggregated by MIPS (052-C4-03); also the MADiE scoring-type list was not looked up. Only group structure and the Rate Aggregation field were confirmed.",
-    "The reason code lists (medical and system reasons) and whether the US Quality Core negation reason value set contains suitable codes (not looked up).",
-    "Discrete capture of FEV1/FVC spirometry values and import of outside results in EHRs (052-C5-02) is an assumption, not checked against EHR data.",
-    "Semantic fit of M1215 and M1217 ('could not document and review spirometry') to Observation Cancelled versus Procedure Not Done (052-C2-04).",
-    "M1426, M1218 and G8924 are flagged as quality-data codes in the extract but are denominator-criteria codes; the extract notes a reviewer should confirm this."
+    "052-C3-01 and 052-C3-02: no published eCQM was opened as precedent (measure has no CMS ID); confirm whether any eCQM uses a spirometry look-back or a symptom denominator condition.",
+    "Steward question (052-C1-04, 052-C3-02): are coded symptoms (problem list or observations) an acceptable stand-in for the clinician's assessment of 'symptomatic'?",
+    "052-C1-01: steward decision on which 1219.124 codes count, pre- versus post-bronchodilator, and whether a derived ratio counts.",
+    "052-C4-01: assumption that MADiE Rate Aggregation can produce the simple average of the two group rates was not checked; MADiE support for two groups, denominator exceptions and boolean basis was checked in cql:madie files.",
+    "052-C5-01: how often EHRs hold FEV1/FVC (and symptoms) as structured values is domain knowledge, not checked."
   ],
   "scores": {
-    "overall": 46,
-    "band": "Low feasibility",
+    "overall": 69,
+    "band": "Moderate feasibility",
     "classSetBy": [
-      "052-C3-01"
+      "052-C1-01",
+      "052-C1-02",
+      "052-C1-03",
+      "052-C1-04",
+      "052-C2-01",
+      "052-C3-01",
+      "052-C3-02",
+      "052-C3-03",
+      "052-C4-01"
     ],
-    "workload": 105,
+    "workload": 81,
     "flags": [
-      "052-C5-02"
+      "052-C5-01"
     ],
     "blockedBy": [],
     "byCriterion": {
-      "C1": 72,
-      "C2": 80,
-      "C3": 53,
-      "C4": 90,
-      "C5": 77
+      "C1": 62,
+      "C2": 92,
+      "C3": 73,
+      "C4": 92,
+      "C5": 79
     }
   }
 }
