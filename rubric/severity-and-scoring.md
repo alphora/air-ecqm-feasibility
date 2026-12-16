@@ -35,6 +35,22 @@ A C1–C4 finding is **major** in one of two cases, and in no other:
   way. Say what the spec counts, what the CQL would count, and why the difference is
   material.
 
+**Faithful is judged against the model, not against what EHRs capture today**
+([ADR-0015](../docs/adr/0015-only-faithful-cql-means-faithful.md)). Ask: is there a profile
+and element that can hold what the spec describes, such that CQL over it counts what the
+spec counts? If yes, changed meaning **fails** whatever the capture rate, even when the
+faithful route needs data no EHR records today and the implementation anyone would really
+build is lossier. It holds only when *every* representation the model offers miscounts.
+
+- **The two routes don't compose.** No home already needs all three checks empty *and* new
+  EHR capture, so a home found by check 1 or 2 ends it; changed meaning needs a home, and
+  a home that fits the spec's concept ends that one. Data with a home but no capture is
+  therefore not major by either route. Record the gap as a major C5 flag, and say in the
+  C1–C4 finding which flag carries it.
+- **A choice between homes is a design decision.** When two profiles can each hold the data
+  but count different sets, and at least one is faithful, the finding records the choice
+  and the steward sign-off: moderate.
+
 Otherwise the finding is **moderate** at most, even when a design decision or steward
 sign-off is still needed. Record each check as evidence (where you looked and what came
 back):

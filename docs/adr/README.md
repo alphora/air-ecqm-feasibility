@@ -29,3 +29,4 @@ Status values: `Proposed`, `Accepted`, `Superseded by ADR-NNNN`, `Deprecated`.
 | [0012](0012-overall-score-is-mean-of-criteria.md) | The overall score is the mean of the criterion sub-scores | Superseded by ADR-0013 |
 | [0013](0013-effort-class-and-workload-score.md) | Score by effort class and workload | Accepted (workload scale to be calibrated) |
 | [0014](0014-design-decisions-and-direct-mappings.md) | Grade terminology by design decisions; direct mappings are not findings | Accepted |
+| [0015](0015-only-faithful-cql-means-faithful.md) | "The only faithful CQL" is judged against the model, not against capture today | Accepted |

@@ -168,6 +168,13 @@ say what each counts and why the difference is material). Otherwise grade **mode
 at most. Data that exists but is often held outside the EHR is a C5 flag, not a C1–C4
 major. "No code exists" alone is moderate.
 
+**Faithful means faithful to the model, not populated in practice** (ADR-0015). If a
+profile and element can hold what the spec describes, changed meaning fails whatever the
+capture rate; it holds only when every representation the model offers miscounts. The two
+routes don't compose: data with a home but no capture is moderate at most, with the gap
+recorded as a major C5 flag that the C1–C4 finding names. A choice between two homes that
+count different sets, at least one of them faithful, is a design decision: moderate.
+
 **Evidence:** every finding cites at least one item:
 
 - `spec` with `page`
@@ -247,6 +254,9 @@ inputs and the rubric, and checks:
   data counts is needed, and that every value set it cites as cover is active in VSAC.
 - that no technical issue is filed under C5, and that every major or severe C5 finding
   is graded correctly (severe marks the measure as blocked)
+- that a C1–C4 finding held to moderate because the data has a home it rarely occupies
+  names the major C5 flag that carries the capture gap (ADR-0015); if there is no such
+  flag, the gap has been dropped rather than moved
 
 It reports problems as a list. It does **not** edit any file and does **not** run
 `scripts/score.py`. Fix what's confirmed
