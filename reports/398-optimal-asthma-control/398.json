@@ -12,7 +12,7 @@
     "specYear": 2026,
     "targetProgramYear": 2027,
     "substantiveChangesInTargetYear": true,
-    "notes": "Pages 7 to 12 are flow diagrams and were checked by the extract step. The measure has no CMS eCQM ID, so there is no published eCQM logic for this measure. The 2026 spec is version 10.0, December 2025."
+    "notes": "No CMS eCQM ID, so published eCQM logic could not be checked. Value set coverage (eCQM release value sets covering >= 80% of a data element's codes): reuse for asthma diagnosis (Asthma, 100%) and visit codes (ContactOrOfficeVisit, 83%, though a new 18-code set is advised). New value sets needed for COPD/CF/respiratory failure exclusion, urgent care, the four instrument scores and (if used) ED/hospitalization question answers. No direct-reference codes are used; all quality-data codes (M1021, M1457, M1458, M1459, M1460, G9432, G9434, G9521, G9522) are in the VSAC HCPCS code system but in no value set. The code system for M and G codes is not named in the spec."
   },
   "environment": {
     "usQualityCore": "0.5.0",
@@ -23,459 +23,539 @@
     "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
   },
   "status": "assessed",
-  "summary": "Measure 398 (Optimal Asthma Control) can be converted to an eCQM, but it takes a moderate amount of design work and no part of it blocks conversion. The denominator and exclusions use asthma, COPD, hospice and visit data that mostly already exist in published value sets, so replacing the registry codes is routine, except for the 'urgent care only' rule, which needs a steward definition. The numerator needs more decisions: how to choose among four asthma control questionnaires with different age rules and cut-offs, and whether the emergency visit and hospital stay count comes from patient reports or from encounter records. The seven performance rates have to be built as several groups with age strata in MADiE. Separately, three of the four questionnaires are commercially licensed and the patient-reported data are often not structured in the EHR, which are flagged for CMS and AIR, and the 2027 version of the measure has substantive changes that this 2026 review has not seen.",
+  "summary": "Measure 398 asks whether patients aged 5 to 50 with asthma have well-controlled asthma, shown by a score on one of four questionnaires, and have had fewer than two asthma-related emergency visits or hospital stays in the past year. The data model can hold everything the measure needs, and no finding is major, so the technical work is design decisions: how the questionnaire scores and the past-year visit counts are coded and counted, how urgent care visits are identified, and how to build seven reported rates. The larger concerns are not technical: the four questionnaires are proprietary, their results are often not stored as structured EHR data, and the measure has substantive 2027 changes that this 2026 spec may not show.",
   "findings": [
     {
       "id": "398-C1-01",
       "criterion": "C1",
-      "severity": "minor",
-      "finding": "Two denominator quality-data codes need replacing with diagnosis data. M1457 (asthma diagnosis with any contact in the current or prior period, or on the active problem list) is replaced by a Condition retrieve using an asthma value set; the 18 ICD-10-CM asthma codes in the denominator are already covered by the active eCQM-release value set Asthma (2.16.840.1.113883.3.526.3.362, 18 of 18 codes), so M1457 needs no new terminology (its timing is in 398-C3-03). M1460 (COPD, emphysema, cystic fibrosis or acute respiratory failure exclusion) is replaced by a diagnosis value set. The spec itself lists the 25 reference ICD-10-CM codes under M1460, so the codes are determined; no active published value set matches them (the best candidates are the generic all-diagnosis DiagnosisICD10CM set at 24 of 25 and sets under 80% that are not the same concept), so a new value set is authored from the listed codes. Neither M-code belongs to any VSAC value set (0 value sets each), and both are used directly with no value set in the spec.",
+      "severity": "moderate",
+      "finding": "Numerator component 1 is reported with quality-data codes G9432 (well controlled) and G9434 (not well controlled, or no tool used, reason not given). An eCQM would use the clinical data behind them: a LOINC-coded score for each named instrument (ACT, C-ACT, ACQ, ATAQ), compared with the spec's thresholds (398-C3-01 owns the comparison). The spec names the four instruments, so the concept is clear, but it does not fix the codes. ACQ is described as 'available in various formats' (page 6), and ATAQ has adult and pediatric versions, so which version's score counts is a design decision. LOINC has an ACT panel code (82674-3, 'Asthma Control Test [ACT]') and ACT item codes (82669-3 and 82673-5 in the Asthma_LOINC expansion, 82671-9 found by search outside it). A search for an ACT total-score code returned nothing, so whether the panel carries a total score was not confirmed and the measure may need a total-score code as well. Asthma_LOINC (2.16.840.1.113762.1.4.1235.251) is retired, so it covers nothing, but it can seed a new value set. Searches for C-ACT, ACQ and ATAQ codes in LOINC returned nothing, so those may need a code request. G9434's 'tool not used, reason not given' needs no code: no result simply leaves the patient out of the numerator. How these scores are held in the EHR is carried by the major C5 flag 398-C5-02.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "M1457 denominator, M1460 denominator exclusion and its Reference Coding list",
-          "page": 2,
-          "note": "Same text for criteria 2 on page 4; the reference-coding list continues on page 3."
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 3,
+          "note": "Component 1 lists ACT >= 20, C-ACT >= 20, ACQ <= 0.75, ATAQ = 0; G9432 and G9434"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 6,
+          "note": "ACQ 'available in various formats'; ATAQ adult and child versions"
         },
         {
           "type": "code",
-          "ref": "M1457",
-          "note": "Quality-data code (HCPCS Level II M-code); 0 value sets in VSAC (398-terminology.json)."
-        },
-        {
-          "type": "code",
-          "ref": "M1460",
-          "note": "Quality-data code; 0 value sets in VSAC. Reference coding E84.0 to J98.3 (25 ICD-10-CM codes) is in the spec."
+          "ref": "G9432, G9434",
+          "page": 3,
+          "note": "HCPCS-style quality G-codes; VSAC display text confirmed; in no value set (terminology file)"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113883.3.526.3.362",
-          "note": "Asthma, status active (checked with vsac.py valueset), eCQM release, covers 18 of 18 asthma codes."
+          "ref": "2.16.840.1.113762.1.4.1235.251",
+          "note": "Asthma_LOINC, status retired (vsac.py valueset); expands to 7 codes incl. ACT 82674-3, 82673-5, 82669-3; no ACQ/C-ACT/ATAQ code"
         },
         {
-          "type": "value-set",
-          "ref": "2.16.840.1.114222.4.11.7356",
-          "note": "DiagnosisICD10CM, active, 24 of 25 COPD-group codes, but it is a generic diagnosis list and not the concept, so it is not cover."
+          "type": "other",
+          "ref": "vsac.py search LOINC 'asthma control test'",
+          "note": "found the ACT panel code 82674-3 and ACT item codes; a search for an ACT total-score code returned nothing"
+        },
+        {
+          "type": "other",
+          "ref": "vsac.py search LOINC 'asthma control questionnaire', 'childhood asthma', 'ATAQ', 'ACQ asthma', 'asthma questionnaire'",
+          "note": "each returned nothing; a listing of 'asthma' (123 of 180 hits shown) had no ACQ, C-ACT or ATAQ code"
         }
       ],
-      "recommendation": "Reuse the Asthma value set. Author a COPD, emphysema, cystic fibrosis and acute respiratory failure value set from the 25 listed ICD-10-CM codes and publish it in VSAC.",
-      "confidence": "verified"
+      "recommendation": "Author one value set per instrument from the LOINC codes that exist. Confirm whether the ACT panel code carries a total score or a separate score code is needed. Ask the steward which ACQ and ATAQ versions count, and request LOINC codes where none exist.",
+      "confidence": "inferred"
     },
     {
       "id": "398-C1-02",
       "criterion": "C1",
       "severity": "minor",
-      "finding": "M1458 (patient died before the end of the performance period) and M1459 (hospice or palliative care at any time in the performance period) are exclusion quality-data codes. Death is recorded as Patient.deceased[x] and needs no terminology. Hospice and palliative care are covered by active published value sets that CMS eCQMs already use (Hospice Care Ambulatory 2.16.840.1.113883.3.526.3.1584, Hospice Encounter 2.16.840.1.113883.3.464.1003.1003, Hospice Diagnosis 2.16.840.1.113883.3.464.1003.1165, Palliative Care Encounter, Intervention and Diagnosis), and the published Hospice and PalliativeCare libraries and CMS159 build exactly these exclusions. The spec names the concept but no codes, though the concept maps to these established definitions, so no new decision about which data counts is needed. Work is reuse and adaptation.",
+      "finding": "Numerator component 2 is reported with G9521 and G9522 (fewer than two, or two or more, ED visits and asthma hospitalizations in the past 12 months, or 'patient not screened'). The clinical data an eCQM needs is the ED and inpatient encounters themselves, or the patient's answers to the two questions in the numerator note. Active published value sets cover the encounter reading: Emergency Department Visit (2.16.840.1.113883.3.117.1.7.1.292) and Encounter Inpatient (2.16.840.1.113883.3.666.5.307), both used in CQMConcepts, plus the active Asthma value set (2.16.840.1.113883.3.526.3.362) for 'due to asthma'. Which source is used (encounters or patient answers) is decided in 398-C2-02. If the question-answer route is chosen, two LOINC question codes would be needed; a LOINC search for asthma emergency and hospitalization questions returned nothing.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "M1458 and M1459 in denominator exclusions",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
           "page": 3,
-          "note": "Page 4 for criteria 2."
+          "note": "Numerator note: sum of ED visits and overnight hospitalizations due to asthma in last 12 months must be less than two; G9521, G9522"
         },
         {
           "type": "code",
-          "ref": "M1458",
-          "note": "Quality-data code; 0 value sets in VSAC."
-        },
-        {
-          "type": "code",
-          "ref": "M1459",
-          "note": "Quality-data code; 0 value sets in VSAC."
+          "ref": "G9521, G9522",
+          "page": 3,
+          "note": "quality G-codes; in no value set (terminology file)"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113883.3.526.3.1584",
-          "note": "Hospice Care Ambulatory, active (vsac.py valueset)."
+          "ref": "2.16.840.1.113883.3.117.1.7.1.292",
+          "note": "EmergencyDepartmentVisit, active; declared in CQMConcepts.cql"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113883.3.464.1003.1167",
-          "note": "Palliative Care Diagnosis, active (vsac.py valueset); Palliative Care Encounter 2.16.840.1.113883.3.464.1003.101.12.1090 and Intervention 2.16.840.1.113883.3.464.1003.198.12.1135 also active."
+          "ref": "2.16.840.1.113883.3.666.5.307",
+          "note": "EncounterInpatient, active; declared in CQMConcepts.cql"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.362",
+          "note": "Asthma, active, eCQM release, 18/18 of the spec's ICD-10-CM codes"
         },
         {
           "type": "other",
-          "ref": "Hospice.cql 7.2.000 and PalliativeCare.cql 2.2.000 (dqm-content-cms-2026, USQualityCore 0.5.0)",
-          "note": "Opened in this run. Shared libraries that detect hospice and palliative care from encounters, assessments, orders, procedures and conditions."
-        },
-        {
-          "type": "ecqm",
-          "ref": "CMS159 (CMS159FHIRDepRemissionat12Months.cql, dqm-content-qicore-2025)",
-          "note": "Opened in this run. Retrieves ObservationScreeningAssessment by instrument value set, takes Last(... sort by effective).value < 5 as the numerator, and builds hospice, palliative care and death exclusions. One instrument and one threshold; it has no age-dependent choice among instruments."
+          "ref": "vsac.py search LOINC 'asthma emergency', 'asthma hospitalization', 'asthma visits'",
+          "note": "returned nothing"
         }
       ],
-      "recommendation": "Include the published Hospice and PalliativeCare libraries and use Patient.deceased for M1458.",
+      "recommendation": "Reuse the three active value sets. Decide the data source in 398-C2-02.",
       "confidence": "verified"
     },
     {
       "id": "398-C1-03",
       "criterion": "C1",
-      "severity": "moderate",
-      "finding": "M1021 (patient had only urgent care visits) stands for a care setting, not a clinical fact. The eCQM needs data that identifies urgent care encounters, and the denominator note also requires that visits to a primary care setting count 'regardless of reason or scheduling status'. The spec gives no codes for either setting, only the M-code. No VSAC value set contains M1021, and a VSAC search found no urgent-care encounter value set (SNOMED 702927004 'Urgent care clinic' appears only in generic facility-type sets, and 462541000124109 'Urgent care service' is in none). Which Encounter class, type, service type or Location type counts as urgent care or primary care changes which patients are excluded, so this is a design decision that needs steward sign-off.",
+      "severity": "minor",
+      "finding": "M1457 ('diagnosis of asthma with any contact in the current or prior performance period, or asthma on an active problem list') is a quality-data code that restates the asthma diagnosis criterion. An eCQM drops it and tests Condition records coded in the active Asthma value set (2.16.840.1.113883.3.526.3.362, eCQM release, covers all 18 ICD-10-CM codes in the denominator). The two time windows are logic and belong to 398-C3-03.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "M1021 in denominator note and denominator exclusion; primary care and urgent care setting text",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
           "page": 2,
-          "note": "Exclusion text on page 3; criteria 2 on page 4."
+          "note": "M1457 in the denominator"
         },
         {
           "type": "code",
-          "ref": "M1021",
-          "note": "Quality-data code; 0 value sets in VSAC."
+          "ref": "M1457",
+          "page": 2,
+          "note": "HCPCS Level II quality-data code; in no value set (terminology file)"
         },
         {
-          "type": "other",
-          "ref": "vsac.py search 'urgent care' --system SNOMED, then vsac.py valuesets-for-code 702927004 and 462541000124109",
-          "note": "702927004 is in 3 generic sets (ExposureLocation, HealthcareFacilityTypeSCT, HealthcareServiceLocationTypeCombined); 462541000124109 is in none. No urgent-care encounter value set found."
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.362",
+          "note": "Asthma, active; 18/18 codes matched (terminology file)"
         }
       ],
-      "recommendation": "Ask the steward to define urgent care and primary care settings (for example Encounter.serviceType or Location.type), then author a value set.",
+      "recommendation": "Use the Asthma value set directly; no new value set.",
       "confidence": "verified"
     },
     {
       "id": "398-C1-04",
       "criterion": "C1",
-      "severity": "moderate",
-      "finding": "G9432 and G9434 (component 1 performance met and not met) are result codes. The clinical data an eCQM needs is the total score of the asthma control instrument, held as a LOINC-coded observation, with the met and not-met result computed from the score (not-met includes 'tool not used', which is just no qualifying result). A value set of the instrument score codes does not exist as an active published set. LOINC has the ACT total score (82668-5, 'Total score [ACT]') and the ACT panel (82674-3), but the only active value set holding 82668-5 is the generic ScreeningAndAssessmentSurveyCodes (2.16.840.1.113762.1.4.1267.13), and the asthma LOINC set holding the ACT panel (Asthma_LOINC 2.16.840.1.113762.1.4.1235.251) is retired. I did not find LOINC total-score codes for the C-ACT, ACQ or ATAQ with the UTS word search (inconclusive, not proof that none exist). The spec also leaves open which version counts: ACQ has several versions (ACQ-5, 6, 7) and the ATAQ has adult and child versions, each with its own score and one stated threshold. Choosing the score codes and versions that count is a design decision, so the work is moderate.",
+      "severity": "minor",
+      "finding": "M1460 (COPD, emphysema, cystic fibrosis or acute respiratory failure) is a quality-data code. The spec gives a 'reference coding' list of 24 ICD-10-CM codes (E84.x, J43.x, J44.x, J68.4, J96.0x/J96.2x, J98.2, J98.3) and says other codes meeting the intent may be used, but it does determine the codes. No single active eCQM-release value set covers the list: the best (ComorbidConditionsForRespiratoryConditions, 2.16.840.1.113883.3.464.1003.102.12.1025) matches 11 of 24 and AcuteRespiratoryFailure (2.16.840.1.113762.1.4.1248.88) matches 6; the CysticFibrosis and COPD sets that cover the rest are retired. A new value set built from the 24 listed codes is needed.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Numerator component 1 and the performance codes G9432 and G9434",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
           "page": 3,
-          "note": "Criteria 2 on page 5; instrument descriptions on page 6."
+          "note": "M1460 reference coding list"
         },
         {
           "type": "code",
-          "ref": "G9432",
-          "note": "Quality-data code; 0 value sets in VSAC."
-        },
-        {
-          "type": "code",
-          "ref": "G9434",
-          "note": "Quality-data code; 0 value sets in VSAC."
-        },
-        {
-          "type": "code",
-          "ref": "82668-5",
-          "note": "LOINC 'Total score [ACT]' exists in VSAC (lookup, LOINC 2.83); its only value set is the generic survey-codes set 2.16.840.1.113762.1.4.1267.13 (active)."
+          "ref": "M1460",
+          "page": 2,
+          "note": "quality-data code; in no value set"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113762.1.4.1235.251",
-          "note": "Asthma_LOINC, status retired (vsac.py valueset); holds ACT panel 82674-3 and items only. Retired sets cover nothing but can seed a new one."
+          "ref": "2.16.840.1.113883.3.464.1003.102.12.1025",
+          "note": "active; contains 11 of the 24 listed codes (checked by expansion)"
         },
         {
-          "type": "other",
-          "ref": "vsac.py search 'C-ACT', 'ACQ', 'ATAQ', 'asthma questionnaire' --system LOINC",
-          "note": "No hits; the UTS search needs every word to match, so this is not conclusive."
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1248.88",
+          "note": "AcuteRespiratoryFailure, active; contains 6 of 24"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.464.1003.102.12.1002",
+          "note": "CysticFibrosis, retired"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.666.5.776",
+          "note": "COPD, retired"
         }
       ],
-      "recommendation": "Ask LOINC and the steward which total-score codes represent each instrument version, request any missing codes, and author an asthma control tool score value set.",
-      "confidence": "inferred"
+      "recommendation": "Author a value set from the 24 listed codes. Treat 'other codes that meet the intent' as steward-optional extras.",
+      "confidence": "verified"
     },
     {
       "id": "398-C1-05",
       "criterion": "C1",
-      "severity": "moderate",
-      "finding": "G9521 and G9522 (component 2 performance met and not met: total ED visits plus inpatient hospitalizations under two in 12 months, or not screened) are result codes. The clinical data is utilization for asthma: emergency department visits that did not lead to admission, and overnight inpatient stays. The replacement depends on the source chosen in 398-C2-02, and each route has a terminology need. (1) Encounter-derived counts: active published value sets already cover the encounter types (Emergency Department Visit 2.16.840.1.113883.3.117.1.7.1.292 and Encounter Inpatient 2.16.840.1.113883.3.666.5.307, both active) and asthma (see 398-C1-01), so this route needs no new value set. (2) Patient-reported counts, which is what the spec wording describes ('the patient's submitted values' to the questions on ED visits and overnight stays due to asthma in the last 12 months): the questions need LOINC-coded observations. LOINC searches for 'asthma visits', 'emergency department visits asthma' and 'asthma hospitalizations' returned 0 hits, so no such codes were found. The UTS search needs every word to match, so this is not proof that none exist. A code request or a decision about which existing codes count is needed, so the work is moderate. Which source is used is recorded once in 398-C2-02 and the counting window in 398-C3-02; only the terminology is graded here.",
+      "severity": "minor",
+      "finding": "M1458 (died before the end of the performance period) and M1459 (hospice or palliative care at any time in the period) are quality-data codes. Death needs no code: it is read from Patient.deceased[x]. Hospice and palliative care are covered by active value sets, for example HospiceCareAmbulatory (2.16.840.1.113883.3.526.3.1584), HospiceEncounter (2.16.840.1.113883.3.464.1003.1003), PalliativeCareEncounter (2.16.840.1.113883.3.464.1003.101.12.1090) and PalliativeCareDiagnosis (2.16.840.1.113883.3.464.1003.1167), and by the shared Hospice and PalliativeCare libraries listed in the CMS QMD library index. The spec states the concept clearly, so no design decision arises. Library contents were not opened in this run.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Numerator component 2, NUMERATOR NOTE, G9521 and G9522",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
           "page": 3,
-          "note": "G9522 continues on page 4; criteria 2 on page 5."
+          "note": "M1458, M1459 in the denominator exclusions"
         },
         {
           "type": "code",
-          "ref": "G9521",
-          "note": "Quality-data code; 0 value sets in VSAC."
-        },
-        {
-          "type": "code",
-          "ref": "G9522",
-          "note": "Quality-data code; 0 value sets in VSAC."
+          "ref": "M1458, M1459",
+          "page": 3,
+          "note": "quality-data codes; in no value set"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113883.3.117.1.7.1.292",
-          "note": "Emergency Department Visit, active (vsac.py valueset); used by CQMConcepts."
+          "ref": "2.16.840.1.113883.3.526.3.1584",
+          "note": "HospiceCareAmbulatory, active (vsac.py valueset)"
         },
         {
           "type": "value-set",
-          "ref": "2.16.840.1.113883.3.666.5.307",
-          "note": "Encounter Inpatient, active (vsac.py valueset); used by CQMConcepts and CMS159."
+          "ref": "2.16.840.1.113883.3.464.1003.101.12.1090",
+          "note": "PalliativeCareEncounter, active (vsac.py valueset)"
         },
         {
           "type": "other",
-          "ref": "vsac.py search 'asthma visits', 'emergency department visits asthma', 'asthma hospitalizations' --system LOINC",
-          "note": "Each returned not-found, 0 hits. UTS requires all words to match, so the result is inconclusive."
+          "ref": "cql:cms-qmd pages/refactored_index.md",
+          "note": "lists Hospice 7.2.000 and PalliativeCare 2.2.000 for CMS 2026 content; CQL not opened"
         }
       ],
-      "recommendation": "Reuse the CQMConcepts encounter value sets and the Asthma value set for the encounter route. For the patient-reported route, search LOINC further or request codes for the ED visit and overnight stay count questions.",
+      "recommendation": "Reuse the Hospice and PalliativeCare libraries and Patient.deceased[x].",
       "confidence": "inferred"
+    },
+    {
+      "id": "398-C1-06",
+      "criterion": "C1",
+      "severity": "moderate",
+      "finding": "M1021 ('only urgent care visits during the performance period') is a quality-data code with no clinical code or value set behind it. The spec does not say how an urgent care visit is identified. It could be an encounter type code (for example SNOMED 702927004 'Urgent care clinic' or 462541000124109 'Urgent care service', found by search), an encounter class or service type, or the location type. These count different visits, so which data counts is a design decision for the steward. The spec also contradicts itself in the denominator note: M1021 'may be used' for an urgent-care-only patient, but the exclusion removes such patients. The 'only' logic over all visits is 398-C3-03.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 2,
+          "note": "Denominator note about M1021 and urgent care vs primary care setting"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 3,
+          "note": "Denominator exclusion: patient had only urgent care visits: M1021"
+        },
+        {
+          "type": "code",
+          "ref": "M1021",
+          "page": 2,
+          "note": "quality-data code; in no value set"
+        },
+        {
+          "type": "other",
+          "ref": "vsac.py search SNOMED 'urgent care'",
+          "note": "702927004 Urgent care clinic; 462541000124109 Urgent care service; no published value set found"
+        }
+      ],
+      "recommendation": "Ask the steward how urgent care is identified, then author one value set.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "398-C1-07",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "The denominator lists 18 CPT office and telehealth visit codes (98012-98016, 99211-99215, 99392-99396, 99421-99423). The best eCQM-release value set, ContactOrOfficeVisit (2.16.840.1.113762.1.4.1080.5), covers 15 of 18 (83%), so using it would drop three listed codes. The active EncounterTypeCPT value set (2.16.840.1.113762.1.4.1267.29) holds all 18 but is broader than the list. A new value set of exactly the listed codes is the faithful choice. The spec determines the codes, so this is authoring only.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 2,
+          "note": "CPT list for criteria 1"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 4,
+          "note": "CPT list for criteria 2 (asterisks differ)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1080.5",
+          "note": "ContactOrOfficeVisit, active, eCQM release, 15/18 codes"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1267.29",
+          "note": "EncounterTypeCPT, active, 18/18 but broader"
+        }
+      ],
+      "recommendation": "Author a value set of the 18 listed CPT codes, seeded from ContactOrOfficeVisit.",
+      "confidence": "verified"
     },
     {
       "id": "398-C2-01",
       "criterion": "C2",
       "severity": "minor",
-      "finding": "The four asthma control tools (ACT, C-ACT, ACQ, ATAQ) are instruments, so each result has to be a LOINC-coded Observation Screening Assessment with the total score as the value, for example in Observation.value[x] as an integer or Quantity. Item-level answers, a scanned form or a result held only in a PDF will not do. ACQ and ATAQ scores are also scored in different directions (ACQ lower is better, ATAQ 0 is best). The profile and its value[x] types support this directly; the finding records the requirement that the EHR holds a coded total, not a gap in the model. Which LOINC codes count is owned by 398-C1-04.",
+      "finding": "The tool results are assessment instruments. They map to the US Quality Core Observation Screening Assessment profile (Observation.code, value[x], effective[x]), which fixes category to survey. One LOINC-coded Observation per instrument holds the total score: integer for ACT, C-ACT and ATAQ, Quantity or decimal for ACQ (threshold 0.75). Results stored only as QuestionnaireResponse resources are not covered, because that profile is outside US Quality Core conformance. No negation profile is needed: 'tool not used, reason not given' is absence of evidence. The codes are in 398-C1-01 and the thresholds in 398-C3-01.",
       "evidence": [
         {
           "type": "profile",
           "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
-          "note": "code is 1..1 with a preferred binding to US Core survey codes; value[x] allows Quantity, integer and CodeableConcept (profiles/0.5.0 element table)."
+          "note": "code 1..1, value[x] allows Quantity/integer, effective[x]; category survey"
         },
         {
           "type": "other",
-          "ref": "cql:cms-qmd pattern_observations 'Surveys and Assessments'",
-          "note": "Opened in this run: measures use ObservationScreeningAssessment, characterized by code with category survey."
+          "ref": "fhir:usqualitycore SKILL.md Conformance",
+          "note": "QuestionnaireResponse listed as out of scope for conformance"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pages/pattern_observations.md 'Surveys and Assessments'",
+          "note": "retrieve by Screening Assessment profile and code"
         },
         {
           "type": "spec",
-          "ref": "ACT, C-ACT, ACQ and ATAQ thresholds",
-          "page": 3
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 3,
+          "note": "Instruments and thresholds"
         }
       ],
-      "recommendation": "Require the total score as a coded Observation in the eCQM data requirements and state this in measure guidance.",
+      "recommendation": "Use the Screening Assessment profile with LOINC total-score codes. State that item-level answers alone are not enough.",
       "confidence": "verified"
     },
     {
       "id": "398-C2-02",
       "criterion": "C2",
       "severity": "moderate",
-      "finding": "Component 2 counts emergency department visits (without admission) and overnight inpatient stays due to asthma in the last 12 months, and the numerator note says the sum of 'the patient's submitted values' to those questions must be under two. US Quality Core can hold the data in two different ways that count different events. (1) Patient-reported counts as Simple Observation (or Observation Screening Assessment) answers, which is what the spec wording describes and includes visits at any facility. (2) Counts derived from Encounter resources (class or type for ED and inpatient, linked to asthma by reasonCode, a ConditionEncounterDiagnosis or a problem-list prevalence period), which counts only visits that the reporting EHR or its exchange partners hold, and needs a coded link to asthma. Both have a home and a published pattern, so this is not a gap. Choosing the source changes which visits count, so it needs steward sign-off. If the steward wants (1), the questions also need LOINC codes (not found; see 398-C1-05 and 398-C5-03).",
+      "finding": "Component 2 (fewer than two asthma ED visits and overnight hospitalizations in 12 months) can be held in two places that count different sets. (a) The patient's answers to the two numerator-note questions, as an Observation (Screening Assessment or Simple Observation) with an integer value: this is what the spec words ('submitted values') describe, and it includes care received elsewhere. (b) Counting Encounter records of ED and inpatient type linked to asthma: this sees only encounters the reporting system holds. Both have a home in US Quality Core 0.5.0, and (a) is faithful to the spec, so this is a design decision for the steward, not a gap in the model. Route (a) needs new capture of patient-reported counts, carried by the major C5 flag 398-C5-02. The counting logic is 398-C3-02 and the codes 398-C1-02.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Numerator component 2 and NUMERATOR NOTE",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
           "page": 3,
-          "note": "Criteria 2 on page 5."
+          "note": "Numerator note: sum of the patient's submitted values for the two questions"
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
+          "note": "Encounter.type, Encounter.period, Encounter.diagnosis, Encounter.reasonCode"
         },
         {
           "type": "profile",
           "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-simple-observation",
-          "note": "Check 1 for no home: a profile and element exist (Observation.value[x] integer). Also USQualityCore Encounter (class, type, reasonCode) for the derived route."
+          "note": "Observation.value[x] allows integer"
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+          "note": "hasMember for question sets"
         },
         {
           "type": "other",
-          "ref": "cql:cms-qmd pattern_observations 'Simple Observations'; pattern_encounters 'Evidence of Diagnosis during an Encounter' and hospitalization functions",
-          "note": "Check 2 for no home: both pages opened in this run and cover each route."
-        },
-        {
-          "type": "ecqm",
-          "ref": "No CMS eCQM ID for 398",
-          "note": "Check 3: there is no published eCQM logic to open, which is recorded as not a source of evidence either way. CMS159 was opened for other patterns and has no utilization count."
+          "ref": "cql:cms-qmd pages/pattern_encounters.md 'Evidence of diagnosis during an encounter'",
+          "note": "diagnosis can come from Encounter.diagnosis, a problem list Condition or Encounter.reasonCode"
         }
       ],
-      "recommendation": "Have the steward choose patient-reported or encounter-derived counts, and say whether outside visits must count.",
-      "confidence": "verified"
+      "recommendation": "Pick the source with the steward; document the choice in the measure. Encounter-derived counts are the practical default but count fewer events.",
+      "confidence": "inferred"
     },
     {
       "id": "398-C3-01",
       "criterion": "C3",
       "severity": "moderate",
-      "finding": "Component 1 needs 'the most recent asthma control tool result' during the measurement period from any of four instruments, each with its own rule: ACT 20 or above for ages 12 and older, C-ACT 20 or above for ages 11 and younger, ACQ 0.75 or lower for ages 17 and older (a lower-is-better score), ATAQ exactly 0 for ages 5 to 17 or 18 and older. The logic must pick the latest result across tools, then test it against that tool's age eligibility and threshold. For ages 12 to 16 only the ACT or ATAQ applies, and a patient whose latest result is from a tool not allowed for their age is not met. The age reference date is not given (see 398-C3-03). C-ACT is listed for criteria 1 only. The spec's '0 to 5' ACT scale on page 6 is the per-question scale; the five questions sum to a total of 5 to 25, so the cut-off of 20 is consistent. CMS159 is a precedent for the single-tool pattern (Last result, sorted by effective, compared to a threshold), but I found no published eCQM or dQM with several instruments with age-specific thresholds in one numerator, so the combination has no precedent. It is expressible in CQL, and needs design choices.",
+      "finding": "Component 1 needs 'the most recent asthma control tool result in the measurement period' across four different patient-reported instruments, each with its own threshold (ACT >= 20, C-ACT >= 20, ACQ <= 0.75, ATAQ = 0) and age range (ACT 12+, C-ACT 11 and under, ACQ 17+, ATAQ 5-17 or 18+). Ranges overlap (a 17-year-old fits ACT, ACQ and ATAQ). Four things are open: whether 'most recent' is across all tools or among age-appropriate ones; the age date (not stated); the ACQ/ATAQ version (see 398-C1-01); and why C-ACT is missing from the criteria 2 list on page 5 although it is named in the performance-met text. Also, the numerator is all-or-nothing across both components (a simple 'and'). The cms-qmd patterns cover retrieving one screening assessment, but no pattern for a most-recent result across several instruments with age-specific thresholds was found in the pattern pages. No CMS eCQM ID exists to check published logic. This is a design decision with a known building block, not new territory.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Numerator component 1 instruments, age bands and thresholds",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
           "page": 3,
-          "note": "Criteria 2 on page 5; instrument descriptions on page 6."
+          "note": "Component 1 tool thresholds and ages"
         },
         {
-          "type": "ecqm",
-          "ref": "CMS159 (CMS159FHIRDepRemissionat12Months.cql, dqm-content-qicore-2025)",
-          "note": "Opened in this run. Retrieves ObservationScreeningAssessment by instrument value set, takes Last(... sort by effective).value < 5 as the numerator, and builds hospice, palliative care and death exclusions. One instrument and one threshold; it has no age-dependent choice among instruments."
-        },
-        {
-          "type": "other",
-          "ref": "cql:cms-qmd pattern_observations 'Surveys and Assessments'",
-          "note": "Pattern page opened in this run; it covers retrieving survey observations by code but not choosing among several instruments."
+          "type": "spec",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 5,
+          "note": "Criteria 2 list omits C-ACT"
         },
         {
           "type": "other",
-          "ref": "grep -ri asthma over cql:cms-qmd pages and libraries",
-          "note": "Asthma appears only in claim and encounter diagnosis examples (pattern_claim, pattern_billingrelated, pattern_encounters). No asthma control instrument logic, and no multi-instrument or age-specific tool logic."
+          "ref": "cql:cms-qmd pages/pattern_observations.md",
+          "note": "Surveys and Assessments pattern: single-profile retrieve, no multi-instrument pattern; searched pattern_observations, pattern_conditions, pattern_encounters, pattern_procedures"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pages/pattern_patient.md",
+          "note": "age as of a stated date: ageInYearsAt(start of Measurement Period)"
         }
       ],
-      "recommendation": "Define a per-instrument table of value set, age bounds and comparator, and take the latest qualifying-status result across them. Ask the steward to confirm the age rules.",
-      "confidence": "verified"
+      "recommendation": "Write one most-recent-result definition per instrument and combine. Ask the steward for the age date and the C-ACT discrepancy.",
+      "confidence": "inferred"
     },
     {
       "id": "398-C3-02",
       "criterion": "C3",
       "severity": "moderate",
-      "finding": "Component 2 sums two counts over 'the past 12 months': ED visits not resulting in a hospitalization, and inpatient hospitalizations requiring an overnight stay, both due to asthma. The anchor date for the 12 months is not stated (end of the measurement period, the date of the tool result, or the visit date?). An ED visit that leads to admission must count once, as a hospitalization. Overnight stays and observation stays need a definition. The result is met when the sum is under two. CQMElements has published hospitalization logic that joins an ED visit to the following inpatient stay (Hospitalization Encounters, edVisit()), which handles the ED-to-admission case. A published pattern covers how to link a diagnosis to an encounter. The rolling-window sum and the 'due to asthma' attribution have no published precedent for a utilization count, so the combination is new. If counts are patient-reported instead, this becomes a value comparison and is simpler (398-C2-02).",
+      "finding": "Component 2 counts asthma ED visits that did not lead to a stay plus overnight asthma stays 'in the past 12 months' and requires fewer than two. The 12 months have no stated anchor (end of the performance period, most recent visit or the date of the tool result). 'Due to asthma' needs a link between each encounter and an asthma diagnosis. An ED visit that becomes an admission must count once, as a hospitalization. CMS QMD already has this grouping: CQMElements 'Hospitalization Encounters' groups ED, observation and inpatient encounters, and its edVisit() function finds the ED visit inside a hospitalization. The asthma link follows the encounter-diagnosis pattern. So parts are covered, but the lookback anchor and asthma linking are new choices.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Numerator component 2 and NUMERATOR NOTE",
-          "page": 3
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 3,
+          "note": "Numerator note on ED visits and hospitalizations"
         },
         {
           "type": "other",
-          "ref": "cql:cms-qmd CQMElements.cql 'Hospitalization Encounters', edVisit(), hospitalization() and pattern_encounters 'Hospitalization'",
-          "note": "Opened in this run: existing logic for ED visits that precede admission."
+          "ref": "cql:cms-qmd pages/pattern_encounters.md 'Hospitalization' and 'Hospitalization Encounters'",
+          "note": "groups ED, observation and inpatient encounters into one event; edVisit()"
         },
         {
           "type": "other",
-          "ref": "cql:cms-qmd pattern_encounters 'Evidence of Diagnosis during an Encounter'",
-          "note": "Opened: reasonCode, ConditionEncounterDiagnosis and problem list prevalencePeriod()."
+          "ref": "cql:cms-qmd libraries/CQMElements.cql lines 26-30, 194-220",
+          "note": "Inpatient Encounter and Emergency Department Encounter retrieves; edVisit-style functions opened"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pages/pattern_encounters.md 'Evidence of diagnosis during an encounter'",
+          "note": "links diagnosis to encounter"
         }
       ],
-      "recommendation": "Fix the anchor date and the definition of an overnight stay with the steward, then reuse the CQMElements hospitalization functions and count de-duplicated events.",
+      "recommendation": "Reuse CQMElements hospitalization logic. Fix the lookback anchor and the asthma-link rule with the steward.",
       "confidence": "verified"
     },
     {
       "id": "398-C3-03",
       "criterion": "C3",
-      "severity": "moderate",
-      "finding": "Several denominator timing parameters are left open or are patient-level logic that must be pinned down. (a) The age reference date for 5 to 17 and 18 to 50 is not stated, so a patient who turns 18 in the year could be in either criteria. The same date drives tool eligibility (398-C3-01). (b) M1457 allows asthma with 'any contact' in the current or prior performance period, or on the active problem list at any time in the performance period, so the logic needs a lookback across two periods (CQMConcepts prevalencePeriod() or relevantPeriod()) and a definition of 'contact'. (c) The exclusion diagnoses (COPD and others) have no stated timing: any time, or only in the performance period. (d) 'Only urgent care visits' is a universal test over every visit in the period. The Medicare non-covered-service asterisks on some CPT codes have no effect in an eCQM. These are routine patterns with open parameters.",
+      "severity": "minor",
+      "finding": "The denominator and exclusion timing is routine but has several parts. The undated age criterion is charged once, under 398-C3-01 (start of the measurement period is the usual choice). The asthma criterion looks back to the prior performance period or any problem-list presence in the period, which needs Condition prevalence or relevant-period logic (the cms-qmd pattern warns against isActive() and a known issue affects FHIRCommon prevalenceInterval()). 'Only urgent care visits' needs a test over every visit in the period (identification is 398-C1-06). Hospice or palliative care at any time in the period and death before the period end follow existing library logic. The measure is patient-based and reported once per patient.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Denominator criteria, M1457 timing and exclusion wording",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
           "page": 2,
-          "note": "Criteria 2 on page 4; flow narrative on pages 13 and 14."
+          "note": "Denominator criteria"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 14,
+          "note": "Flow narrative steps 2-9"
         },
         {
           "type": "other",
-          "ref": "cql:cms-qmd pattern_conditions 'prevalencePeriod' and 'relevantPeriod'; pattern_patient age functions",
-          "note": "Pages opened in this run; they cover the lookback and age tests."
+          "ref": "cql:cms-qmd pages/pattern_conditions.md",
+          "note": "use prevalencePeriod() or relevantPeriod(), not isActive(); known issue with prevalenceInterval()"
         },
         {
           "type": "other",
-          "ref": "CMS159FHIRDepRemissionat12Months.cql",
-          "note": "Opened in this run: shows prevalenceInterval() overlap tests for diagnoses and Patient.deceased exclusion."
+          "ref": "cql:cms-qmd pages/pattern_patient.md",
+          "note": "age as of a date; deceased pattern"
         }
       ],
-      "recommendation": "Ask the steward for the age reference date, the meaning of 'contact' and the exclusion diagnosis timing.",
+      "recommendation": "Write with the standard patterns; the age date is settled in 398-C3-01.",
       "confidence": "verified"
     },
     {
       "id": "398-C4-01",
       "criterion": "C4",
       "severity": "moderate",
-      "finding": "The spec requires 7 performance rates from 2 submission criteria: overall 5 to 50 (rate 1), pediatric and adult composite rates (2 and 3), and four single-component rates (component 1 and component 2 for each age band, rates 4 to 7). This is a patient-based proportion measure with a boolean basis, an all-or-nothing numerator and age strata. In MADiE the rates cannot be separate measures; they are modelled as several population criteria (groups), each with its own initial population, denominator, exclusions and numerator, plus an age stratifier (as in the published StratificationPatientExample, which uses criteria-based age stratifiers). A workable design is one composite group with age strata (rates 1 to 3) and a component 1 group and a component 2 group, each stratified by age (rates 4 to 7). MADiE's MeasureReport test-case rules do number groups (Group_1, Group_2) and note a limit on the group number, and its field list has per-group scoring, population basis and stratifier fields, so this is supported, though I could not confirm from the skill how stratifier expected values are entered in test cases (inferred). The MIPS 'data completeness' rates have no MADiE concept (see 398-C5-04). Choosing the grouping is a design decision with a known pattern.",
+      "finding": "The measure is a patient-based proportion (patient-intermediate, once per patient) with two submission criteria (ages 5-17 and 18-50) and seven performance rates: overall, pediatric, adult, and component 1 and component 2 for each age band. MADiE supports more than one population criteria group per measure and an optional stratifier. The seven rates fit as seven groups (overall, two age bands, and four component-only rates), or as three groups with age strata and component rates modelled separately. Seven groups mean seven sets of expected values in every test case and a published measure with many groups; whether CMS reporting treats the overall rate as the primary one (page 1 says it does for MIPS) is not confirmed for eCQM. Proportion scoring with a boolean (patient) basis is covered by MADiE's import examples. For expected values in imported test cases MADiE matches at most nine groups, because the group number is the last character of the group id; that is a test-case import limit, not a limit on the measure. Nothing in the MADiE content makes an adult/pediatric split a tooling problem, and proportion scoring with a boolean (patient) basis appears in its import examples, but neither is stated as a supported-configuration list, so both are inferences. The spec defines no supplemental data elements, so none need modelling.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Measure strata and the 7 performance rates",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
           "page": 1,
-          "note": "Sample calculations on pages 19 and 20."
+          "note": "Two strata, two submission criteria, seven performance rates"
         },
         {
           "type": "madie",
-          "ref": "cql:madie test-case-files.md: one group per population criteria, Group_1, Group_2; expected values by group number",
-          "note": "Verified in this run: multiple groups are supported."
+          "ref": "cql:madie test-case-files.md",
+          "note": "one MeasureReport group per population criteria, Group_1, Group_2...; group number is the last character of the group id, so a tenth group cannot be matched for imported expected values; proportion/boolean-basis import example (opened)"
         },
         {
           "type": "madie",
-          "ref": "cql:cms-qmd MADiE.md Table 4-1: Population Criteria Scoring, Population Basis, Stratifier, Measure Type fields",
-          "note": "Verified in this run: group-level scoring, basis and stratifiers; measure type includes patient-reported outcome."
-        },
-        {
-          "type": "other",
-          "ref": "StratificationPatientExample.cql (dqm-content-cms-2026)",
-          "note": "Opened in this run: criteria-based age stratifiers using ageInYearsAt(end of Measurement Period)."
+          "ref": "cql:cms-qmd pages/MADiE.md",
+          "note": "Population Criteria: one or more groups, Rate Aggregation, Stratifier optional; verified"
         }
       ],
-      "recommendation": "Draft a grouping (3 groups with age strata) and confirm it with the steward. Test stratifier expected values in MADiE 4.2.3.",
+      "recommendation": "Model seven groups, with the overall rate first. Confirm with CMS which group is the primary rate.",
       "confidence": "inferred"
     },
     {
       "id": "398-C5-01",
       "criterion": "C5",
       "severity": "major",
-      "finding": "Three of the four required instruments carry commercial copyright or trademark: ACT (QualityMetric Incorporated), C-ACT (GlaxoSmithKline) and ATAQ (Merck Sharp and Dohme), and the ACQ is distributed by its developer. The spec makes the use of these named tools part of the numerator. An eCQM that requires them would depend on providers and EHR vendors holding licences for electronic use, and on the licence terms allowing use in a CMS measure. I could not check the licence terms, so whether a licence is needed, or forbids EHR or eCQM use, is open.",
+      "finding": "The numerator rests on four proprietary patient-reported instruments. The spec's own notices show ACT is a QualityMetric trademark (2002), C-ACT is copyrighted by GlaxoSmithKline (2007), ATAQ by Merck (2005), and ACQ comes from its developer (Juniper). Using them in a published eCQM, and publishing LOINC panels for their items, may need the owners' permission. Terms for EHR vendors who embed them are also unclear. This is a licensing question, not a technical one, and the steward may already hold permission through the MIPS CQM. It does not by itself stop conversion.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Copyright and trademark notices for ACT, C-ACT and ATAQ; ACQ available from its developer",
-          "page": 6
-        },
-        {
-          "type": "spec",
-          "ref": "Instruments named in the numerator",
-          "page": 3
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 6,
+          "note": "Copyright and trademark notices for ACT, C-ACT, ATAQ; ACQ developer link"
         }
       ],
-      "recommendation": "Ask each instrument owner for terms covering EHR administration and CMS use, and decide whether another tool could be allowed.",
+      "recommendation": "Ask MN Community Measurement whether its permissions extend to eCQM publication and to EHR vendor use.",
       "confidence": "inferred"
     },
     {
       "id": "398-C5-02",
       "criterion": "C5",
-      "severity": "moderate",
-      "finding": "The measure is flagged as having substantive changes in 2027 (measure list, Substantive changes to measures 2027 = X; cmsEcqmId is N/A, so no published eCQM exists). The 2026 spec is version 10.0 (December 2025), and the 2027 measure may differ in populations, instruments, thresholds or codes. This assessment follows the 2026 spec.",
+      "severity": "major",
+      "finding": "Data the numerator needs is often kept outside the structured EHR: asthma control tool scores (paper forms, patient portals, registry or vendor submissions) and patients' answers to the two ED and hospitalization questions. The model can hold both (398-C2-01, 398-C2-02), so this is a capture gap for the C1-C4 findings 398-C1-01 and 398-C2-02, not a data model gap. Providers may need to start storing the total score as a coded Observation.",
       "evidence": [
         {
-          "type": "other",
-          "ref": "reports/work/398-measure-info.json: substantiveChanges2027 = true, cmsEcqmId null"
+          "type": "spec",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 3,
+          "note": "Numerator: results documented; patient-submitted values"
         },
         {
           "type": "spec",
-          "ref": "Version 10.0, December 2025; 2026 collection type",
-          "page": 1
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 6,
+          "note": "Patient reported outcome measures"
         }
       ],
-      "recommendation": "Obtain the 2027 specification before starting authoring and re-check this report against it.",
-      "confidence": "unverified"
+      "recommendation": "Survey pilot sites for how ACT, C-ACT, ACQ and ATAQ results are stored today.",
+      "confidence": "inferred"
     },
     {
       "id": "398-C5-03",
       "criterion": "C5",
-      "severity": "major",
-      "finding": "Component 2 and part of component 1 rest on patient-reported data that is often held outside the structured EHR. The numerator note refers to the patient's 'submitted values' for number of asthma ED visits and overnight stays in 12 months, and a visit at another system will not be in the EHR. Instrument scores are patient-reported and depend on clinic workflow to be captured as a coded total. Where the data are not captured, the eCQM would score the patient as not met. This is a data-capture and workflow concern, and the data has a home in the model (398-C2-01, 398-C2-02), so it is a flag and not a technical gap.",
+      "severity": "moderate",
+      "finding": "The measure list marks Q398 as having substantive changes in 2027. The 2026 spec (version 10.0, December 2025) may not reflect the 2027 measure, so the denominator, numerator and codes assessed here may change.",
       "evidence": [
         {
-          "type": "spec",
-          "ref": "Numerator note: patient's submitted values; PROM definition",
-          "page": 3,
-          "note": "Definition of patient reported outcome measures on page 6."
+          "type": "other",
+          "ref": "reports/work/398-measure-info.json",
+          "note": "substantiveChanges2027 is TRUE"
         },
         {
           "type": "spec",
-          "ref": "Submission mechanism: registry, MIPS CQM",
-          "page": 2
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 1,
+          "note": "Spec is the 2026 collection version 10.0"
         }
       ],
-      "recommendation": "Survey vendors and pilot sites on how often instrument totals and utilization counts are recorded as structured data.",
-      "confidence": "inferred"
+      "recommendation": "Obtain the 2027 specification and re-run this assessment.",
+      "confidence": "verified"
     },
     {
       "id": "398-C5-04",
       "criterion": "C5",
       "severity": "moderate",
-      "finding": "The measure was designed for registry reporting and several concepts have no eCQM equivalent: data completeness rates (performance met plus not met over denominator), 'reason not given' not-met codes that mix a clinical result with a failure to report, a patient-intermediate 'most recent code wins' submission, and 7 performance rates of which rate 1 alone is used for accountability. In an eCQM, missing data is simply not met, which changes how 'tool not used' and 'not screened' are interpreted. The score reported would be a different quantity from MIPS data completeness plus performance.",
+      "finding": "The MIPS CQM separates data completeness from performance: G9434 and G9522 put 'tool not used' and 'not screened, reason not given' in performance not met while a missing submission counts against data completeness. An eCQM has no data completeness step, so patients with no result simply fall out of the numerator. The intent is preserved, but reported rates will not match the MIPS CQM.",
       "evidence": [
         {
           "type": "spec",
-          "ref": "Seven performance rates, data completeness and submission frequency",
-          "page": 1,
-          "note": "Sample calculations on pages 13, 19 and 20."
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 13,
+          "note": "Data completeness and performance rate sample calculations"
         },
         {
-          "type": "code",
-          "ref": "G9434",
-          "note": "Not-met includes 'tool not used, reason not given'."
-        },
-        {
-          "type": "code",
-          "ref": "G9522",
-          "note": "Not-met includes 'patient not screened, reason not given'."
+          "type": "spec",
+          "ref": "2026_Measure_398_MIPSCQM.pdf",
+          "page": 15,
+          "note": "Steps 12 to 14: data completeness not met"
         }
       ],
-      "recommendation": "Agree with the steward how data completeness and the not-reported cases are handled in the eCQM.",
+      "recommendation": "Tell CMS that rates will not be comparable with the MIPS CQM.",
       "confidence": "inferred"
     }
   ],
   "dataElements": [
     {
       "name": "Patient age",
-      "specRef": "Denominator, pages 2 and 4",
-      "profile": "US Quality Core Patient",
+      "specRef": "patient characteristic, pages 2, 4",
+      "profile": "us-quality-core-patient",
       "element": "Patient.birthDate",
       "codeSystems": [],
       "valueSets": [],
@@ -484,8 +564,8 @@
     },
     {
       "name": "Asthma diagnosis (ICD-10-CM)",
-      "specRef": "Denominator, pages 2 and 4",
-      "profile": "US Quality Core Condition Problems and Health Concerns; US Quality Core Condition Encounter Diagnosis",
+      "specRef": "pages 2, 4",
+      "profile": "us-quality-core-condition-encounter-diagnosis | us-quality-core-condition-problems-health-concerns",
       "element": "Condition.code",
       "codeSystems": [
         "ICD-10-CM"
@@ -497,99 +577,16 @@
       "findingIds": []
     },
     {
-      "name": "Asthma diagnosis with contact or active problem list",
-      "specRef": "M1457, pages 2 and 4",
-      "profile": "US Quality Core Condition Problems and Health Concerns; US Quality Core Condition Encounter Diagnosis",
-      "element": "Condition.code with onset[x], abatement[x], recordedDate",
+      "name": "Asthma diagnosis with contact or active problem list (M1457)",
+      "specRef": "pages 2, 4",
+      "profile": "us-quality-core-condition-problems-health-concerns",
+      "element": "Condition.code, Condition.onset[x], Condition.recordedDate",
       "codeSystems": [
-        "HCPCS (M-code)"
+        "ICD-10-CM"
       ],
       "valueSets": [
         "2.16.840.1.113883.3.526.3.362"
       ],
-      "status": "quality-data-code",
-      "findingIds": [
-        "398-C1-01",
-        "398-C3-03"
-      ]
-    },
-    {
-      "name": "Established patient office or telehealth visit",
-      "specRef": "Denominator CPT list, pages 2 and 4",
-      "profile": "US Quality Core Encounter",
-      "element": "Encounter.type, Encounter.class, Encounter.period",
-      "codeSystems": [
-        "CPT"
-      ],
-      "valueSets": [
-        "2.16.840.1.113762.1.4.1267.29",
-        "2.16.840.1.113762.1.4.1080.5"
-      ],
-      "status": "mapped",
-      "findingIds": []
-    },
-    {
-      "name": "COPD, emphysema, cystic fibrosis, or acute respiratory failure diagnosis",
-      "specRef": "M1460, pages 2 to 4",
-      "profile": "US Quality Core Condition Problems and Health Concerns; US Quality Core Condition Encounter Diagnosis",
-      "element": "Condition.code",
-      "codeSystems": [
-        "HCPCS (M-code)",
-        "ICD-10-CM"
-      ],
-      "valueSets": [],
-      "status": "quality-data-code",
-      "findingIds": [
-        "398-C1-01",
-        "398-C3-03"
-      ]
-    },
-    {
-      "name": "Patient died prior to the end of the performance period",
-      "specRef": "M1458, pages 3 and 4",
-      "profile": "US Quality Core Patient",
-      "element": "Patient.deceased[x]",
-      "codeSystems": [
-        "HCPCS (M-code)"
-      ],
-      "valueSets": [],
-      "status": "quality-data-code",
-      "findingIds": [
-        "398-C1-02"
-      ]
-    },
-    {
-      "name": "Hospice or palliative care services",
-      "specRef": "M1459, pages 3 and 4",
-      "profile": "US Quality Core Encounter; Procedure; ServiceRequest; Condition; Observation Screening Assessment",
-      "element": "Encounter.type, Procedure.code, ServiceRequest.code, Condition.code, Observation.code",
-      "codeSystems": [
-        "HCPCS (M-code)",
-        "SNOMED CT",
-        "LOINC"
-      ],
-      "valueSets": [
-        "2.16.840.1.113883.3.526.3.1584",
-        "2.16.840.1.113883.3.464.1003.1003",
-        "2.16.840.1.113883.3.464.1003.1165",
-        "2.16.840.1.113883.3.464.1003.101.12.1090",
-        "2.16.840.1.113883.3.464.1003.198.12.1135",
-        "2.16.840.1.113883.3.464.1003.1167"
-      ],
-      "status": "quality-data-code",
-      "findingIds": [
-        "398-C1-02"
-      ]
-    },
-    {
-      "name": "Only urgent care visits",
-      "specRef": "M1021, pages 2 to 4",
-      "profile": "US Quality Core Encounter",
-      "element": "Encounter.class, Encounter.type, Encounter.serviceType, Encounter.location",
-      "codeSystems": [
-        "HCPCS (M-code)"
-      ],
-      "valueSets": [],
       "status": "quality-data-code",
       "findingIds": [
         "398-C1-03",
@@ -597,74 +594,155 @@
       ]
     },
     {
-      "name": "Asthma control tool result (ACT, C-ACT, ACQ or ATAQ)",
-      "specRef": "Numerator component 1, G9432 and G9434, pages 3 and 5",
-      "profile": "US Quality Core Observation Screening Assessment",
-      "element": "Observation.code, Observation.value[x], Observation.effective[x], Observation.status",
+      "name": "Established patient office or telehealth visit",
+      "specRef": "pages 2, 4",
+      "profile": "us-quality-core-encounter",
+      "element": "Encounter.type, Encounter.period",
       "codeSystems": [
-        "HCPCS (G-code)",
-        "LOINC"
+        "CPT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1080.5"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "398-C1-07"
+      ]
+    },
+    {
+      "name": "COPD, emphysema, cystic fibrosis, acute respiratory failure (M1460)",
+      "specRef": "pages 2-4",
+      "profile": "us-quality-core-condition-encounter-diagnosis | us-quality-core-condition-problems-health-concerns",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
       ],
       "valueSets": [],
       "status": "quality-data-code",
       "findingIds": [
-        "398-C1-04",
+        "398-C1-04"
+      ]
+    },
+    {
+      "name": "Patient died before end of period (M1458)",
+      "specRef": "pages 3, 4",
+      "profile": "us-quality-core-patient",
+      "element": "Patient.deceased[x]",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "398-C1-05"
+      ]
+    },
+    {
+      "name": "Hospice or palliative care (M1459)",
+      "specRef": "pages 3, 4",
+      "profile": "us-quality-core-encounter",
+      "element": "Encounter.type (also Condition.code, Procedure.code and ServiceRequest.code per the Hospice and PalliativeCare libraries)",
+      "codeSystems": [
+        "SNOMED CT",
+        "ICD-10-CM",
+        "CPT",
+        "HCPCS"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.526.3.1584",
+        "2.16.840.1.113883.3.464.1003.101.12.1090"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "398-C1-05"
+      ]
+    },
+    {
+      "name": "Only urgent care visits (M1021)",
+      "specRef": "pages 2-4",
+      "profile": "us-quality-core-encounter",
+      "element": "Encounter.type, Encounter.class, Encounter.location",
+      "codeSystems": [
+        "SNOMED CT"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "398-C1-06",
+        "398-C3-03"
+      ]
+    },
+    {
+      "name": "Asthma control tool result (ACT, C-ACT, ACQ, ATAQ)",
+      "specRef": "pages 3-6",
+      "profile": "us-quality-core-observation-screening-assessment",
+      "element": "Observation.code, Observation.value[x], Observation.effective[x]",
+      "codeSystems": [
+        "LOINC"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1235.251 (retired)"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "398-C1-01",
         "398-C2-01",
         "398-C3-01"
       ]
     },
     {
-      "name": "Emergency department visits and inpatient hospitalizations for asthma",
-      "specRef": "Numerator component 2, G9521 and G9522, pages 3 to 5",
-      "profile": "US Quality Core Encounter, or US Quality Core Simple Observation for patient-reported counts",
-      "element": "Encounter.class, Encounter.type, Encounter.reasonCode, Encounter.period; or Observation.value[x]",
+      "name": "ED visits and asthma hospitalizations in past 12 months",
+      "specRef": "pages 3-5",
+      "profile": "us-quality-core-encounter (or us-quality-core-simple-observation for patient answers)",
+      "element": "Encounter.type, Encounter.period, Encounter.diagnosis (or Observation.value[x])",
       "codeSystems": [
-        "HCPCS (G-code)"
+        "SNOMED CT",
+        "LOINC"
       ],
       "valueSets": [
         "2.16.840.1.113883.3.117.1.7.1.292",
-        "2.16.840.1.113883.3.666.5.307",
-        "2.16.840.1.113883.3.526.3.362"
+        "2.16.840.1.113883.3.666.5.307"
       ],
       "status": "partial",
       "findingIds": [
-        "398-C1-05",
+        "398-C1-02",
         "398-C2-02",
         "398-C3-02"
       ]
     }
   ],
   "itemsToVerify": [
-    "398-C1-04: whether LOINC total-score codes exist for the C-ACT, ACQ and ATAQ, and which ACQ and ATAQ versions count (the UTS word search found none, which is not conclusive).",
-    "398-C4-01: that MADiE 4.2.3 accepts age stratifiers on each of three groups and how stratifier expected values are entered in test cases (inferred from the madie skill and the cms-qmd MADiE page).",
-    "398-C5-01: licence terms of the ACT, C-ACT, ACQ and ATAQ for EHR and eCQM use (inferred from the copyright notices on page 6).",
-    "398-C5-02: what changed in the 2027 version of the measure (no 2027 spec was available).",
-    "Value-set coverage: of 9 data elements with codes, 2 are covered at 80% or more by an eCQM-release value set (asthma diagnosis 100%, established patient visit 83%); the other 7 (M-code and G-code elements, COPD group) need new or reused value sets as set out in the C1 findings.",
-    "MADiE support claims in 398-C4-01 marked inferred rest on the cql:madie and cql:cms-qmd skill content, not on running MADiE 4.2.3."
+    "LOINC total-score codes for C-ACT, ACQ and ATAQ (UTS searches returned none; may exist under other display names).",
+    "Which ACQ version and ATAQ version the steward intends (398-C1-01).",
+    "How the steward identifies urgent care visits, and the contradiction in the M1021 denominator note (398-C1-06).",
+    "Whether the ED/hospitalization count should come from patient answers or encounters, and the 12-month anchor (398-C2-02, 398-C3-02).",
+    "Age as-of date and the C-ACT omission from the criteria 2 list on spec page 5 (398-C3-01).",
+    "Hospice and PalliativeCare library contents (listed in the CMS QMD library index, not opened) (398-C1-05).",
+    "MADiE: that CMS accepts a seven-group measure and treats the overall rate as primary (398-C4-01); assumption beyond the cited MADiE content.",
+    "The 2027 specification (398-C5-03).",
+    "Licensing terms for ACT, C-ACT, ACQ and ATAQ in an eCQM (398-C5-01).",
+    "398-C1-01: whether LOINC panel code 82674-3 carries an ACT total score, or a separate total-score code is needed, was not confirmed.",
+    "398-C4-01 is inferred: the cql:madie content supports multiple groups and the nine-group test-case import limit, but does not publish a supported-scoring-configuration list for US Quality Core measures."
   ],
   "scores": {
     "overall": 70,
     "band": "Moderate feasibility",
     "classSetBy": [
-      "398-C1-03",
-      "398-C1-04",
-      "398-C1-05",
+      "398-C1-01",
+      "398-C1-06",
       "398-C2-02",
       "398-C3-01",
       "398-C3-02",
-      "398-C3-03",
       "398-C4-01"
     ],
-    "workload": 73,
+    "workload": 69,
     "flags": [
       "398-C5-01",
-      "398-C5-03"
+      "398-C5-02"
     ],
     "blockedBy": [],
     "byCriterion": {
-      "C1": 70,
+      "C1": 69,
       "C2": 89,
-      "C3": 76,
+      "C3": 81,
       "C4": 92,
       "C5": 54
     }
