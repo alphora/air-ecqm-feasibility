@@ -1,4 +1,5 @@
 {
+  "autoMemoryEnabled": false,
   "enabledPlugins": {
     "cql@cqf-skills": true,
     "fhir@cqf-skills": true
