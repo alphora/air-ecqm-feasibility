@@ -73,8 +73,8 @@ Section timings are a guide, not a script.
 
 ## 7. Where it stands
 
-- Five pilot measures assessed end to end: four Moderate feasibility, one Low. Specification PDFs
-  for 163 measures are committed and ready.
+- Five pilot measures assessed end to end: all five Moderate feasibility, none blocked.
+  Specification PDFs for 163 measures are committed and ready.
 - Open calibration items, already flagged in the ADRs: the workload scale (150) and the severity
   point values are starting guesses, to be tuned after a full run.
 
