@@ -42,18 +42,23 @@ SUMMARY_COLUMNS = [
 # a Markdown link target ("](url)") is left alone, a URL in plain parentheses is linked, and
 # trailing sentence punctuation stays outside the link.
 _INLINE = re.compile(
-    r"(?P<keep>`[^`]*`|<https?://[^\s<>]+>)"
+    r"(?P<keep>`[^`]*`|<https?://[^\s<>]+>|<(?:mailto:)?[^\s<>@]+@[^\s<>]+>)"
     r"|(?P<url>(?<!\]\()(?<!\w)https?://[^\s<>|`)\]]*[^\s<>|`)\].,;:!?'\"])"
+    # An alphabetic last label keeps versioned canonicals ("...-severity@4.0.1") out.
+    r"|(?P<email>(?<!\]\()(?<!mailto:)(?<![\w.@+-])"
+    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![\w.-]))"
     r"|(?P<angle>[<>*])"
 )
 
 
 def inline(text: str) -> str:
-    """Make free text safe as inline Markdown: link bare URLs, escape <, > and *."""
+    """Make free text safe as inline Markdown: link bare URLs and emails, escape <, > and *."""
 
     def fix(m: re.Match) -> str:
         if m.group("url"):
             return f"<{m.group('url')}>"
+        if m.group("email"):
+            return f"<{m.group('email')}>"
         if m.group("angle"):
             return "\\" + m.group("angle")
         return m.group(0)
