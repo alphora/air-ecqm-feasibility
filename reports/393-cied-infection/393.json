@@ -1,0 +1,566 @@
+{
+  "measure": {
+    "number": "393",
+    "title": "Infection within 180 Days of Cardiac Implantable Electronic Device (CIED) Implantation, Replacement, or Revision",
+    "shortName": "CIED Infection",
+    "steward": "American College of Cardiology Foundation",
+    "scoringType": "proportion",
+    "basis": "patient"
+  },
+  "source": {
+    "specFile": "2026_Measure_393_MIPSCQM.pdf",
+    "specYear": 2026,
+    "targetProgramYear": 2027,
+    "substantiveChangesInTargetYear": false,
+    "notes": "No CMS eCQM ID, so no published eCQM logic was opened. Basis is patient-process per the spec (submitted once per patient); an episode basis is a design option, see 393-C3-02 and 393-C4-01. Spec index window is January 1 to June 30 so the 180-day follow-up stays within the performance period."
+  },
+  "environment": {
+    "usQualityCore": "0.5.0",
+    "madie": "4.2.3",
+    "vsacAvailable": true,
+    "aiModel": "claude-sonnet-5-5",
+    "runDate": "2026-12-17",
+    "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
+  },
+  "status": "assessed",
+  "summary": "This measure counts patients who need a heart device (pacemaker, defibrillator or loop recorder) removed or surgically revised because of an infection within 180 days of the device being implanted, replaced or revised. It can be built as an eCQM: the patient, procedure and hospital admission data have a home in US Quality Core, and the follow-up period fits inside the calendar year because only procedures from January to June are counted. The main work is deciding things the spec leaves open: which infection and removal codes count, how a new device is told apart from a replacement, and which procedure starts the 180 days when a patient has several. No existing eCQM or CMS pattern covers a complication linked to an earlier procedure, so this logic is new. A major non-technical flag is that infections are often treated at another hospital, so the performing practice's EHR may miss them.",
+  "findings": [
+    {
+      "id": "393-C1-01",
+      "criterion": "C1",
+      "severity": "moderate",
+      "finding": "The outcome quality-data codes G9410/G9411 (criteria 1) and G9412/G9413 (criteria 2) report 'admitted within 180 days with an infection requiring device removal or surgical revision' (met) or 'not admitted' (not met). They are one issue and carry no clinical codes: the spec names no diagnosis, procedure or encounter code set for the numerator. An eCQM needs (a) a CIED-infection diagnosis value set, (b) a device removal or surgical revision procedure value set and (c) an inpatient admission (Encounter class, no new terminology). The spec does not decide (a) or (b): which infection diagnoses count (for example device-related infection T82.7XXA, T82.7XXD and T82.7XXS (initial encounter, subsequent encounter, sequela) versus endocarditis, bacteremia or pocket infection codes) and which removal or revision procedures count (device-only removal versus lead extraction, CPT and ICD-10-PCS). Different choices count different patients, so steward sign-off is needed: moderate. The G-code pairs are performance met / not met results, so the eCQM numerator is simply the infected patients (inverse measure) and the not-met codes are not needed. VSAC check: T82.7XXA exists in ICD-10-CM but only in broad value sets (BacterialInfections, Infection, Trauma, DiagnosisICD10CM and similar). No value set specific to CIED infection was found. The only PCS removal/revision codes in the spec are 0JPT0PZ, 0JPT3PZ, 0JWT0PZ and 0JWT3PZ (denominator list), which are in only one active set, the generic ProcedureICD10PCS (0JWT0PZ and 0JWT3PZ are also in the two retired Pocketed Device sets). Not major: a home exists (Condition, Procedure, Encounter) and the codes can be defined.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator options G9410/G9411 (criteria 1) and G9412/G9413 (criteria 2); numerator criteria text",
+          "page": 3,
+          "note": "No code set given for the infection or for removal/revision; also page 4 for criteria 2"
+        },
+        {
+          "type": "spec",
+          "ref": "Criteria 2 numerator options G9412/G9413",
+          "page": 4
+        },
+        {
+          "type": "code",
+          "ref": "G9410, G9411, G9412, G9413",
+          "note": "Quality-data codes; terminology file: 0 value sets, qualityDataCode true, system not named in spec"
+        },
+        {
+          "type": "code",
+          "ref": "T82.7XXA",
+          "note": "VSAC valuesets-for-code: 11 value sets, none CIED-specific (BacterialInfections 2.16.840.1.113762.1.4.1200.288, Infection 2.16.840.1.113762.1.4.1248.98, DiagnosisICD10CM 2.16.840.1.114222.4.11.7356, Trauma, MedicalCohort, ComorbidityRiskFactors, HospitalMeasuresInfectionDiagnosis)"
+        },
+        {
+          "type": "code",
+          "ref": "0JPT0PZ, 0JPT3PZ, 0JWT0PZ, 0JWT3PZ",
+          "note": "Removal and revision PCS codes already in the denominator list; VSAC and the terminology file show only the generic ProcedureICD10PCS 2.16.840.1.114222.4.11.7371 among active sets (0JWT0PZ and 0JWT3PZ are also in the retired Pocketed Device sets 2.16.840.1.113883.3.666.5.1741 and .1840)"
+        }
+      ],
+      "recommendation": "Author a CIED-infection diagnosis value set and a CIED removal/revision procedure value set (ICD-10-PCS and CPT), and have the steward (ACCF/HRS) sign off which infections and which removal or revision procedures count. Use the existing inpatient Encounter class codes for the admission.",
+      "confidence": "verified"
+    },
+    {
+      "id": "393-C1-02",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "The quality-data codes M1454 (new CIED), M1455 (replaced or revised CIED) and M1456 (heart transplant) are reporting flags, not clinical facts. M1456 is defined by the spec itself as ICD-10-PCS 02YA0Z0, 02YA0Z1, 02YA0Z2: a 3-code value set the spec determines (minor). Existing value sets do not match: SolidOrganTransplantProcedures (active, eCQM release, 2.16.840.1.113762.1.4.1272.16) holds 89 codes, and HeartAndLungTransplants (active, 2.16.840.1.113762.1.4.1248.242) holds 32: the three spec codes plus lung, artificial-heart and other codes, so it is not cover. M1454 and M1455 have no codes of their own. They are replaced by classifying the index procedure (new versus replaced or revised) from procedure codes and device history; that logic and its design decision are charged once in 393-C3-03 and are not repeated here.",
+      "evidence": [
+        {
+          "type": "code",
+          "ref": "M1454, M1455, M1456",
+          "page": "2-4",
+          "note": "Quality-data codes, system not named in spec; no VSAC value sets. M1454 p2, M1455 p3, M1456 exclusion p3 (repeated p4)"
+        },
+        {
+          "type": "spec",
+          "ref": "M1455 (criteria 2 denominator) and M1456 exclusion repeated for criteria 2",
+          "page": 4
+        },
+        {
+          "type": "spec",
+          "ref": "Reference Coding for M1456: 02YA0Z0, 02YA0Z1, 02YA0Z2",
+          "page": 3
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1272.16",
+          "note": "SolidOrganTransplantProcedures, active, 89 codes (expanded in this run); contains the 3 heart codes but is not heart-only"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1248.242",
+          "note": "HeartAndLungTransplants, active, 32 codes; not eCQM release"
+        }
+      ],
+      "recommendation": "Author a 3-code Heart Transplant value set from the spec's reference coding. Drop M1454/M1455/M1456 as codes.",
+      "confidence": "verified"
+    },
+    {
+      "id": "393-C1-03",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "Denominator procedure codes: 31 ICD-10-PCS codes (0JH.., 0JP.., 0JW..) and 27 CPT codes (33202 to 33270). All 58 codes are in their VSAC code systems (ICD-10-PCS version 2027 and CPT), but no active CIED-specific eCQM-release value set covers them: eCQM-release coverage is 0 of 31 PCS codes and the best CPT eCQM-release set (CardiacPacer 2.16.840.1.113762.1.4.1178.53) matches 10 of 27 (37%). Other candidates: CardiacPacer 1178.51 (active) 16 of 31 PCS codes; ProcedureICD10PCS 2.16.840.1.114222.4.11.7371 (active, CDC) matches 31 of 31 only because it is a generic list of all PCS procedures; the Pocketed Device Implantation sets (retired, Lantana, 2016) cover 29 of 31 but are retired, so they can seed a new set, not cover it. The spec lists every code, so authoring one combined procedure value set (PCS plus CPT, matching the spec's 'AND/OR') is minor work. Data elements with at least 80% eCQM-release coverage: none (terminology summary dataElementsEcqmCovered80 = 0). All data elements need new value sets. Note the CPT codes are labelled 'patient encounter' in the spec but are procedure codes. The terminology file's reverse lookup was unavailable for CPT 33214 and 33215, so those two were rechecked with vsac.py valuesets-for-code in this run: 33214 is in 5 value sets (including CardiacPacer 1178.53 and 1178.65) and 33215 in 3 (none cardiac); the 10 of 27 figure includes 33214.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator ICD-10-PCS list and CPT list",
+          "page": 2
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.114222.4.11.7371",
+          "note": "ProcedureICD10PCS, active; generic list of all PCS procedures, not a cover"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.666.5.1741",
+          "note": "PocketedDeviceImplantationProcedures, retired"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.666.5.1840",
+          "note": "PocketedDeviceImplantationProceduresICD10PCS, retired"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1178.53",
+          "note": "CardiacPacer, active, eCQM release; 10 of 27 CPT codes (terminology file)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1178.51",
+          "note": "CardiacPacer, active; 16 of 31 PCS codes (counted from the terminology file)"
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/393-terminology.json",
+          "note": "68 codes, all in a VSAC code system; 2 reverse lookups unavailable in the file (33214, 33215), resolved by a direct vsac.py lookup in this run"
+        }
+      ],
+      "recommendation": "Author one 'CIED Implantation, Replacement or Revision Procedures' value set from the 58 listed codes, optionally with subsets by root operation (insertion 0JH, removal 0JP, revision 0JW).",
+      "confidence": "verified"
+    },
+    {
+      "id": "393-C2-01",
+      "criterion": "C2",
+      "severity": "minor",
+      "finding": "Every procedure and outcome code in the spec is a billing code (ICD-10-PCS, CPT, ICD-10-CM). The clinical record holds them directly: Procedure.code accepts either code system (extensible binding) and Condition.code holds the diagnosis, so the faithful route is the clinical Procedure and Condition profiles, and the spec itself allows codes 'within the medical record' to identify patients. The only remaining choice is whether to add an optional claims fallback (Claim.procedure, Claim.diagnosis) as the CMS QMD billing-related pattern describes. Claim and ClaimResponse are outside US Quality Core conformance scope, so the fallback is optional and needs a short steward note. Which source is populated, and whether care outside the practice is visible, is a capture question carried by the major C5 flag 393-C5-01, not by this finding. Charged once for the denominator procedures and the numerator diagnoses and procedures.",
+      "evidence": [
+        {
+          "type": "profile",
+          "ref": "us-quality-core-procedure",
+          "note": "Procedure.code (extensible binding to us-core-procedure-code, whose typical codes include ICD-10-PCS and CPT per us-cql-ig patterns-service), Procedure.performed[x], Procedure.reasonReference, Procedure.complicationDetail, Procedure.focalDevice"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-condition-encounter-diagnosis",
+          "note": "Condition.code, Condition.encounter, Condition.onset[x], Condition.recordedDate"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd pattern_billingrelated.md 'Preferring claim information' and 'Primary procedure'",
+          "note": "Opened this run: claim information is preferred when present with a clinical fallback; both branches test a procedure code, so one value set serves both"
+        },
+        {
+          "type": "spec",
+          "ref": "Coding is an example that 'may' identify patients; 'refer to the Reference Coding section ... other codes or code languages that meet the intent ... within the medical record'",
+          "page": 2
+        }
+      ],
+      "recommendation": "Map to the clinical Procedure and Condition profiles. Note the optional claims fallback in the specification and have the steward confirm it.",
+      "confidence": "verified"
+    },
+    {
+      "id": "393-C3-01",
+      "criterion": "C3",
+      "severity": "moderate",
+      "finding": "The numerator is an outcome event after the index procedure: a patient 'admitted within 180 days with an infection requiring device removal or surgical revision'. Faithful CQL is expressible: an inpatient Encounter that starts within 180 days after the index procedure, with a CIED-infection diagnosis linked to that encounter (encounter diagnosis, problem list prevalence, or reason for visit), and a removal or revision Procedure in that encounter or linked by Procedure.reasonReference to the infection Condition. The word 'requiring' is clinical judgement. The model can approximate it (Procedure.reasonReference, or both events in the same admission) but cannot test necessity. The choice of linkage (reasonReference, same encounter, or both) changes which patients count, so it is a design decision with a known pattern: moderate, not major. No published eCQM was opened for CIED outcomes or post-procedure complications. A search of the cms-qmd pages for readmission, complication, episode, implant and post-procedure found only the diagnosis-during-encounter, hospitalization and present-on-admission patterns and CMS529 (readmission, used only as an ED-visit example), and no pattern for a complication linked to an earlier procedure. So no equivalent logic is cited and none was found. Whether the infection data are captured at all when treatment is outside the implanting practice is not a CQL problem. Under ADR-0015 the model can hold the data, so that gap is carried by the major C5 flag 393-C5-01, not by this finding.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator criteria 1 and 2 and the numerator options",
+          "page": 3
+        },
+        {
+          "type": "spec",
+          "ref": "Flow narrative step 8-9 (criteria 1) and criteria 2 equivalents",
+          "page": 8,
+          "note": "Pages 8 to 10"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd pattern_encounters.md 'Evidence of Diagnosis during an Encounter'",
+          "note": "Opened this run: three sources (encounter diagnosis, problem item prevalence overlapping the encounter, reasonCode); how to combine depends on measure intent"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd pattern_conditions.md 'Diagnosis date and relevant period' (relevantPeriod, prevalencePeriod)",
+          "note": "Opened this run"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-procedure Procedure.reasonReference (to ConditionEncounterDiagnosis or ConditionProblemsHealthConcerns) and Procedure.complicationDetail",
+          "note": "Opened this run; can hold the infection-to-removal link"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-encounter Encounter.class, Encounter.period, Encounter.diagnosis, Encounter.hospitalization",
+          "note": "Opened this run"
+        },
+        {
+          "type": "other",
+          "ref": "No CMS eCQM ID for measure 393; no published eCQM logic opened",
+          "note": "No published eCQM logic opened; search of cms-qmd pattern pages and libraries for complication, episode, post-procedure follow-up found no equivalent pattern (inferred 'no similar eCQM')"
+        }
+      ],
+      "recommendation": "Define the infection admission as an inpatient Encounter within 180 days after the index procedure with a CIED infection encounter diagnosis and a removal or revision Procedure in the same encounter or linked by reasonReference. Document the choice for steward review.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "393-C3-02",
+      "criterion": "C3",
+      "severity": "moderate",
+      "finding": "The index event and its anchoring windows are not fully defined for a patient-based eCQM. (1) A patient can have several qualifying procedures in January to June, and the 180-day window runs from 'CIED implantation, replacement, or revision': the spec leaves the anchor open (first, last, each, or the most advantageous, which is how MIPS submission handles repeats). (2) Removal (0JPT0PZ, 0JPT3PZ) and revision (0JWT0PZ, 0JWT3PZ) codes are in the denominator list, so a removal or revision for infection within the first half of the year is both an outcome event for an earlier index procedure and an index event of its own. (3) The heart transplant exclusion has no stated timing (any time, in the period, or before the index procedure). Each choice counts different patients, so a design decision and steward sign-off are needed (moderate). The report's basis is patient, as the spec states; the faithful expression is a stated index rule on a patient basis. How the two submission criteria combine, including a patient in both, is charged in 393-C4-01, not here.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Implementation considerations: submitted a minimum of once per patient; most advantageous QDC used if submitted more than once",
+          "page": 1
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator criteria list includes removal/revision PCS codes; heart transplant exclusion 'Patient had a heart transplant: M1456' with no timing",
+          "page": 3
+        },
+        {
+          "type": "code",
+          "ref": "0JPT0PZ, 0JPT3PZ, 0JWT0PZ, 0JWT3PZ",
+          "note": "Denominator codes for removal and revision of a cardiac rhythm related device"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd pattern_encounters.md Hospitalization and CMS529 example",
+          "note": "Opened this run: only a hospitalization-event pattern exists; no index-event or episode-of-care pattern for post-procedure follow-up was found in the pages, libraries or Pattern Index"
+        }
+      ],
+      "recommendation": "The report's basis is patient, per the spec (patient-process, once per patient). Define the index procedure rule explicitly for that basis (for example the first qualifying procedure in January to June, or the one that anchors the earliest 180-day window), say whether removal/revision codes can themselves be index events, and set the heart transplant look-back. An episode basis with each index procedure as its own event is the alternative design option. Record the decisions for steward sign-off.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "393-C3-03",
+      "criterion": "C3",
+      "severity": "moderate",
+      "finding": "Submission criteria 1 (M1454 new CIED) and 2 (M1455 replaced or revised CIED) use the same 31 PCS and 27 CPT codes, so the codes do not separate the two groups. The spec's own definition is clinical: a new device is the first device or a device implanted with new functionality. An eCQM has to derive this: root operation (insertion 0JH versus revision 0JW versus removal plus insertion) plus a look-back at the patient's earlier CIED procedures and device class (the 6th PCS character (device value) distinguishes single and dual chamber, CRT and ICD). Whether an upgrade, an added lead or a generator change counts as 'new functionality' is clinical judgement that the spec does not define, so a design decision and steward sign-off are needed (moderate). Not major: Procedure history (Procedure.code, Procedure.focalDevice), the Device profile and Condition status can hold earlier devices, so a faithful CQL expression exists. Device and DeviceUseStatement are outside the US Quality Core conformance scope. Incomplete device history held outside the implanting practice is carried by the major C5 flag 393-C5-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "'A new device would be either the first device OR a device implanted with new functionality'; same code lists under both criteria",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Criteria 2 denominator: replaced or revised CIED M1455, same ICD-10-PCS and CPT lists",
+          "page": 3
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-procedure Procedure.focalDevice.action and Procedure.focalDevice.manipulated",
+          "note": "Opened this run; can record implanted or removed device"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd pattern_devices.md",
+          "note": "Opened this run: covers Device ordered, in use and not ordered for patient-use devices; Device is out of conformance scope; no pattern for implant history or device replacement"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd pattern_conditions.md 'History of a condition'",
+          "note": "Opened this run: look-back pattern (start timing, status, verification) is the closest known pattern for prior-device history"
+        },
+        {
+          "type": "other",
+          "ref": "No CMS eCQM ID for measure 393; no published eCQM logic opened",
+          "note": "Inferred: no published eCQM logic for new versus replacement device was opened"
+        }
+      ],
+      "recommendation": "Derive new versus replaced or revised from the index procedure's root operation and device value, plus a look-back at prior CIED procedures; have the steward define 'new functionality' (for example upgrade to a CRT or ICD device) and a look-back period.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "393-C3-04",
+      "criterion": "C3",
+      "severity": "trivial",
+      "finding": "Measurement period versus the 180-day window: this is not a problem for this measure. The spec limits index procedures to January 1 to June 30 'to allow for evaluation of infection within 180 days within the performance period'. The latest follow-up ends 180 days after June 30, about December 27, still inside the calendar-year period, so the eCQM needs no data after the measurement period. The CQL expresses the index window as the first half of the Measurement Period and the follow-up as an interval of 180 days from the index date, which is mechanical interval arithmetic. For the target year the dates become January 1 to June 30, 2027.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "'Include only patients that have had CIED implantation, replacement, or revision performed by June 30, 2026. This timeframe allows for evaluation of infection required within 180 days within the performance period.'",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Measurement period note: procedures from January 1 through June 30",
+          "page": 11
+        }
+      ],
+      "recommendation": "Express the index window and the 180-day follow-up relative to the Measurement Period start and end rather than hard-coding 2026 dates.",
+      "confidence": "verified"
+    },
+    {
+      "id": "393-C4-01",
+      "criterion": "C4",
+      "severity": "moderate",
+      "finding": "The two submission criteria are 'two strata ... combined into a single performance rate using a weighted average'. MADiE supports more than one Population Criteria (Measure.group), each with its own populations, and optional Rate Aggregation and Stratifier fields, so both modelling routes exist: two groups (one per submission criterion) with Rate Aggregation to combine them, or one group over the union of both denominators with two stratifiers (new versus replaced or revised). A patient can be in both criteria (a new device and a later replacement or revision in January to June), and the spec's sample calculation adds d1 and d2 (160 patients). The two routes can count such a patient differently, and the weighted-average rate in the spec equals the pooled rate only on a given basis, so the choice should be decided and recorded (moderate). Scoring is proportion; the population basis can be Boolean (patient) or a resource type (episode), and MADiE handles episode-based groups by evaluating populations per episode. The optional QPP stratifications (device class, advanced renal disease, diabetes, earlier infection, earlier CIED surgery) are not required and are not charged.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Measure strata and performance rates: two strata defined by two submission criteria, single performance rate using a weighted average",
+          "page": 1
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd MADiE.md Table 4-1: Population Criteria is 'one or more measure population groups'; Population Criteria Description conditional 'when measures have more than one population'; Rate Aggregation and Stratifier optional",
+          "note": "Opened this run"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:madie vscode.md 'How pass and fail are decided': Boolean basis versus each returned resource an episode; population rules apply to each episode for episode-based groups; test case MeasureReport has one group per population criteria (Group_1, Group_2)",
+          "note": "Opened this run; observations and stratifiers are not checked by the skill's scripts"
+        },
+        {
+          "type": "spec",
+          "ref": "Sample calculation: d1 + d2 = 160 patients; two submission criteria combined into one rate",
+          "page": 11
+        }
+      ],
+      "recommendation": "Model as two Population Criteria (one per submission criterion) with Rate Aggregation, or as one group with two stratifiers, and record the decision with the C3-02 index-event rule.",
+      "confidence": "verified"
+    },
+    {
+      "id": "393-C4-02",
+      "criterion": "C4",
+      "severity": "trivial",
+      "finding": "Inverse measure: lower is better. MADiE requires an Improvement Notation field for every population criteria (Measure.group.improvementNotation), so the inverse direction is set there (decrease). The eCQM numerator is the infected patients, which is the spec's 'Performance Met' option, so a lower rate is better and the spec's 'Performance Not Met' result is not needed.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Inverse measure: lower score better; performance not met is the better quality",
+          "page": 1
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd MADiE.md Table 4-1: Population Criteria Improvement Notation, Required, Measure.group.improvementNotation",
+          "note": "Opened this run; field verified, value 'decrease' follows the FHIR Measure value set (inferred)"
+        }
+      ],
+      "recommendation": "Set Improvement Notation to decrease and name the numerator 'infection requiring device removal or revision'.",
+      "confidence": "verified"
+    },
+    {
+      "id": "393-C5-01",
+      "criterion": "C5",
+      "severity": "major",
+      "finding": "The outcome is likely to be treated outside the implanting clinician's EHR. A CIED infection requiring removal or revision often presents at another hospital or to another practice within 180 days, and the earlier-device history needed to decide new versus replaced (393-C3-03) is often at another practice. An eCQM limited to the implanting practice's EHR would miss events and misclassify devices, and would understate the infection rate. The data model can hold the data (Condition, Encounter, Procedure) and claims can supply it (see the QMD billing pattern), so the measure is not blocked and this does not change the technical score. Under ADR-0015, the C1 to C4 findings stay at moderate and the gap is carried here. Suggest data sources that cross organisations (claims, health information exchange, registry linkage such as the NCDR registries).",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator: 'admitted within 180 days following CIED implantation, replacement, or revision' with no restriction to the performing organisation's own encounters",
+          "page": 3,
+          "note": "Same wording for criteria 2 on page 4"
+        },
+        {
+          "type": "spec",
+          "ref": "Measure may be submitted by MIPS eligible clinicians who perform the quality actions; outcome attributed to the performing clinician",
+          "page": 1
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd pattern_billingrelated.md 'Preferring claim information'",
+          "note": "Claims can carry diagnoses and procedures from other facilities; availability of claims to the eCQM is not verified"
+        }
+      ],
+      "recommendation": "Confirm with CMS and the steward that cross-organisation sources (claims, HIE) are acceptable for the outcome, or accept the limitation, before conversion.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "393-C5-02",
+      "criterion": "C5",
+      "severity": "minor",
+      "finding": "Direction of reporting changes meaning at the interface. The MIPS CQM names 'Performance Met' for the patient who had the infection (the bad outcome), and a lower rate is better. An eCQM report with improvement notation 'decrease' and a numerator of infected patients keeps the same intent, but anyone who reads 'met' as good will misread it. This is a communication note only, with no change of intent.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Implementation considerations: 'Performance Not Met' is the representation of better clinical quality",
+          "page": 1
+        }
+      ],
+      "recommendation": "Label the numerator in plain language in the eCQM and publication materials.",
+      "confidence": "verified"
+    }
+  ],
+  "dataElements": [
+    {
+      "name": "CIED implantation, replacement or revision procedure (ICD-10-PCS)",
+      "specRef": "Denominator, p2-3 (31 codes)",
+      "profile": "us-quality-core-procedure",
+      "element": "Procedure.code, Procedure.performed[x], Procedure.status",
+      "codeSystems": [
+        "ICD-10-PCS (http://www.cms.gov/Medicare/Coding/ICD10)"
+      ],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "393-C1-03",
+        "393-C2-01"
+      ]
+    },
+    {
+      "name": "CIED-related procedure (CPT, labelled 'patient encounter' in spec)",
+      "specRef": "Denominator, p2-3 (27 codes)",
+      "profile": "us-quality-core-procedure",
+      "element": "Procedure.code, Procedure.performed[x]",
+      "codeSystems": [
+        "CPT (http://www.ama-assn.org/go/cpt)"
+      ],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "393-C1-03",
+        "393-C2-01"
+      ]
+    },
+    {
+      "name": "New CIED (M1454)",
+      "specRef": "Criteria 1 denominator, p2",
+      "profile": "us-quality-core-procedure",
+      "element": "Procedure.code plus prior Procedure history (Procedure.focalDevice)",
+      "codeSystems": [
+        "Not named in spec (quality-data code)"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "393-C1-02",
+        "393-C3-03"
+      ]
+    },
+    {
+      "name": "Replaced or revised CIED (M1455)",
+      "specRef": "Criteria 2 denominator, p3",
+      "profile": "us-quality-core-procedure",
+      "element": "Procedure.code plus prior Procedure history (Procedure.focalDevice)",
+      "codeSystems": [
+        "Not named in spec (quality-data code)"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "393-C1-02",
+        "393-C3-03"
+      ]
+    },
+    {
+      "name": "Heart transplant (M1456; 02YA0Z0, 02YA0Z1, 02YA0Z2)",
+      "specRef": "Denominator exclusion, p3-4",
+      "profile": "us-quality-core-procedure",
+      "element": "Procedure.code, Procedure.performed[x]",
+      "codeSystems": [
+        "ICD-10-PCS (http://www.cms.gov/Medicare/Coding/ICD10)",
+        "Not named in spec (M1456)"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "393-C1-02",
+        "393-C3-02"
+      ]
+    },
+    {
+      "name": "Infection requiring device removal or surgical revision",
+      "specRef": "Numerator, p3-4 (no codes in spec)",
+      "profile": "us-quality-core-condition-encounter-diagnosis (also condition-problems-health-concerns); removal or revision as us-quality-core-procedure",
+      "element": "Condition.code, Condition.encounter, Condition.onset[x]; Procedure.code, Procedure.reasonReference",
+      "codeSystems": [
+        "ICD-10-CM (inferred)",
+        "ICD-10-PCS, CPT"
+      ],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "393-C1-01",
+        "393-C2-01",
+        "393-C3-01",
+        "393-C5-01"
+      ]
+    },
+    {
+      "name": "Admission within 180 days",
+      "specRef": "Numerator, p3-4",
+      "profile": "us-quality-core-encounter",
+      "element": "Encounter.class, Encounter.period, Encounter.hospitalization",
+      "codeSystems": [
+        "http://terminology.hl7.org/CodeSystem/v3-ActCode"
+      ],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "393-C3-01"
+      ]
+    },
+    {
+      "name": "Performance met / not met outcome codes (G9410, G9411, G9412, G9413)",
+      "specRef": "Numerator options, p3-4",
+      "profile": "us-quality-core-condition-encounter-diagnosis and us-quality-core-procedure (replaced by clinical data)",
+      "element": null,
+      "codeSystems": [
+        "Not named in spec (quality-data codes)"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "393-C1-01"
+      ]
+    },
+    {
+      "name": "Patient age (all ages)",
+      "specRef": "Denominator, p2",
+      "profile": "us-quality-core-patient",
+      "element": "Patient.birthDate",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "mapped"
+    }
+  ],
+  "itemsToVerify": [
+    "Cross-organisation data availability (claims, HIE) for the infection outcome and prior device history: not checked (393-C5-01).",
+    "CPT 33214 and 33215: the terminology file's reverse lookup was unavailable; rechecked with vsac.py valuesets-for-code in this run and both return ok (resolved).",
+    "Improvement notation value 'decrease' and Rate Aggregation behaviour in MADiE 4.2.3: field existence verified from the MADiE field mapping, behaviour not tested (393-C4-01, 393-C4-02).",
+    "Spec flow narrative mentions a 'Telehealth Modifier' check not present in the criteria; the measure is stated as not telehealth eligible. Not carried into any finding.",
+    "No CIED-specific infection value set was found in VSAC by code lookup of T82.7XXA only; a name search of value sets was not run."
+  ],
+  "scores": {
+    "overall": 73,
+    "band": "Moderate feasibility",
+    "classSetBy": [
+      "393-C1-01",
+      "393-C3-01",
+      "393-C3-02",
+      "393-C3-03",
+      "393-C4-01"
+    ],
+    "workload": 51,
+    "flags": [
+      "393-C5-01"
+    ],
+    "blockedBy": [],
+    "byCriterion": {
+      "C1": 86,
+      "C2": 97,
+      "C3": 75,
+      "C4": 91,
+      "C5": 82
+    }
+  }
+}

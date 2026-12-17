@@ -1,0 +1,536 @@
+{
+  "measure": {
+    "number": "118",
+    "title": "Coronary Artery Disease (CAD): Angiotensin-Converting Enzyme (ACE) Inhibitor or Angiotensin Receptor Blocker (ARB) Therapy - Diabetes or Left Ventricular Systolic Dysfunction (LVEF <= 40%)",
+    "shortName": "CAD ACE Inhibitor Therapy",
+    "steward": "American Heart Association (measure list); ACC and AHA (spec)",
+    "scoringType": "proportion",
+    "basis": "patient"
+  },
+  "source": {
+    "specFile": "2026_Measure_118_MIPSCQM.pdf",
+    "specYear": 2026,
+    "targetProgramYear": 2027,
+    "substantiveChangesInTargetYear": false,
+    "notes": "Specification is the 2026 MIPS CQM document (version 10.0, December 2025); the measure-info file says no substantive changes for 2027. No CMS eCQM ID, so no published eCQM logic was opened. The measure-list file names the American Heart Association as steward; the spec credits and copyrights it to both ACC and AHA (118-C5-03)."
+  },
+  "environment": {
+    "usQualityCore": "0.5.0",
+    "madie": "4.2.3",
+    "vsacAvailable": true,
+    "aiModel": "claude-sonnet-5-5",
+    "runDate": "2026-12-17",
+    "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
+  },
+  "status": "assessed",
+  "summary": "This measure checks whether patients with coronary artery disease who also have diabetes or a reduced heart pumping function (ejection fraction of 40% or less) are on an ACE inhibitor or ARB medicine. It can be built as a FHIR eCQM with moderate effort, and nothing in it blocks conversion. The drug list, the ejection fraction results and the reasons for not prescribing already have published value sets and US Quality Core profiles, but the coronary artery disease list needs a new value set and several rules need steward decisions: how a diagnosis counts at a visit, which reasons for not prescribing count, and what 'already taking' means for timing. The two reporting groups can be handled as one population with one rate, as the spec describes. Ejection fraction results and contraindication reasons are often kept in reports or notes rather than as structured data, so results from an eCQM may differ from today's MIPS CQM.",
+  "findings": [
+    {
+      "id": "118-C1-01",
+      "criterion": "C1",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "G8934 ('current or prior LVEF <= 40% or documentation of moderately or severely depressed left ventricular systolic function', Submission Criteria 1 only) is a quality-data code and has no value-set membership (0 value sets). The clinical data an eCQM needs is a left ventricular ejection fraction result and a qualitative finding of moderate or severe LV systolic dysfunction. Active VSAC value sets in the eCQM release already cover both: Ejection Fraction (2.16.840.1.113883.3.526.3.1134, 50 LOINC codes, AHA steward, active) and Moderate or Severe LVSD (2.16.840.1.113883.3.526.3.1090, two SNOMED disorder codes, 981000124106 and 991000124109, active). The spec determines which data counts (the definition on p2 equates the threshold with qualitative moderate or severe dysfunction), so this is reuse, not a design decision. Authoring step: the Ejection Fraction set includes upper-limit and lower-limit estimate codes (for example 104145-8, 104243-1) that are not an ejection fraction value; leave them out of the retrieve, which is trimming codes that plainly do not match the concept. The G8934 meaning is reported only for criteria 1; the numeric threshold itself is a C3 matter (118-C3-01).",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "G8934: current or prior LVEF <= 40% or documentation of moderately or severely depressed LV systolic function (code K124, quality-data code, no named code system)",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Definition 'LVEF <= 40% - corresponds to qualitative documentation of moderate dysfunction or severe dysfunction'",
+          "page": 2
+        },
+        {
+          "type": "code",
+          "ref": "G8934",
+          "note": "reports/work/118-terminology.json: in VSAC HCPCS, valueSets total 0, ecqmTotal 0"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1134",
+          "note": "EjectionFraction, active; valuesets-for-code (ecqm-update-2026-05-14) for 10230-1, 8806-2 and 18043-0 returns it; expansion has 50 codes including limit-estimate codes"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1090",
+          "note": "ModerateOrSevereLVSD, active; 981000124106 is in the eCQM release library"
+        }
+      ],
+      "recommendation": "Use value sets 1134 and 1090 in the Initial Population definition and exclude the upper-limit and lower-limit LOINC codes from the ejection fraction retrieve. Have the steward confirm the two sets together are the intended 'LVEF <= 40% or moderate/severe LVSD'."
+    },
+    {
+      "id": "118-C1-02",
+      "criterion": "C1",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "The numerator codes G8935 (criteria 1) and G8473 (criteria 2), and the performance-not-met codes G8937 and G8475, are quality-data codes with no value-set membership. The two criteria carry the same clinical data, so this is one issue. The clinical data is an ACE inhibitor, ARB or combination product that was prescribed or is being taken. An active eCQM-release value set covers it: ACE Inhibitor or ARB or ARNI (2.16.840.1.113883.3.526.3.1139, 148 RxNorm codes, AHA steward, active). Its expansion includes the combination products the spec's numerator note names as meeting the measure: sacubitril/valsartan (for example 1656340), ACE inhibitor plus hydrochlorothiazide (for example 898362), ACE inhibitor plus calcium channel blocker (amlodipine/benazepril 898342; amlodipine/perindopril 1600716) and ARB combinations. The spec names the drug classes and the combinations, so no design decision about which drugs count is needed. G8937 and G8475 (not prescribed, reason not given) need no data: they are the denominator minus numerator and exception. The value set version is 20210218, so its RxNorm content may lag current RxNorm.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator note: combination therapy (ARNI, ACE inhibitor+diuretic, ARB+diuretic, ACE inhibitor+calcium channel blocker) meets performance",
+          "page": 3
+        },
+        {
+          "type": "spec",
+          "ref": "G8935/G8937 (criteria 1) and G8473/G8475 (criteria 2), codes K125, K127, K411, K413",
+          "page": 3
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1139",
+          "note": "ACEInhibitorOrARBOrARNI v20210218, active, in ecqm-update-2026-05-14 (valuesets-for-code 314076 and 1656340); expansion checked for ARNI, ACEI+HCTZ, ACEI+CCB codes"
+        },
+        {
+          "type": "code",
+          "ref": "G8935",
+          "note": "terminology file: G8935, G8937, G8473, G8475 each valueSets total 0"
+        }
+      ],
+      "recommendation": "Reuse value set 1139 for the numerator and check that its RxNorm content is current for the 2027 program year; refresh it if not."
+    },
+    {
+      "id": "118-C1-03",
+      "criterion": "C1",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The denominator-exception codes G8936 (criteria 1) and G8474 (criteria 2) stand for a clinician judgment that the patient is not an eligible candidate, with reasons given only as examples: '(e.g., allergy, intolerance, pregnancy, renal failure due to ACE inhibitor, diseases of the aortic or mitral valve, other medical reasons) or (e.g., patient declined, other patient reasons)'. The spec does not say which reasons count, so the conversion must choose between readings that count different patients: any generic medical or patient reason (MedicalReason 2.16.840.1.113883.3.526.3.1007, 16 codes; PatientReason 2.16.840.1.113883.3.526.3.1008, 27 codes; PatientDeclined 2.16.840.1.113883.3.526.3.1582, 4 codes), or only the named conditions. Active eCQM-release value sets exist for the generic reasons and for the ACE inhibitor or ARB specific ones: AllergyToACEInhibitorOrARB (1211, 15 SNOMED codes), IntoleranceToACEInhibitorOrARB (1212, 23 codes) and PatientReasonForACEInhibitorOrARBDecline (1140, two SNOMED 'declined' codes). Renal failure due to an ACE inhibitor is covered by 1212, which contains SNOMED 422593004 (acute renal failure caused by angiotensin-converting-enzyme inhibitor). I did not locate value sets for aortic or mitral valve disease or for pregnancy in this run. The same exception applies to both criteria (G8936 and G8474 carry the same data), so it is one issue. Where the data is held (which negation profile) is C2 (118-C2-02).",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator exception text with 'e.g.' reasons and 'other medical reasons' / 'other patient reasons' (G8936)",
+          "page": 3
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator exception G8474, same reason list for criteria 2",
+          "page": 5
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1007",
+          "note": "MedicalReason, active, in eCQM release (183932001 is in it)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1008",
+          "note": "PatientReason, active; with PatientDeclined 2.16.840.1.113883.3.526.3.1582, active"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1211",
+          "note": "AllergyToACEInhibitorOrARB, active, eCQM release; 1212 IntoleranceToACEInhibitorOrARB and 1140 PatientReasonForACEInhibitorOrARBDecline also active"
+        }
+      ],
+      "recommendation": "Steward sign-off on whether any documented medical or patient reason counts (generic sets 1007, 1008, 1582) or only ACE inhibitor/ARB specific reasons (1140, 1211, 1212 plus conditions such as pregnancy and valve disease). Search VSAC for the missing valve disease and pregnancy value sets."
+    },
+    {
+      "id": "118-C1-04",
+      "criterion": "C1",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "Only the coronary artery disease list needs a new value set. CAD: 75 ICD-10-CM codes (I20.x, I21.x, I24.x, I25.x, plus status codes Z95.1, Z95.5, Z98.61). The best eCQM-release set, CardiacDisease (2.16.840.1.113762.1.4.1029.341), covers 58 of 75 (77%, under 80%) and holds 215 other codes (valve, rheumatic and other heart disease); ASCVD sets cover 74 of 75 but have over 1,300 codes. The spec determines the codes, so authoring the set is minor. Diabetes: 283 ICD-10-CM codes (E10, E11, E13 and 24 O24 pregnancy codes). DiabetesICD10CM (2.16.840.1.113762.1.4.1146.2713, active, 284 codes, not in the eCQM release) contains all 283 plus one irrelevant extra (P70.2, neonatal diabetes, moot for patients 18 and older), so it covers the data and is reused. The terminology file shows it at 282/283 only because E10.3393 had no reverse lookup; E10.3393 is in the set's expansion. The eCQM-release PreexistingDiabetes (2.16.840.1.113762.1.4.1029.275) also contains all 283 but holds 179 others (E08 and E09 secondary and drug-induced diabetes, six more O24 codes, Z79), so it should not be used; value-set match is by code only. Encounters: the 48 CPT codes are covered by AHAASCVDEncounters (2.16.840.1.113762.1.4.1178.150, AHA steward, active, 20260513), which is published but not in the eCQM release. It holds one extra, CPT 99211, which the spec does not list; trim it in the retrieve (authoring work, as for the limit-estimate codes in 118-C1-01). No codes are used by direct reference.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "CAD ICD-10-CM list (K001-K075) and CPT encounter list (K076-K123)",
+          "page": 2,
+          "note": "CAD list continues on pp3-4; CPT list also on p4"
+        },
+        {
+          "type": "spec",
+          "ref": "Diabetes ICD-10-CM list (K128-K410) and criteria 2 lists",
+          "page": 4
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1029.341",
+          "note": "CardiacDisease, 58/75 of the CAD codes, 273 codes in total (this run's expansion)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1146.2713",
+          "note": "DiabetesICD10CM, active, 284 codes: all 283 spec codes plus P70.2 (checked this run, including E10.3393)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1029.275",
+          "note": "PreexistingDiabetes, 283/283 matched by code but 462 codes in total, 179 not in the spec list; rejected as too wide"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1178.150",
+          "note": "AHAASCVDEncounters, active, 48/48 CPT encounter codes plus 99211"
+        }
+      ],
+      "recommendation": "Create a CAD value set in VSAC from the spec's 75 codes. Reuse DiabetesICD10CM for diabetes (drop P70.2 in the retrieve if needed) and AHAASCVDEncounters for encounters (trim 99211)."
+    },
+    {
+      "id": "118-C2-01",
+      "criterion": "C2",
+      "severity": "moderate",
+      "confidence": "verified",
+      "finding": "'Diagnosis for coronary artery disease on date of encounter' and 'diagnosis for diabetes on date of encounter' can be held in US Quality Core in places that count different patients: ConditionEncounterDiagnosis (linked to the encounter; closest to the claims-style 'on date of encounter'), ConditionProblemsHealthConcerns (a chronic problem list item whose prevalence covers the encounter date) and Encounter.reasonCode. The qualitative LVSD finding (value set 1090, SNOMED disorder codes) has the same source choice: encounter diagnosis, problem list item, or an Observation with a CodeableConcept value; the union of faithful sources is intended for it. CAD and diabetes are chronic conditions normally kept on the problem list and not re-coded at each visit, so an encounter-diagnosis-only reading counts a narrower set than a problem-list reading. The choice also fixes how the 'at least one additional encounter' is tied to the diagnosis. The cms-qmd encounter pattern lists these places and says measure intent decides which to combine, so a known pattern exists, but the steward must say which counts.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Diagnosis for coronary artery disease on date of encounter; diagnosis for diabetes on date of encounter; at least one additional encounter",
+          "page": 2
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-condition-encounter-diagnosis",
+          "note": "Condition.code; ModelInfo class ConditionEncounterDiagnosis, primary code path code"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-condition-problems-health-concerns",
+          "note": "Condition.code with onset/abatement; ModelInfo class ConditionProblemsHealthConcerns, primary code path code"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd SKILL.md 'Diagnosis during an encounter' (pattern_encounters.md): up to three places, intent decides which to combine",
+          "note": "Checks run: US Quality Core 0.5.0 has homes (verified); cms-qmd pattern exists (verified); no CMS eCQM ID, no published logic opened (inferred)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1090",
+          "note": "ModerateOrSevereLVSD codes are SNOMED (disorder): Condition is a home, as are Observation Clinical Result values"
+        }
+      ],
+      "recommendation": "Steward decision. Faithful to a problem-list diagnosis, union encounter diagnosis with active problem list items (prevalencePeriod) for CAD and diabetes. Record the decision in the measure's guidance."
+    },
+    {
+      "id": "118-C2-02",
+      "criterion": "C2",
+      "severity": "moderate",
+      "confidence": "verified",
+      "finding": "The denominator exception is a negation rationale: 'the clinician documented the patient was not an eligible candidate' for a medication class, for a medical reason or a patient reason. The spec has two reason types, medical and patient, and no system reason. Both have a home. US Quality Core has Medication Not Requested (MedicationRequest, doNotPerform true, status completed, reasonCode 1..1 bound extensibly to the US Quality Core negation reason set, medication[x].extension notDoneValueSet to say that no member of the ACE inhibitor/ARB value set was requested). The cms-qmd medication pattern shows exactly this with reasonCode in 'Medical Reason For Not Providing Treatment' or 'Patient Declined'. An alternative for the patient-declined case is Task Rejected against an ACE inhibitor/ARB proposal. Whether contraindications read from AllergyIntolerance and Condition data (allergy, intolerance, pregnancy, renal failure, valve disease) also count is the 'which reasons count' decision charged once in 118-C1-03, not here. The spec's 'clinician documented' wording is met by Medication Not Requested. The capture caveat is carried by 118-C5-02.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator exception G8936 / G8474: medical reasons or patient reasons",
+          "page": 3
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-medicationnotrequested",
+          "note": "MedicationRequest.doNotPerform fixed true, reasonCode 1..1 extensible to us-quality-core-negation-reason, medication[x].extension:notDoneValueSet"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-taskrejected",
+          "note": "Task Rejected, focus references the MedicationRequest proposal"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_medications.md 'Medication Not Ordered' and pattern_negation.md",
+          "note": "Pattern covers prohibition by MedicationNotRequested and rejected proposal by TaskRejected, with medical-reason and patient-declined value sets (verified, opened this run). No CMS eCQM ID: precedent inferred. US Quality Core has no negation profile with a system-reason requirement here, but the spec needs none."
+        }
+      ],
+      "recommendation": "Use Medication Not Requested with the notDoneValueSet extension for 'no ACE inhibitor/ARB', and union Task Rejected for patient-declined proposals. Settle which reasons count under 118-C1-03."
+    },
+    {
+      "id": "118-C3-01",
+      "criterion": "C3",
+      "severity": "minor",
+      "confidence": "inferred",
+      "finding": "'Current or prior LVEF <= 40% or documentation of moderately or severely depressed left ventricular systolic function' is expressible in CQL but needs care in four places. (1) Numeric threshold: Observation Clinical Result carries value[x] as Quantity (also Range, CodeableConcept), so the comparison is value as Quantity <= 40 '%', which compares correctly if the Quantity carries a UCUM unit; ejection fractions recorded as a fraction (0.40) or as a Range, or with no unit, need handling, and a missing unit gives null. (2) Qualitative route: a Condition or finding in ModerateOrSevereLVSD, combined by 'or' with the numeric route, which the spec's wording on p2 and the G8934 text supports. (3) Selection: 'current or prior' has no look-back limit and a patient qualifies if any result meets the threshold, so no most-recent-value selection is needed (an earlier value of 35% counts even if the latest is 55%). (4) Criteria 1 and 2 are folded into one population (118-C4-01), so LVEF only matters for patients without diabetes, though it can be evaluated for all. The measure has no CMS eCQM ID and I opened no published logic; cms-qmd pattern_observations.md covers Observation Clinical Result and Simple Observation but has no LVEF or numeric-threshold example, so similar logic is flagged as not found here.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "LVEF <= 40% corresponds to qualitative documentation of moderate or severe dysfunction; 'current or prior' LVEF; no time limit",
+          "page": 2
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-observation-clinical-result",
+          "note": "Observation.value[x] Quantity (MS), CodeableConcept (MS), Range; effective[x]; code extensible. Opened this run."
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_observations.md",
+          "note": "Searched for ejection fraction / LVEF: no match; Clinical Result and Simple Observation patterns exist (verified). This measure has no CMS eCQM ID (measure-info file: cmsEcqmId null, CMS eCQM ID 'N/A'), so no published eCQM logic could be opened. Precedent claims are inferred."
+        }
+      ],
+      "recommendation": "Write the numeric and qualitative routes as two Elements-layer definitions and union them in the Inferences layer; test with a unit-missing result, a fraction-valued result and a patient whose latest value is above 40%."
+    },
+    {
+      "id": "118-C3-02",
+      "criterion": "C3",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The numerator 'prescribed' is defined as a prescription given 'at one or more visits in the measurement period OR patient already taking ... as documented in current medication list'. That is two routes: an ACE inhibitor/ARB order authored in the measurement period (MedicationRequest, intent order, status active or completed, authoredOn in period) and a medication-list entry the patient is already taking (MedicationRequest active, reported or intent plan, per the QDM Medication, Active mapping). The spec does not say when the list is 'current' (any visit in the period, the last visit, the end of the period) or whether an order that has since been stopped counts, and a FHIR MedicationRequest holds only its present status, not a history of status changes, so retrospective evaluation must lean on authoredOn and dosage timing bounds. Choosing these rules is a design decision with a known pattern (cms-qmd 'Medication ordered' and 'Medication in use', MedicationCommon status and intent functions). It must also exclude rejected proposals with a TaskRejected `without` clause. Combination products are covered by the value set (118-C1-02).",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Prescribed definition: prescription at one or more visits in the measurement period OR already taking, documented in current medication list",
+          "page": 3
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-medicationrequest",
+          "note": "status, intent, authoredOn, reported[x], dosageInstruction.timing; QDM Medication, Active and Medication, Order mappings opened this run"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_medications.md 'Medication ordered' and 'Medication in use'",
+          "note": "Patterns verified in this run; they show isActive/isCompleted/isOrder and the TaskRejected exclusion. This measure has no CMS eCQM ID (measure-info file: cmsEcqmId null, CMS eCQM ID 'N/A'), so no published eCQM logic could be opened. Precedent claims are inferred."
+        }
+      ],
+      "recommendation": "Define 'prescribed' as the union of in-period orders and active medication list entries whose authored or bounded period overlaps the measurement period, and record the choice for steward sign-off."
+    },
+    {
+      "id": "118-C4-01",
+      "criterion": "C4",
+      "severity": "minor",
+      "confidence": "inferred",
+      "finding": "The measure is a patient-based proportion (process) with a denominator exception and two submission criteria that the spec describes as two strata with one weighted-average rate (p1, p13). The faithful MADiE model is one population group: Initial Population = adult with CAD, at least two qualifying encounters, and (diabetes or LVEF <= 40%); Denominator = Initial Population; Denominator Exception; Numerator. Criteria 2 takes precedence when a patient has both, which a union of the two conditions already gives, and a weighted average of strata rates weighted by their denominators equals the pooled rate, which is what justifies one group. The spec's sample rate of 66.67% (80 / (140 - 20)) depends on data completeness: the 140 excludes the 20 of 160 eligible patients with no quality-data code submitted. An eCQM has no data-completeness concept, so those patients stay in the denominator as not met, and the pooled eCQM rate on the same sample would be 80 / (160 - 20) = 57.14%. The single-group design is unaffected, but eCQM rates will not equal MIPS CQM rates for that reason (see also 118-C5-02). If the strata must still be reported separately, MADiE has a stratifier field per group (diabetes; LVEF <= 40% without diabetes). Two groups would give two separate rates; MADiE's Rate Aggregation is a descriptive field, not a calculation. MADiE accepts the Denominator Exception population type and does not check population return types for US Quality Core measures. Claims about multi-group, stratifier and population-type support are verified from the madie skill and cms-qmd MADiE page; that stratifier results work in 4.2.3 test cases is inferred.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "'This measure contains two strata defined by two submission criteria. This measure produces a single performance rate using a weighted average.'",
+          "page": 1
+        },
+        {
+          "type": "spec",
+          "ref": "Sample calculation: single data completeness and performance rate across both criteria; criteria 2 appropriate when both diabetes and LVSD",
+          "page": 13,
+          "note": "Text version of the sample calculation is on p13 (p9 is the image-only copy)"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:madie measure-cql.md 'Populations'",
+          "note": "PopulationType values include Denominator Exception; no return-type check for US Quality Core (verified, opened this run)"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd MADiE.md measure fields",
+          "note": "Population Criteria (one or more groups), Scoring, Population Basis, Stratifier, Rate Aggregation (verified)"
+        }
+      ],
+      "recommendation": "Build one proportion group with a union Initial Population and two optional stratifiers. Confirm stratifier test cases against MADiE 4.2.3 before relying on them."
+    },
+    {
+      "id": "118-C5-01",
+      "criterion": "C5",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "LVEF evidence is often held outside structured EHR fields: echocardiogram and nuclear results can sit in an imaging or cardiology system, as scanned or narrative report text, or in another organization's records, and the qualitative 'moderate or severe dysfunction' is often free text in a report. The spec's 'current or prior' has no look-back limit, so a patient whose only evidence is an outside echo may not qualify in an eCQM. The data has a home in US Quality Core (Observation Clinical Result, Condition), so this is capture, not a technical gap (see 118-C1-01 and 118-C3-01). Not graded major because capture is uneven rather than absent.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "'current or prior' LVEF; documentation of moderately or severely depressed LV systolic function (G8934)",
+          "page": 2
+        }
+      ],
+      "recommendation": "Ask implementers how often LVEF and LVSD are structured, and consider a diabetes-only first release if capture is too thin."
+    },
+    {
+      "id": "118-C5-02",
+      "criterion": "C5",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "In MIPS CQM the denominator exception is a clinician-attested G-code, so any documented reason counts, including 'other medical reasons'. An eCQM can only exclude a patient when the reason exists as a structured record (a not-requested statement, an allergy or intolerance entry or a condition). Where clinicians record contraindications in notes, the patient stays in the denominator as 'not met', so eCQM performance would run lower than MIPS CQM performance for the same practice. The conversion changes how exceptions are counted, not the measure's clinical intent. The same applies to data completeness: the spec's reported rate excludes patients with no quality-data code submitted (118-C4-01), which an eCQM cannot do.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator exception requires 'clinician documented' reason (G8936, G8474)",
+          "page": 3
+        }
+      ],
+      "recommendation": "Tell the steward and CMS that exception rates will depend on structured contraindication capture; consider whether allergy/intolerance and condition data should count (118-C2-02)."
+    },
+    {
+      "id": "118-C5-03",
+      "criterion": "C5",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "The measure is copyrighted by the American College of Cardiology (ACC) and the American Heart Association (AHA). Commercial use (sale, licence or distribution for commercial gain, or incorporation into a product or service sold or licensed) requires a licence agreement between the user and the ACC or the AHA. The spec also carries CPT (AMA), LOINC (Regenstrief), SNOMED CT (IHTSDO) and ICD-10 (WHO) notices, and says use of SNOMED CT is only authorized within the United States. The measure-list file names only the AHA as steward, but the spec credits both ACC and AHA, so the steward sign-off that the other findings call for needs both organizations. Not a technical issue and not scored.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "COPYRIGHT section: ACC and AHA copyright; commercial use requires a licence agreement with the ACC or the AHA; CPT, LOINC, SNOMED CT and ICD-10 notices",
+          "page": 6
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/118-measure-info.json: steward 'American Heart Association'; extract steward 'American College of Cardiology (ACC) and American Heart Association (AHA)'"
+        }
+      ],
+      "recommendation": "Confirm the licence position for an eCQM version with both ACC and AHA, and obtain sign-off from both on the decisions in 118-C1-03, 118-C2-01, 118-C2-02 and 118-C3-02."
+    }
+  ],
+  "dataElements": [
+    {
+      "name": "Patient age 18 years or older on date of encounter",
+      "specRef": "p2-3",
+      "profile": "USQualityCore Patient",
+      "element": "Patient.birthDate",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "mapped"
+    },
+    {
+      "name": "Coronary artery disease diagnosis",
+      "specRef": "p2-4 (75 ICD-10-CM codes)",
+      "profile": "US Quality Core Condition Encounter Diagnosis / Condition Problems Health Concerns",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "118-C1-04",
+        "118-C2-01"
+      ]
+    },
+    {
+      "name": "Diabetes diagnosis",
+      "specRef": "p4 (283 ICD-10-CM codes, criteria 2)",
+      "profile": "US Quality Core Condition Encounter Diagnosis / Condition Problems Health Concerns",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1146.2713"
+      ],
+      "status": "partial",
+      "findingIds": [
+        "118-C1-04",
+        "118-C2-01"
+      ]
+    },
+    {
+      "name": "Patient encounter during the performance period",
+      "specRef": "p2, p4 (48 CPT codes)",
+      "profile": "US Quality Core Encounter",
+      "element": "Encounter.type",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1178.150"
+      ],
+      "status": "mapped"
+    },
+    {
+      "name": "At least one additional patient encounter during performance period",
+      "specRef": "p2, p4 (same 48 CPT codes)",
+      "profile": "US Quality Core Encounter",
+      "element": "Encounter.type",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1178.150"
+      ],
+      "status": "mapped"
+    },
+    {
+      "name": "Current or prior LVEF <= 40% or moderately or severely depressed left ventricular systolic function",
+      "specRef": "p2, p7 (G8934)",
+      "profile": "US Quality Core Observation Clinical Result (numeric); Condition Problems Health Concerns / Condition Encounter Diagnosis (qualitative)",
+      "element": "Observation.value[x] (Quantity) / Condition.code",
+      "codeSystems": [
+        "LOINC",
+        "SNOMED CT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.526.3.1134",
+        "2.16.840.1.113883.3.526.3.1090"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "118-C1-01",
+        "118-C2-01",
+        "118-C3-01"
+      ]
+    },
+    {
+      "name": "ACE inhibitor or ARB therapy prescribed",
+      "specRef": "p3-5 (G8935, G8473)",
+      "profile": "US Quality Core MedicationRequest",
+      "element": "MedicationRequest.medication[x]",
+      "codeSystems": [
+        "RxNorm"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.526.3.1139"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "118-C1-02",
+        "118-C3-02"
+      ]
+    },
+    {
+      "name": "Clinician documented that patient was not an eligible candidate for ACE inhibitor or ARB therapy",
+      "specRef": "p3, p5 (G8936, G8474)",
+      "profile": "US Quality Core Medication Not Requested (also Task Rejected)",
+      "element": "MedicationRequest.reasonCode; medication[x].extension:notDoneValueSet",
+      "codeSystems": [
+        "SNOMED CT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.526.3.1007",
+        "2.16.840.1.113883.3.526.3.1008",
+        "2.16.840.1.113883.3.526.3.1582",
+        "2.16.840.1.113883.3.526.3.1211",
+        "2.16.840.1.113883.3.526.3.1212",
+        "2.16.840.1.113883.3.526.3.1140"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "118-C1-03",
+        "118-C2-02"
+      ]
+    },
+    {
+      "name": "ACE inhibitor or ARB therapy not prescribed, reason not given",
+      "specRef": "p3, p5 (G8937, G8475)",
+      "profile": null,
+      "element": null,
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "118-C1-02"
+      ]
+    }
+  ],
+  "itemsToVerify": [
+    "Steward sign-off on which diagnosis source counts for CAD and diabetes (118-C2-01), which exception reasons count (118-C1-03, 118-C2-02) and the 'currently taking' timing (118-C3-02).",
+    "ACE Inhibitor or ARB or ARNI value set 2.16.840.1.113883.3.526.3.1139 is version 20210218; confirm its RxNorm content is current for 2027.",
+    "VSAC value-set reverse lookup is unavailable for E10.3393 (a diabetes code); it is present in the DiabetesICD10CM and PreexistingDiabetes expansions, so coverage is not in doubt.",
+    "Value sets for aortic or mitral valve disease and for pregnancy were not located in this run (renal failure due to ACE inhibitor is in value set 1212, code 422593004).",
+    "Behaviour of CQL Quantity comparison for LVEF values recorded as a fraction, a Range or without a unit, in MADiE's engine (fqm-execution), was reasoned not run.",
+    "MADiE 4.2.3 stratifier support in test cases (one group with two stratifiers) is inferred from the skill, not exercised.",
+    "No CMS eCQM ID exists for this measure, so no published eCQM logic was opened; precedent claims are inferred.",
+    "Reuse summary for the steward: eCQM-release value sets reused for LVEF (1134, 1090), ACE inhibitor/ARB (1139) and the exception reasons (1007, 1008, 1582, 1140, 1211, 1212); published value sets reused for diabetes (DiabetesICD10CM 1146.2713, not in the eCQM release) and encounters (AHAASCVDEncounters 1178.150, not in the eCQM release, trim 99211); a new value set is needed only for CAD.",
+    "Steward sign-off needs both ACC and AHA (118-C5-03); the measure-list file names only the AHA."
+  ],
+  "scores": {
+    "overall": 73,
+    "band": "Moderate feasibility",
+    "classSetBy": [
+      "118-C1-03",
+      "118-C2-01",
+      "118-C2-02",
+      "118-C3-02"
+    ],
+    "workload": 47,
+    "flags": [],
+    "blockedBy": [],
+    "byCriterion": {
+      "C1": 83,
+      "C2": 84,
+      "C3": 89,
+      "C4": 97,
+      "C5": 81
+    }
+  }
+}
