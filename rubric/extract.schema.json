@@ -165,7 +165,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^K[0-9]{3}$"
+            "pattern": "^K[0-9]{3,}$"
           },
           "codeSystem": {
             "type": "string",

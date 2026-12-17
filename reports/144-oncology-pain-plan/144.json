@@ -1,0 +1,600 @@
+{
+  "measure": {
+    "number": "144",
+    "title": "Oncology: Medical and Radiation - Plan of Care for Pain",
+    "shortName": "Oncology Pain Plan",
+    "steward": "American Society of Clinical Oncology (ASCO)",
+    "scoringType": "proportion",
+    "basis": "episode"
+  },
+  "source": {
+    "specFile": "inputs/specs-md/2026_Measure_144_MIPSCQM.md (from 2026_Measure_144_MIPSCQM.pdf)",
+    "specYear": 2026,
+    "targetProgramYear": 2027,
+    "substantiveChangesInTargetYear": true,
+    "notes": "Spec is the 2026 MIPS CQM document, version 10.0, December 2025. The measure-list file says measure 144 has substantive changes for 2027 (144-C5-01), so this assessment may not match the 2027 measure. Measure 144 has no CMS eCQM ID. I opened the published spec for the paired eCQM CMS157v15 (pain intensity quantified, 2027, QDM HTML, not CQL), which is the source of the precedent claims marked as such; other precedent claims are inferred. Measure #143 is not in the 2027 measure list (observation; why it is absent was not established). Two submission criteria (chemotherapy, radiation) share one 1,297-code ICD-10-CM cancer list; the active ASCO Cancer value set 3.526.3.1010 has exactly those ICD-10-CM codes (checked code by code) plus SNOMED, so reuse counts the same ICD-10-CM population. The terminology file's 1,295 of 1,297 match came from two unavailable reverse lookups (C16.4, C83.71); direct checks show both are members. Pain intensity lives in Observation Screening Assessment (USCDI+ Quality 'Pain Severity') and the active ASCO set 3.526.3.1028 covers the instruments. A plan of care has no single home (144-C2-01). No C1-C4 finding was graded major, so ADR-0015's capture rule applies only to the plan of care, which carries the major C5 flag 144-C5-02; no capture flag is needed for pain scores. No negation profile is needed: 8P is 'not met' with no exception. C4: no finding. Intended MADiE setup (inferred, not run in MADiE): proportion, one population group with Encounter as population basis (visit-level), the initial population as the union of the two submission criteria, and two stratifiers (chemotherapy, radiation); the union gives the single weighted-average rate the spec describes, with strata giving per-criterion rates. Verified from the cms-qmd MADiE page: MADiE has fields for population basis, scoring and stratifier. Not verified: MADiE's handling of overlapping strata and whether criterion 2 can use an Encounter basis (see 144-C3-02). The spec requires no supplemental data elements (no SDE, risk adjustment or inverse-measure text found in it; CMS157v15 lists payer, race, ethnicity and sex as standard supplemental data elements, which would apply to an eCQM by program convention). If Measure #143 is converted, its pain logic should be shared with 144; the 2027 measure list does not include #143."
+  },
+  "environment": {
+    "usQualityCore": "0.5.0",
+    "madie": "4.2.3",
+    "vsacAvailable": true,
+    "aiModel": "claude-sonnet-5-5",
+    "runDate": "2026-12-17",
+    "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
+  },
+  "status": "assessed",
+  "summary": "Measure 144 checks that cancer patients on chemotherapy or radiation who report pain have a documented plan to address it at each visit. It can be rebuilt as an electronic measure: the cancer diagnosis, visit, chemotherapy and radiation procedure codes already have approved code lists, including an ASCO cancer list that matches the measure's 1,297 codes exactly. The pain score also has a clear place in the record, but the plan of care does not, so the steward must decide which orders, referrals and counselling count and how a plan is tied to pain. The timing of the visit and of treatment, and the oral chemotherapy code, also need decisions. Plans are often written as free text, so structured data may be thin, and the 2027 version has changes this 2026-based review cannot see; the paired pain-score measure (#143) is not in the 2027 list.",
+  "findings": [
+    {
+      "id": "144-C1-01",
+      "criterion": "C1",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The numerator rests on a CPT Category II quality-data code: 0521F (plan of care to address pain documented) for Performance Met, and 0521F with modifier 8P (plan not documented, reason not otherwise specified) for Performance Not Met. The same code pair is used by both submission criteria, so this is one finding. 0521F reports that a clinician attests a plan exists; an eCQM has to read the clinical record instead. The spec only says a plan 'may include' six things (opioids, nonopioid analgesics, psychological support, patient and/or family education, referral to a pain clinic, reassessment of pain at an appropriate time interval). The list is open, and the spec gives no drug list, no referral or education codes and no reassessment interval. The conversion must therefore decide which orders, referrals, procedures and drug classes count, whether any one item is enough, (link to pain: see 144-C2-01). Each choice counts different visits, so the steward must sign off: moderate, not minor. The only value set holding 0521F, PlanOfCareForPain, is retired and contains only the quality-data code, so it covers nothing and cannot seed the clinical sets. Code 8P is not a clinical fact. The measure has no exception, so 'not met' is simply the absence of numerator evidence and no negation profile is needed. Not major: a home exists in US Quality Core (see 144-C2-01), so the 'no home' route is closed and the faithful route does not change meaning. Structured capture of a pain-directed plan is a separate, non-technical risk carried by the major C5 flag 144-C5-02.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator: documented plan of care may include opioids, nonopioid analgesics, psychological support, patient/family education, pain-clinic referral, or reassessment at an appropriate interval",
+          "page": 4
+        },
+        {
+          "type": "spec",
+          "ref": "Same numerator for submission criteria 2; Performance Met 0521F, Performance Not Met 0521F with 8P",
+          "page": 7
+        },
+        {
+          "type": "code",
+          "ref": "0521F",
+          "note": "CPT Category II, quality-data code; VSAC display 'Plan of care to address pain documented (COA) (ONC)'; in 1 value set only (PlanOfCareForPain)"
+        },
+        {
+          "type": "code",
+          "ref": "0521F with 8P",
+          "note": "Performance Not Met modifier; not a clinical fact, no exception in the spec so no negation profile needed"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1260.181",
+          "note": "PlanOfCareForPain, CancerLinQ, version 20240330, status retired (uv run python scripts/vsac.py valueset). Retired, so it covers nothing"
+        },
+        {
+          "type": "profile",
+          "ref": "US Quality Core 0.5.0 MedicationRequest, ServiceRequest, Procedure, CarePlan",
+          "note": "Check 1 for major: profiles can hold each plan item (opened profiles/0.5.0 tables); see 144-C2-01"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_medications.md, pattern_procedures.md, pattern_communication.md",
+          "note": "Check 2 for major: medication ordered, procedure ordered/performed, communication-versus-procedure patterns exist and were opened via the pattern index"
+        },
+        {
+          "type": "other",
+          "ref": "No CMS eCQM ID for measure 144",
+          "note": "Check 3 for major: reports/work/144-measure-info.json has cmsEcqmId null. The paired eCQM CMS157v15 spec page was opened and has no plan-of-care logic (plan of care belongs to 144), so there is no published equivalent; no published CQL was opened"
+        }
+      ],
+      "recommendation": "Have ASCO define 'documented plan of care to address pain' as a list of data (analgesic drug value sets, referral and education/psychological-support codes, the reassessment rule) and whether one item suffices, then author those value sets. Drop 0521F-8P: not met is the absence of the numerator evidence."
+    },
+    {
+      "id": "144-C1-02",
+      "criterion": "C1",
+      "severity": "minor",
+      "confidence": "inferred",
+      "finding": "The denominator depends on 1125F (pain severity quantified; pain present), a CPT Category II quality-data code that the spec takes from the numerator of Measure #143 and reuses in both submission criteria. The clinical data it stands for is a quantified pain intensity from a standardized scale with a result showing pain. An active, ASCO-stewarded value set already covers the scale: StandardizedPainAssessmentTool (3.526.3.1028, version 20170504, 5 LOINC codes: 38208-5 pain severity reported, 38214-3 visual analog score, 38221-8 Wong-Baker FACES, 72514-3 0-10 verbal numeric rating, 77565-0 BPI short form). A reverse lookup of LOINC 72514-3 in the newest eCQM release library (ecqm-update-2026-05-14) returned this value set, so it is in the eCQM release. 77565-0 is a pain interference score rather than a severity (VSAC display 'Pain interference score [BPI Short Form]'), so I recommend dropping it when the set is reused; the steward should confirm. The four value sets that hold 1125F itself are retired or irrelevant (PainSeverityQuantifiedPainPresent, PainSeverityNotDocumentedReasonNotOtherwiseSpecified and PainAssessment are retired; TestDiabetesCodes is unrelated), which is why the terminology file shows 0% eCQM coverage for this data element: it only searched by the CPT II code, not by the LOINC concept. How 'pain present' is decided from a value is a logic question (144-C3-03). Minor because an active published set covers the data. The published eCQM CMS157v15 (2027, paired measure CBE 0384e) uses the same value set, 3.526.3.1028, for its 'Standard Pain Assessment With Result', which supports the reuse.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator: 'All eligible instances when pain severity quantified; pain present (1125F) is submitted in the numerator for Measure #143'",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Footnote: Measure #143 is a precursor; patients with 1125F without modifier (pain is present) are pulled into the denominator for #144",
+          "page": 15
+        },
+        {
+          "type": "code",
+          "ref": "1125F",
+          "note": "VSAC display 'Pain severity quantified; pain present (COA) (ONC)'; 4 value sets, none in the eCQM release library"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1028",
+          "note": "StandardizedPainAssessmentTool, ASCO, version 20170504, status active; expansion has 5 LOINC codes; returned by valuesets-for-code 72514-3 --library ecqm-update-2026-05-14"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1116.444",
+          "note": "PainSeverityQuantifiedPainPresent, CancerLinQ, version 20180525, status retired, holds 1125F only; covers nothing"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1195.66",
+          "note": "PainAssessment, retired (version 20190118)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1116.446",
+          "note": "PainSeverityNotDocumentedReasonNotOtherwiseSpecified, CancerLinQ, status retired; holds 1125F (it is one of the 4 value sets the terminology file lists for 1125F)"
+        },
+        {
+          "type": "ecqm",
+          "ref": "CMS157v15 Oncology: Medical and Radiation - Pain Intensity Quantified (2027, QDM spec HTML, ecqi.healthit.gov/sites/default/files/ecqm/measures/CMS157-v15.0.000-QDM.html)",
+          "note": "Opened this run: 'Standard Pain Assessment With Result' is an Assessment, Performed from value set Standardized Pain Assessment Tool 2.16.840.1.113883.3.526.3.1028 with a non-null result; no threshold"
+        }
+      ],
+      "recommendation": "Reuse 3.526.3.1028 (minus 77565-0, steward to confirm) as the 'pain severity quantified' value set, and let 144-C3-03 define 'pain present'. If Measure #143 is converted, confirm with ASCO that it uses the same set."
+    },
+    {
+      "id": "144-C1-03",
+      "criterion": "C1",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "Submission criteria 1 admits visits for patients 'on oral chemotherapy during the performance period' through M1435, a HCPCS Level II M-code (quality-data code) that the clinician reports to say the patient is on oral chemotherapy. The clinical data behind it is an oral antineoplastic medication (a MedicationRequest in US Quality Core), but the spec gives no drug list and no definition of 'oral chemotherapy'. A value set must be authored, and the conversion must decide which agents count (cytotoxic drugs only, or also oral targeted and hormonal cancer therapy), which counts different patients, so steward sign-off is needed: moderate. M1435 is a valid code in VSAC's HCPCS system but belongs to 0 value sets, and no oral-chemotherapy drug value set was found. vsac.py searches by code, not by value-set name, so I searched the RxNorm code for capecitabine (an oral agent, RxNorm 194000): it is in 29 value sets, none in the eCQM release library. The active ones are general, not oral-only: SystemicCancerDirectedTherapy (1260.101, CancerLinQ, 4,069 codes including injectables such as docetaxel), CytotoxicChemotherapies (1260.511) and ChemotherapyRXNORM (1146.3117); AllAntineoplasticAgents (1260.182), AllCancerDirectedTherapies (1260.230) and AntineoplasticAgents (1116.625) are retired. An 'oral' restriction would still need a route or dose-form rule. The published eCQM CMS157v15 does not address oral chemotherapy at all. Not major: a MedicationRequest home exists (QDM Medication, Active maps to MedicationRequest) and the cms-qmd 'medication in use' pattern covers it. Timing of 'on oral chemotherapy' is logic, recorded in 144-C3-02.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator, submission criteria 1: 'OR Patient on oral chemotherapy during the performance period: M1435'",
+          "page": 4
+        },
+        {
+          "type": "code",
+          "ref": "M1435",
+          "note": "Not named in the spec's code system (HCPCS Level II by format). VSAC: code exists (display 'Patient on oral chemotherapy during the performance period'), value sets containing it: 0"
+        },
+        {
+          "type": "profile",
+          "ref": "US Quality Core MedicationRequest (medication[x], status, authoredOn); QDM 'Medication, Active' mapped to MedicationRequest in pages/qdm-to-us-quality-core.md",
+          "note": "Check 1: home exists, so not major"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_medications.md ('Medication in use')",
+          "note": "Check 2: pattern exists, so not major"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1260.101",
+          "note": "SystemicCancerDirectedTherapy, CancerLinQ, version 20261029, active, 4,069 RxNorm codes, not oral-only; found by code search on RxNorm 194000 (capecitabine); not in eCQM release library"
+        },
+        {
+          "type": "ecqm",
+          "ref": "CMS157v15 Oncology: Medical and Radiation - Pain Intensity Quantified (2027, QDM spec HTML, ecqi.healthit.gov/sites/default/files/ecqm/measures/CMS157-v15.0.000-QDM.html)",
+          "note": "Opened this run: chemotherapy is identified by Chemotherapy Administration procedures (3.526.3.1027); no oral chemotherapy value set or logic. Check 3 for major: no equivalent, but a home exists, so not major"
+        }
+      ],
+      "recommendation": "Ask ASCO for the oral antineoplastic agent list, or adopt an existing general set (for example 1260.101) with a route or dose-form filter after review, and author the value set."
+    },
+    {
+      "id": "144-C1-04",
+      "criterion": "C1",
+      "severity": "trivial",
+      "confidence": "verified",
+      "finding": "The spec lists its clinical codes directly, in both criteria. Active published value sets cover them, so each list is replaced by a value-set reference, which is mechanical work. (a) The 1,297-code ICD-10-CM cancer list is the same in both criteria. The active ASCO value set Cancer (3.526.3.1010, version 20200306) contains exactly these 1,297 ICD-10-CM codes (compared code by code against the extract: none missing, none extra) plus 6,212 SNOMED CT codes, so reuse counts the same ICD-10-CM population and also contains SNOMED CT codes the spec does not list, which a Condition.code retrieve would also accept. An equal-sized set, Cancer 1272.44 (Mathematica, version 20260213, active, in the eCQM release), has the same 7,509 codes. The terminology file reports 1,295 of 1,297 matched only because reverse lookups for C16.4 and C83.71 were unavailable; a direct membership check shows both are in 3.526.3.1010. (b) The 16 encounter codes are in OfficeVisit (3.464.1003.101.12.1001, active): 16 CPT codes plus 6 SNOMED codes, no other CPT codes. (c) The 20 chemotherapy procedure codes (the CPT list plus G0498) are in ChemotherapyAdministration (3.526.3.1027, ASCO, active), which has 19 CPT, 1 HCPCS and 47 SNOMED codes. (d) The 4 radiation codes are in RadiationTreatmentManagement (3.526.3.1026, ASCO, active), 4 CPT plus 1 SNOMED. By data element, eCQM-release value sets cover at least 80% of: cancer diagnosis, encounter, chemotherapy procedures, radiation procedures. New value sets are needed for: oral chemotherapy (144-C1-03), plan of care (144-C1-01). Pain severity is covered by an active set (144-C1-02) though the terminology file shows 0%. The spec labels G0498 as CPT although it is HCPCS Level II; use the HCPCS system URI when binding.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Cancer ICD-10-CM list (1,297 codes), identical in both submission criteria",
+          "page": 2,
+          "note": "pages 2-6 hold the list"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1010",
+          "note": "Cancer, ASCO, version 20200306, active; uv run python scripts/vsac.py expand: 7,509 codes = 1,297 ICD-10-CM + 6,212 SNOMED; ICD-10-CM members identical to the spec list"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1272.44",
+          "note": "Cancer, Mathematica Patient Safety Indicators, version 20260213, active; same 7,509 codes"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.464.1003.101.12.1001",
+          "note": "OfficeVisit, NCQA, active; contains all 16 encounter CPT codes"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1027",
+          "note": "ChemotherapyAdministration, ASCO, version 20240131, active; contains all 20 procedure codes including G0498"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1026",
+          "note": "RadiationTreatmentManagement, ASCO, version 20170504, active; contains 77427, 77431, 77432, 77435"
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/144-terminology.json",
+          "note": "summary: 1,338 of 1,341 codes in some VSAC value set; the 3 without are M1435 (0 value sets, see 144-C1-03) and C16.4 and C83.71 (reverse lookup unavailable, resolved by vsac.py check). The two quality codes 1125F and 0521F are in retired sets only, or in none in the eCQM release (144-C1-01, 144-C1-02)"
+        },
+        {
+          "type": "ecqm",
+          "ref": "CMS157v15 Oncology: Medical and Radiation - Pain Intensity Quantified (2027, QDM spec HTML, ecqi.healthit.gov/sites/default/files/ecqm/measures/CMS157-v15.0.000-QDM.html)",
+          "note": "Opened this run: CMS157v15 binds Chemotherapy Administration 3.526.3.1027, Radiation Treatment Management 3.526.3.1026, Office Visit and Audio Visual Telehealth Encounter value sets, the same sets proposed here"
+        }
+      ],
+      "recommendation": "Bind the diagnosis, encounter and procedure criteria to the active value sets above. Check the 2020 version of 3.526.3.1010 against the newer 1272.44 and choose one."
+    },
+    {
+      "id": "144-C2-01",
+      "criterion": "C2",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "A 'documented plan of care to address pain' has no single profile in US Quality Core 0.5.0, so a choice of home is needed that changes which visits count. Route A is US Quality Core CarePlan (base US Core CarePlan; in conformance scope; USCDI+ Quality 'Assessment and Plan of Treatment'). Its primary code path is category (the cms-qmd known-issues page lists CarePlanProfile with suggested path category), which is fixed to assess-plan, so it does not identify a pain plan, and its USCDI+ Quality element is the narrative CarePlan.text, which CQL cannot test. A pain-directed plan can be identified through CarePlan.addresses (pointing to a pain Condition) or CarePlan.activity.reference / activity.detail.code. Route A with addresses pointing to a pain Condition is therefore also faithful to the spec. Route B is the individual items the spec lists: MedicationRequest for opioids and nonopioid analgesics, ServiceRequest for pain-clinic referral and for a planned reassessment (QDM 'Intervention, Order/Recommended' and 'Assessment, Order' map to ServiceRequest), Procedure for patient/family education and psychological support (QDM 'Intervention, Performed' maps to Procedure). Communication would be a natural fit for education but is out of scope for conformance. The two routes count different data: a pain-related opioid order with no CarePlan counts only under B, while a CarePlan with an unstructured narrative counts only if free text is read. 'Reassessment of pain at an appropriate time interval' is a plan (intent plan or order, status active), not a performed pain observation, so request status and intent also change what counts. Whether an item counts as 'for pain' needs a link such as reasonCode or reasonReference to a pain or cancer-pain condition, which the spec does not require. Both routes can be faithful to the spec, so changed meaning does not apply; the choice between them is a design decision and the finding is moderate. Which codes count is charged to 144-C1-01; the data capture risk to 144-C5-02.",
+      "evidence": [
+        {
+          "type": "profile",
+          "ref": "US Quality Core CarePlan (us-quality-core-careplan)",
+          "note": "Opened profiles/0.5.0: category:AssessPlan 1..1, CarePlan.text USCDI+Q, addresses, activity.reference; in the pages/uscdiquality.md in-scope list for conformance"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pages/knownissues.md; refactored_index.md line 318",
+          "note": "knownissues.md lists CarePlanProfile with suggested primary code path category (the where-clause workaround on that page is for NutritionOrder and ImmunizationRecommendation, not CarePlan). refactored_index.md gives isAssessPlan() and hasCategory() for CarePlan.category:AssessPlan"
+        },
+        {
+          "type": "profile",
+          "ref": "US Quality Core ServiceRequest, MedicationRequest, Procedure",
+          "note": "Opened tables: ServiceRequest.status/intent/code/reasonCode/reasonReference; MedicationRequest.reasonCode/reasonReference; Procedure.code/performed[x]. QDM mapping rows for Intervention, Order/Recommended/Performed in pages/qdm-to-us-quality-core.md"
+        },
+        {
+          "type": "profile",
+          "ref": "US Quality Core Communication",
+          "note": "Out of scope for conformance (no USCDI+ Quality flagged element) per pages/uscdiquality.md and the skill's conformance notes"
+        },
+        {
+          "type": "spec",
+          "ref": "Numerator instructions: documented plan 'may include' six categories, including reassessment of pain at an appropriate time interval",
+          "page": 4
+        },
+        {
+          "type": "other",
+          "ref": "No CMS eCQM ID for measure 144",
+          "note": "No published eCQM logic for a pain plan of care: the paired eCQM CMS157v15 spec page was opened and holds no plan-of-care logic"
+        }
+      ],
+      "recommendation": "Have ASCO and the measure developer choose route A (CarePlan linked to a pain Condition) or route B (orders and procedures linked to pain) and state how a plan is tied to pain."
+    },
+    {
+      "id": "144-C3-01",
+      "criterion": "C3",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The measure is a visit-level chain: a quantified pain score showing pain at a visit, then a documented plan of care at that visit. The spec fixes the unit ('at each denominator eligible visit') and says the numerator is 'performed at the time of the actual face-to-face encounter', but it gives no window. CQL must decide how a pain Observation and a plan item are tied to an Encounter (Observation.encounter or effective[x] inside Encounter.period, ServiceRequest/MedicationRequest authoredOn or encounter, Procedure performed[x]), whether several pain scores in one visit all count ('all eligible instances'), and whether a plan authored the day before counts. Flowsheet pain scores are often recorded at triage with timestamps near but outside the encounter period, so the choice changes counts. Known patterns cover each piece (observation timings, encounters in a period), but the chain has more timing relationships than a typical single-event measure. Measure 144 has no CMS eCQM ID; I searched for published logic on pain and found only CMS157v15 (spec page opened, CQL not opened), and the cms-qmd pattern pages were opened. Precedent: the published eCQM CMS157v15 (pain intensity quantified, the paired measure) requires a standard pain assessment with a result dated the same day as the encounter for chemotherapy visits, so a same-day rule has published precedent; it has no plan-of-care step.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "'This measure is to be submitted at each denominator eligible visit'; numerator 'visits that included a documented plan of care'",
+          "page": 1
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator note: numerator criteria expected at the face-to-face encounter during the series of treatments",
+          "page": 4
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_observations.md (Surveys and Assessments, Simple Observations) and pattern_encounters.md (Completed encounters in a period)",
+          "note": "Pattern pages opened; they support Observation and Encounter timing but name no pain-then-plan chain"
+        },
+        {
+          "type": "ecqm",
+          "ref": "CMS157v15 Oncology: Medical and Radiation - Pain Intensity Quantified (2027, QDM spec HTML, ecqi.healthit.gov/sites/default/files/ecqm/measures/CMS157-v15.0.000-QDM.html)",
+          "note": "Opened this run (spec HTML, not CQL): Numerator 1 is a Standard Pain Assessment With Result dated the same day as the encounter. Measure 144 itself has no CMS eCQM ID, so the pain-then-plan chain has no published equivalent"
+        }
+      ],
+      "recommendation": "Define one rule for linking a pain observation and a plan item to a visit (same Encounter reference, otherwise same calendar day) and test it with cases that straddle visit boundaries."
+    },
+    {
+      "id": "144-C3-02",
+      "criterion": "C3",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "'Currently receiving chemotherapy or radiation therapy' is not defined by the spec as a status. It is a proxy: a listed procedure code 'during the performance period' (any date in the year, not the visit), or M1435 for oral chemotherapy. The cancer diagnosis has no timing either. The conversion must decide how current the treatment and the diagnosis must be at the visit (the literal reading is anything in the year; the clinical reading is an active treatment course), which counts different visits. For submission criteria 2 there is also no encounter code: the radiation management procedure itself is the denominator event, and for CPT 77427 the spec uses the billing date, which 'may or may not be' the face-to-face visit date, while the numerator is expected at the face-to-face visit. An eCQM has no billing date, so the visit must be defined as an Encounter during the course of radiation, and that Encounter must be the measure's single population basis so criterion 2 can share it with criterion 1. Criterion 2 is also not telehealth eligible while criterion 1 is, so the encounter types differ between the criteria. All of this is expressible (Procedure performed[x], Encounter type and period, Condition prevalence period) but needs a steward decision on timing. Patterns exist for each element, but nothing opened covers a visit anchored to a treatment course. Measure 144 has no CMS eCQM ID; the closest published logic found is CMS157v15 (spec page opened, CQL not opened). Of the two decisions bundled here, (a) 'currently receiving' timing is largely settled by the spec's 'during the performance period' wording, so (b), the radiation visit with no encounter code plus the 77427 billing-date point, is what sets the grade. Precedent: the published eCQM CMS157v15 defines chemotherapy visits as an Office Visit or Audio Visual Telehealth encounter with a cancer diagnosis overlapping the encounter and chemotherapy administration within 30 days before and 30 days after it, and radiation as a Radiation Treatment Management encounter with the billing date deciding inclusion (the numerator may fall up to 6 days before it); the windows are a published option but differ from 144's wording.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator 1: cancer diagnosis AND encounter during the performance period AND chemotherapy procedure during the performance period OR M1435",
+          "page": 4
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator 2: cancer diagnosis AND radiation procedure 77427, 77431, 77432, 77435 during the performance period; no encounter codes",
+          "page": 6
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator note: for CPT 77427 the billing date may differ from the face-to-face encounter date",
+          "page": 4
+        },
+        {
+          "type": "spec",
+          "ref": "Telehealth: criterion 1 eligible, criterion 2 not eligible",
+          "page": 1,
+          "note": "continues on page 2"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_procedures.md ('Procedure performed'), pattern_encounters.md, pattern_conditions.md ('Diagnosis during an encounter', 'prevalence period')",
+          "note": "Patterns opened; they cover each element, not a visit anchored to a treatment course"
+        },
+        {
+          "type": "ecqm",
+          "ref": "CMS157v15 Oncology: Medical and Radiation - Pain Intensity Quantified (2027, QDM spec HTML, ecqi.healthit.gov/sites/default/files/ecqm/measures/CMS157-v15.0.000-QDM.html)",
+          "note": "Opened this run (spec HTML, not CQL): chemotherapy within 30 days before and after the encounter; radiation via Radiation Treatment Management encounter, billing date used for inclusion. Measure 144 has no CMS eCQM ID"
+        }
+      ],
+      "recommendation": "Ask ASCO whether 'currently receiving' means any treatment in the performance period (as written) or an active course at the visit (CMS157's 30-day windows are one published option), and define criterion 2's visit as an Encounter linked to the radiation procedure."
+    },
+    {
+      "id": "144-C3-03",
+      "criterion": "C3",
+      "severity": "minor",
+      "confidence": "inferred",
+      "finding": "'Pain present' has to be computed from a score. 1125F says pain is present and the spec states no threshold and no instrument. With the value set in 144-C1-02 the instruments differ in value type: a 0-10 numeric rating is a number (above 0), a Wong-Baker FACES result is a coded or ordinal answer, and a visual analog score is a number on a different range. The comparison needs one rule per instrument. Also, the 1125F in the spec comes from Measure #143's numerator, so the eCQM must repeat the pain logic instead of reading #143's result. The published eCQM CMS157v15 accepts any non-null result with no threshold, so 'pain present' is extra logic that 144 needs. If #143 is converted, the two should share one definition. The logic is simple comparison over Observation.value[x], so minor.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "'pain present (1125F) is submitted in the numerator for Measure #143'; spec gives no threshold or instrument",
+          "page": 2
+        },
+        {
+          "type": "profile",
+          "ref": "US Quality Core Observation Screening Assessment / Simple Observation value[x]",
+          "note": "Quantity, CodeableConcept, integer, string all allowed, so value type varies by instrument"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1028",
+          "note": "Five LOINC pain instruments with different result scales"
+        },
+        {
+          "type": "ecqm",
+          "ref": "CMS157v15 Oncology: Medical and Radiation - Pain Intensity Quantified (2027, QDM spec HTML, ecqi.healthit.gov/sites/default/files/ecqm/measures/CMS157-v15.0.000-QDM.html)",
+          "note": "Opened this run: any non-null result satisfies the numerator; no threshold"
+        }
+      ],
+      "recommendation": "Write the 'pain present' rule per LOINC code (numeric greater than 0, FACES any face other than no hurt). If #143 is converted, share it with that conversion."
+    },
+    {
+      "id": "144-C5-01",
+      "criterion": "C5",
+      "severity": "moderate",
+      "confidence": "verified",
+      "finding": "The measure list marks measure 144 as having substantive changes for 2027, but the only specification available is the 2026 document (version 10.0, December 2025). This assessment therefore describes the 2026 measure. Comparing the 2027 list row with the 2026 spec, the title (apart from a dash character), description, steward, measure type, high-priority flag and CBE number match word for word, so the row shows nothing except the change mark and the nature of the change is unknown. The one measure-specific anchor is an observation: Measure #143, whose numerator defines 144's denominator ('1125F submitted in Measure #143'), is not in the 2027 measure list (180 measures; Q141, Q144 and Q145 are present, Q143 is absent, and no title 'Pain Intensity Quantified' appears). Why it is absent was not established. Inference: if #143 is not available in 2027, the denominator would need rewriting, which may be the substantive change; the published eCQM CMS157v15 (pain intensity quantified) is current for 2027.",
+      "evidence": [
+        {
+          "type": "other",
+          "ref": "reports/work/144-measure-info.json",
+          "note": "substantiveChanges2027 true; new2027 false; programYear 2027"
+        },
+        {
+          "type": "spec",
+          "ref": "Version 10.0, December 2025; '2026 COLLECTION TYPE'",
+          "page": 1
+        },
+        {
+          "type": "other",
+          "ref": "inputs/measure-list/MIPS 2027 Clinical Quality Measures (CQMs) List for AIR Review.csv",
+          "note": "Counted 180 measures; Q141, Q144 and Q145 present, Q143 absent; no title containing 'Pain Intensity'"
+        }
+      ],
+      "recommendation": "Re-check this report against the 2027 specification when it is published, particularly the denominator's link to Measure #143, the code lists and the numerator definition."
+    },
+    {
+      "id": "144-C5-02",
+      "criterion": "C5",
+      "severity": "major",
+      "confidence": "inferred",
+      "finding": "Capture gap, carried here as a flag for 144-C1-01 and 144-C2-01 (ADR-0015). Pain severity has a structured, USCDI+ Quality-flagged home (Observation Screening Assessment), which shows a model home and a conformance expectation but not capture rates, so the denominator is the lesser concern. A documented plan of care to address pain is different: in practice the plan is often in a visit note as free text, and the structured items the measure would read (a pain-linked analgesic order, a pain-clinic referral, education or psychological support recorded as a procedure, a planned reassessment) are not usually tied to pain by a reason code. 0521F was a clinician-attested code, so MIPS CQM reporters could report it from narrative notes. An EHR-based eCQM cannot, and measure performance would likely read lower than the MIPS rate until structured, pain-linked plan documentation is captured. The model can hold the data (144-C2-01), so this is a capture and workflow issue and does not raise the technical grade of the C1 and C2 findings. Not searched: actual capture rates, which this pipeline does not measure.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Plan of care 'documented' with 0521F, a clinician-submitted quality-data code",
+          "page": 4
+        },
+        {
+          "type": "profile",
+          "ref": "US Quality Core CarePlan.text; reasonCode/reasonReference on MedicationRequest, ServiceRequest and Procedure",
+          "note": "CarePlan.text is the flagged CarePlan element; reasonCode/reasonReference on MedicationRequest, ServiceRequest and Procedure are flagged (pages/uscdiquality.md lists 'Procedure Reason Code'), but how often they are populated with a pain reason is unmeasured"
+        },
+        {
+          "type": "other",
+          "ref": "pages/uscdiquality.md",
+          "note": "Pain Severity is listed as US Quality Core Observation Screening Assessment: a flagged structured home, not a capture rate"
+        }
+      ],
+      "recommendation": "Ask implementers how often a pain-directed plan is captured as structured orders, referrals or procedures. Plan structured-field and workflow changes before relying on the eCQM rate."
+    },
+    {
+      "id": "144-C5-03",
+      "criterion": "C5",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The MIPS CQM performance rate is Performance Met divided by (Met plus Not Met), after a data-completeness check: visits for which no quality-data code was submitted are dropped from the rate. An eCQM has no data-completeness step: every eligible visit stays in the denominator, and a visit without plan evidence is simply not met. The rate would be Met divided by all eligible visits, so the same practice would score lower under the eCQM, and the 'reason not otherwise specified' (8P) option disappears. The measure intent (a documented plan for each visit with pain) is unchanged. The spec also reports one rate as a weighted average of the two criteria; the eCQM equivalent is one population (see source notes).",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Sample calculations: data completeness and performance rate use only visits with a submitted quality-data code",
+          "page": 15
+        },
+        {
+          "type": "spec",
+          "ref": "'This measure produces a single performance rate using a weighted average'",
+          "page": 1
+        }
+      ],
+      "recommendation": "Tell CMS and the steward that eCQM rates will not be comparable with MIPS CQM rates, and do not carry the data-completeness tier into the eCQM."
+    },
+    {
+      "id": "144-C5-04",
+      "criterion": "C5",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "The measure is copyrighted by ASCO. It may be reproduced without modification for noncommercial use; commercial use (sale, licence or distribution for commercial gain, or incorporation into a product or service sold or licensed) requires a licence agreement with ASCO and prior written approval. The spec also carries CPT (AMA), LOINC (Regenstrief), SNOMED CT (IHTSDO) and ICD-10 (WHO) notices, and says a CPT licence is needed before use of the CPT codes. The 16 encounter and 23 procedure CPT codes in the denominator are CPT-licensed. Not a technical issue and not scored.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Copyright: commercial use requires a licence agreement with ASCO (measurement@asco.org) and prior written approval",
+          "page": 9
+        },
+        {
+          "type": "spec",
+          "ref": "CPT, LOINC, SNOMED CT and ICD-10 notices; licence needed for CPT use",
+          "page": 10
+        }
+      ],
+      "recommendation": "Confirm with ASCO the licence position for an eCQM version and that the CPT-containing value sets are licensed for distribution."
+    }
+  ],
+  "dataElements": [
+    {
+      "name": "Pain present (pain severity quantified)",
+      "specRef": "p2, p5, p15-16 (1125F, from Measure #143)",
+      "profile": "US Quality Core Observation Screening Assessment (USCDI+ Quality 'Pain Severity'); Simple Observation where a flowsheet row is not category survey",
+      "element": "Observation.code, Observation.value[x], Observation.effective[x], Observation.encounter",
+      "codeSystems": [
+        "LOINC (replacing CPT II 1125F)"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.526.3.1028"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "144-C1-02",
+        "144-C3-01",
+        "144-C3-03"
+      ]
+    },
+    {
+      "name": "Cancer diagnosis (chemotherapy or radiation population)",
+      "specRef": "p2-6 (1,297 ICD-10-CM codes, same in both criteria)",
+      "profile": "US Quality Core Condition Encounter Diagnosis / Condition Problems Health Concerns",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM",
+        "SNOMED CT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.526.3.1010"
+      ],
+      "status": "mapped"
+    },
+    {
+      "name": "Patient encounter during the performance period",
+      "specRef": "p4 (16 CPT codes, criterion 1)",
+      "profile": "US Quality Core Encounter",
+      "element": "Encounter.type, Encounter.period, Encounter.status",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.464.1003.101.12.1001"
+      ],
+      "status": "mapped"
+    },
+    {
+      "name": "Chemotherapy procedure during the performance period (criterion 1)",
+      "specRef": "p4 (19 CPT codes plus G0498)",
+      "profile": "US Quality Core Procedure",
+      "element": "Procedure.code, Procedure.performed[x]",
+      "codeSystems": [
+        "CPT",
+        "HCPCS"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.526.3.1027"
+      ],
+      "status": "mapped"
+    },
+    {
+      "name": "Radiation therapy procedure (criterion 2)",
+      "specRef": "p6 (77427, 77431, 77432, 77435); denominator note p4",
+      "profile": "US Quality Core Procedure",
+      "element": "Procedure.code, Procedure.performed[x]",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.526.3.1026"
+      ],
+      "status": "mapped"
+    },
+    {
+      "name": "Patient on oral chemotherapy (M1435)",
+      "specRef": "p4",
+      "profile": "US Quality Core MedicationRequest",
+      "element": "MedicationRequest.medication[x], status, authoredOn",
+      "codeSystems": [
+        "RxNorm (replacing HCPCS M1435)"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "144-C1-03",
+        "144-C3-02"
+      ]
+    },
+    {
+      "name": "Plan of care to address pain documented (0521F, 0521F-8P)",
+      "specRef": "p4, p7",
+      "profile": "US Quality Core MedicationRequest / ServiceRequest / Procedure, or CarePlan",
+      "element": "MedicationRequest.medication[x]; ServiceRequest.code, intent, reasonCode; Procedure.code, performed[x]; CarePlan.category, addresses, activity",
+      "codeSystems": [
+        "CPT II 0521F (to be replaced)"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "144-C1-01",
+        "144-C2-01",
+        "144-C3-01",
+        "144-C5-02"
+      ]
+    },
+    {
+      "name": "Age (regardless of age)",
+      "specRef": "p1-2",
+      "profile": "US Quality Core Patient",
+      "element": "Patient.birthDate",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "mapped"
+    }
+  ],
+  "itemsToVerify": [
+    "Steward sign-off on what counts as a documented plan of care to address pain: which items, whether one is enough, and which drug classes count (144-C1-01), and where the plan lives and how it is tied to pain, including whether a planned reassessment counts as a plan item (144-C2-01).",
+    "Steward sign-off on whether 'currently receiving chemotherapy or radiation' means any qualifying procedure in the performance period (as written) or an active course at the visit (CMS157v15 uses 30-day windows), and on how a radiation visit is defined without a billing date (144-C3-02).",
+    "Oral chemotherapy: only a code search (M1435 and capecitabine RxNorm 194000) was run, because vsac.py cannot search by value-set name; confirm no oral-only antineoplastic value set exists elsewhere (144-C1-03).",
+    "ASCO Cancer 3.526.3.1010 is version 20200306 and has the same 7,509 codes as the newer 1272.44 (20260213); confirm which to bind and that ICD-10-CM 2027 code changes are reflected.",
+    "StandardizedPainAssessmentTool 3.526.3.1028 includes 77565-0 (BPI pain interference): recommend dropping it, steward to confirm. Confirm EHR pain scores are retrievable under Observation Screening Assessment (category survey) versus Simple Observation, or union the two (144-C1-02).",
+    "MADiE 4.2.3 behaviour was not run: Encounter population basis with a procedure-defined criterion 2, a union initial population and two stratifiers (assumed from the cms-qmd MADiE page).",
+    "The 2027 specification (substantive changes) must be compared with this 2026-based report, and the absence of Measure #143 from the 2027 list explained (144-C5-01).",
+    "Capture rates for structured pain-directed plans are not measured here (144-C5-02).",
+    "Published eCQM precedent: only the CMS157v15 QDM spec HTML was opened (population criteria, value sets, timing), not CQL and not the FHIR version of CMS157; no published logic exists for the plan of care."
+  ],
+  "scores": {
+    "overall": 73,
+    "band": "Moderate feasibility",
+    "classSetBy": [
+      "144-C1-01",
+      "144-C1-03",
+      "144-C2-01",
+      "144-C3-01",
+      "144-C3-02"
+    ],
+    "workload": 47,
+    "flags": [
+      "144-C5-02"
+    ],
+    "blockedBy": [],
+    "byCriterion": {
+      "C1": 80,
+      "C2": 92,
+      "C3": 81,
+      "C4": 100,
+      "C5": 66
+    }
+  }
+}

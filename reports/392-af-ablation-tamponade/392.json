@@ -1,0 +1,459 @@
+{
+  "measure": {
+    "number": "392",
+    "title": "Cardiac Tamponade and/or Pericardiocentesis Following Atrial Fibrillation Ablation",
+    "shortName": "AF Ablation Tamponade",
+    "steward": "American College of Cardiology Foundation (ACCF)",
+    "scoringType": "proportion",
+    "basis": "patient"
+  },
+  "source": {
+    "specFile": "2026_Measure_392_MIPSCQM.pdf",
+    "specYear": 2026,
+    "targetProgramYear": 2027,
+    "substantiveChangesInTargetYear": true,
+    "notes": "No CMS eCQM ID (CBE 2474). The measure list marks substantive changes for 2027 (substantiveChanges2027 true in reports/work/392-measure-info.json); the 2026 spec does not describe them. Page 7 flow image appears to swap the numerator outcomes for Submission Criteria Three; text on pages 3 and 13 was followed."
+  },
+  "environment": {
+    "usQualityCore": "0.5.0",
+    "madie": "4.2.3",
+    "vsacAvailable": true,
+    "aiModel": "claude-sonnet-5-5",
+    "runDate": "2026-12-17",
+    "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
+  },
+  "status": "assessed",
+  "summary": "This measure counts patients who had a cardiac tamponade (fluid pressing on the heart) or a drainage procedure within 30 days after an atrial fibrillation ablation, with lower rates meaning better care. Its diagnosis and procedure codes in the denominator are ordinary codes that can be turned into value sets, and the patient's age and sex are standard data. The two numerator codes (G9408 and G9409) exist only for MIPS reporting, so an eCQM has to use real tamponade diagnoses and pericardiocentesis procedures instead, and the measure steward must decide which codes count. The main design work is writing the 30-day timing rule after the ablation (including whether a complication on the day of the procedure counts) and setting up the four age and sex groups as strata or groups in MADiE. Nothing blocks the conversion, but events treated at another hospital after discharge may be missed by a single EHR.",
+  "findings": [
+    {
+      "id": "392-C1-01",
+      "criterion": "C1",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "The numerator is reported with two HCPCS quality-reporting G-codes, G9408 (Performance Met: patients with cardiac tamponade and/or pericardiocentesis within 30 days) and G9409 (Performance Not Met: patients without). They are the same two codes for all four submission criteria, so they are recorded once. Neither code is in any VSAC value set, and both are reporting artifacts that carry no clinical fact. An eCQM would replace them with the clinical events named in the spec: a cardiac tamponade diagnosis (for example SNOMED CT 35304003 Cardiac tamponade, or ICD-10-CM I31.4) and a pericardiocentesis procedure (for example CPT 33016 or SNOMED CT 309849004). G9409 needs no code at all, because it is the absence of the event. The two concepts map nearly one-to-one to codes, so the spec determines the contents of the new value sets. VSAC has no active value set built for either concept: the sets that contain these codes are broad, such as the eCQM-release CardiacDisease set, or retired (PericardialDisease, ComplicationsOfCare, SCTProcedures202209 and 202309), and CPT 33016 appears only in a test set. Two optional extensions go beyond the spec's wording and would change the patient count if added: counting hemopericardium (I31.2) as tamponade, and counting surgical pericardial drainage (a pericardial window) as well as needle pericardiocentesis. The conversion should leave them out unless the steward asks for them. Which profile holds the event, and the choice between Condition, Procedure, Procedure.complication and AdverseEvent, belongs to 392-C2-01. The 30-day timing is 392-C3-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 3,
+          "note": "Numerator Options: G9409 Performance Not Met, G9408 Performance Met; no codes given for the clinical event"
+        },
+        {
+          "type": "code",
+          "ref": "G9408",
+          "note": "HCPCS G-code in the quality-reporting range; in no VSAC value set (terminology file: 0 value sets)"
+        },
+        {
+          "type": "code",
+          "ref": "G9409",
+          "note": "HCPCS G-code in the quality-reporting range; in no VSAC value set (terminology file: 0 value sets)"
+        },
+        {
+          "type": "code",
+          "ref": "SNOMEDCT 35304003 / ICD10CM I31.4 / CPT 33016 / SNOMEDCT 309849004",
+          "note": "candidate clinical codes found with scripts/vsac.py search; valuesets-for-code returned only broad or retired sets, none specific to tamponade or pericardiocentesis"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1078.1126",
+          "note": "PericardialDisease (retired, Optum, vsac.py valueset): contains I31.4 but is a broad pericardial disease set; covers nothing"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1182.311",
+          "note": "ComplicationsOfCare (retired, Change Healthcare, 2019, vsac.py valueset): contains I31.4; covers nothing"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1032.311",
+          "note": "SCTProcedures202209 (retired; SCTProcedures202309 2.16.840.1.113762.1.4.1032.312 also retired): contain 309849004 inside a general procedure list"
+        }
+      ],
+      "recommendation": "Author two value sets from the codes the two concepts name, one for tamponade diagnoses and one for pericardiocentesis procedures, and ask the steward (ACCF/HRS) to confirm the lists, including that hemopericardium and surgical drainage are out. Do not carry G9408 or G9409 over."
+    },
+    {
+      "id": "392-C1-02",
+      "criterion": "C1",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "The denominator codes are listed in the spec (six ICD-10-CM atrial fibrillation codes, two ICD-10-PCS ablation codes, and CPT 93656), so a value set can be authored from them without a design decision. All eleven codes are in VSAC code systems. Two data elements already have an active eCQM-release value set covering all their codes: atrial fibrillation (AtrialFibrillationOrFlutter, 2.16.840.1.113883.3.117.1.7.1.202, active) and the ICD-10-PCS ablation codes (AtrialAblation, 2.16.840.1.113883.3.117.1.7.1.203, active). Both are wider than the spec: the first also contains atrial flutter codes, and the second also contains right atrial destruction, AV node ablation and SNOMED CT arrhythmia ablation codes. Reusing them as they are would widen the denominator beyond what the spec lists, so the aligned approach is to author narrow value sets from the spec's codes. CPT 93656 has no active value set: the only two sets containing it are retired (AFibAtrialFibrillation_CPT 2.16.840.1.113762.1.4.1235.343 and its Clinical Condition Grouping 2.16.840.1.113762.1.4.1235.344), and neither is in the eCQM release, so a new CPT value set is needed. No codes are used by direct reference.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 2,
+          "note": "Denominator lists ICD-10-CM I48.0, I48.11, I48.19, I48.20, I48.21, I48.91 and ICD-10-PCS 02583ZZ, 02584ZZ"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 3,
+          "note": "CPT 93656 listed as an alternative ablation code"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.117.1.7.1.202",
+          "note": "AtrialFibrillationOrFlutter, active (vsac.py valueset); expansion also includes flutter codes"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.117.1.7.1.203",
+          "note": "AtrialAblation, active, eCQM release (vsac.py valueset and expand); 22 codes including 02560ZZ, AV node ablation and SNOMED codes; contains 02583ZZ and 02584ZZ"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1235.343",
+          "note": "AFibAtrialFibrillation_CPT, retired (vsac.py valueset); only set containing 93656 besides the retired 1235.344"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1235.344",
+          "note": "AFib Clinical Condition Grouping, retired (vsac.py valueset)"
+        }
+      ],
+      "recommendation": "Author three value sets from the spec's codes (atrial fibrillation diagnoses, ICD-10-PCS ablation, CPT ablation) or one combined ablation procedure set, and cite the eCQM-release sets as the source of the codes."
+    },
+    {
+      "id": "392-C2-01",
+      "criterion": "C2",
+      "severity": "moderate",
+      "confidence": "verified",
+      "finding": "The numerator event, 'cardiac tamponade and/or pericardiocentesis', can be held in more than one US Quality Core 0.5.0 profile, and each counts a different set of events. A tamponade diagnosis is a Condition (Condition Encounter Diagnosis or Condition Problems and Health Concerns, Condition.code with onset[x] or recordedDate). A pericardiocentesis is a Procedure (Procedure.code, performed[x]). A complication of the ablation itself can be recorded on the ablation Procedure (Procedure.complication or complicationDetail, which are in the profile but not USCDI+ Quality flagged), or as an AdverseEvent (event, date, recordedDate are USCDI+ Quality flagged). The spec says 'and/or', so the faithful expression is the union of the Condition and Procedure routes; either alone misses patients who had tamponade without a pericardiocentesis code, or a pericardiocentesis without a tamponade code. Which of the complication-on-procedure and AdverseEvent routes to add is a decision for the steward, since they depend on local practice. The home exists, so the data is not 'no home' and the faithful reading is not a changed meaning (ADR-0015). Checks: (1) US Quality Core 0.5.0: Condition, Procedure and AdverseEvent can hold the data (profile tables opened). (2) cms-qmd patterns: pattern_conditions, pattern_procedures, pattern_observations, pattern_encounters and pattern_claim were searched; no page covers a complication of a procedure as such, though the Condition and Procedure patterns cover each route (see 392-C3-01). (3) The measure has no CMS eCQM ID, so there is no published logic to compare against. Capture of events that happen at other facilities after discharge is a non-technical gap, carried by 392-C5-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 3,
+          "note": "Numerator: patients with cardiac tamponade and/or pericardiocentesis within 30 days following ablation"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-condition-encounter-diagnosis",
+          "note": "Condition.code, onset[x], recordedDate, encounter are USCDI+ Quality flagged (profile table opened)"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-procedure",
+          "note": "Procedure.code, performed[x] flagged; Procedure.complication and complicationDetail exist but are not flagged (profile table opened)"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-adverseevent",
+          "note": "AdverseEvent.event, date, recordedDate flagged USCDI+ Quality; QDM Adverse Event maps here (qdm-to-us-quality-core.md)"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_conditions, pattern_procedures, pattern_observations, pattern_encounters, pattern_claim",
+          "note": "searched for complication-of-procedure patterns (grep for complication, within 30 days, following): only CMS1028 in pattern_claim returned; no pattern for the Procedure.complication route"
+        }
+      ],
+      "recommendation": "Model the event as the union of Condition (tamponade) and Procedure (pericardiocentesis) retrieves, and have the steward decide whether Procedure.complication and AdverseEvent are added. Say in the measure guidance which sources were used."
+    },
+    {
+      "id": "392-C3-01",
+      "criterion": "C3",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The numerator is a timing relationship between two events: a tamponade or pericardiocentesis occurring 'within 30 days following' an atrial fibrillation ablation. The spec leaves several parameters open: whether the 30 days run from the start or the end of the ablation; whether an intra-procedural event on day 0 (the common case for tamponade during ablation, treated in the same session) counts as 'following'; which date dates a tamponade diagnosis (onset, recorded date, or the date of an encounter diagnosis, with no onset on many records; per cms-qmd, a Condition with no start date is treated as present from the beginning of time, so a pre-existing record would wrongly match); and what happens when a patient has more than one ablation in the period (the spec counts patients, once per patient, not ablations). In CQL the logic is interval arithmetic over the ablation Procedure's performed[x] and the event's date, for example an event period starting during Interval[end of ablation, end of ablation + 30 days]. The measure does not need risk adjustment or clinical judgement: the spec counts any tamponade or pericardiocentesis in the window, with no attribution to the ablation. The measure is a patient-basis proportion, as the spec states ('number of patients', submitted once per patient). A per-ablation (episode) basis would be a different measure. No cms-qmd pattern page covers an outcome N days after an index procedure. The closest precedent opened is CMS1028 (severe obstetric complications: a diagnosis not present on admission or a procedure during the delivery encounter), read as a pattern excerpt only, not as published CQL. The nearest published precedent for an outcome N days after an index event is probably CMS529 (hospital-wide readmission); it was not read in this run, so whether it holds reusable window logic is unknown. The window logic is routine CQL once the steward settles the boundary rules, so this is not major: the data has a home (392-C2-01) and the faithful CQL counts what the spec counts.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 3,
+          "note": "Numerator: cardiac tamponade and/or pericardiocentesis occurring within 30 days following atrial fibrillation ablation"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 2,
+          "note": "Implementation Considerations: submitted once per patient; ablation performed by November 30 so the 30-day window falls inside the performance period"
+        },
+        {
+          "type": "ecqm",
+          "ref": "CMS1028",
+          "note": "cms-qmd pattern_claim.md excerpt: complication diagnosis or procedure during an index encounter; not an N-days-after-procedure window. The excerpt was opened, not the published CQL"
+        },
+        {
+          "type": "other",
+          "ref": "CMS529 (hospital-wide readmission)",
+          "note": "not read. The pattern_encounters.md excerpt that mentions CMS529 shows a supplemental-data example (oxygen therapy orders) and an Inpatient Encounter definition, not a readmission window. Likely the nearest precedent for an outcome N days after an index event; unverified"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_conditions.md",
+          "note": "prevalencePeriod() and relevantPeriod(): a condition with no starting date has a closed null start and is treated as present from the beginning of time"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern index, pattern_*.md",
+          "note": "grep for complication, episode, within 30 days, following: no pattern for outcome after an index procedure; none exists to cite. This measure has no CMS eCQM ID, so precedent-based claims are inferred"
+        }
+      ],
+      "recommendation": "Define a patient-basis 'Ablation Procedures' list, then the numerator as any qualifying tamponade or pericardiocentesis whose date falls in an agreed window relative to the ablation (decide whether day 0 counts). Ask the steward to confirm the boundary rules and the multiple-ablation rule, and write them into the measure guidance."
+    },
+    {
+      "id": "392-C3-02",
+      "criterion": "C3",
+      "severity": "minor",
+      "confidence": "inferred",
+      "finding": "The spec's 'performed by November 30' cut-off is written on the CPT line on page 3 ('AND/OR Ablation procedures that have been performed by November 30 of current performance period (CPT)'), but the Implementation Considerations on page 2 apply it to every ablation. It exists so that each patient has a full 30 days inside the performance period. The CQL should apply it to the ablation however it is coded, whether by the ICD-10-PCS codes or by the CPT code (taking the union of the two code sets is a direct reading and needs no decision). The steward should confirm this reading.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 2,
+          "note": "Implementation Considerations: include only patients with AF ablation performed by November 30, 2026"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 3,
+          "note": "AND/OR Ablation procedures performed by November 30 (CPT 93656)"
+        }
+      ],
+      "recommendation": "Define the ablation list as the union of both code sets, restricted to ablations on or before November 30, and confirm with the steward that the cut-off applies to both code sets."
+    },
+    {
+      "id": "392-C3-03",
+      "criterion": "C3",
+      "severity": "minor",
+      "confidence": "inferred",
+      "finding": "The atrial fibrillation diagnosis is required 'during the reporting period' but is not tied to the ablation: the spec gives no relationship between the diagnosis date and the ablation date or encounter. The CQL has to choose between a diagnosis whose prevalence overlaps the measurement period, a diagnosis recorded in the ablation encounter, or one dated before the ablation. The cms-qmd condition patterns cover each of these readings (relevantPeriod() overlapping the period; Condition.encounter or an encounter diagnosis linked to the encounter), so this is a routine reading for the steward to confirm. The telehealth modifier step in the flow narrative on pages 10 to 12 (absent from the Submission Criteria Four text on page 14) names no code and the measure is not telehealth eligible, so it is not carried over.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 2,
+          "note": "Denominator: AF diagnosis during the reporting period AND ablation procedure code; NOT TELEHEALTH ELIGIBLE"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_conditions.md and pattern_encounters.md",
+          "note": "relevantPeriod() overlap with the period, and evidence of diagnosis during an encounter (encounter-linked ConditionEncounterDiagnosis); both read in this run"
+        }
+      ],
+      "recommendation": "Use an atrial fibrillation condition whose relevant period overlaps the measurement period unless the steward wants it tied to the ablation encounter."
+    },
+    {
+      "id": "392-C3-04",
+      "criterion": "C3",
+      "severity": "minor",
+      "confidence": "inferred",
+      "finding": "The age strata (18-64 and 65 and older) and the 18-and-older denominator have no reference date in the spec. The cms-qmd pattern computes age as of a stated date, usually the start of the measurement period, but for this measure the date of the ablation is the likelier intent. The two dates give different strata for a patient who turns 65 during the year. This is a patient-characteristic timing choice with a known pattern.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 2,
+          "note": "Age strata 18-64 and 65 and older; no reference date stated"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_patient.md",
+          "note": "Patient age: ageInYearsAt(date from start of measurement period); a quality measure computes age as of a stated date"
+        }
+      ],
+      "recommendation": "Ask the steward whether age is taken at the ablation date or the start of the period, and state it in the measure guidance."
+    },
+    {
+      "id": "392-C4-01",
+      "criterion": "C4",
+      "severity": "minor",
+      "confidence": "inferred",
+      "finding": "The measure has four submission criteria (Females 18-64, Males 18-64, Females 65 and older, Males 65 and older) with the same numerator and the same denominator apart from the age and sex condition, and five performance rates (the four strata and one overall rate). This is a stratified patient-basis proportion measure, not four separate populations. In MADiE it can be authored as one population criteria with a stratifier (the Population Criteria Stratifier field exists, so each stratum gives one of rates 1 to 4 and the whole population gives rate 5), or as five population criteria (four for the strata and one overall). MADiE supports more than one population criteria per measure, each with its own Initial Population, Denominator and Numerator mapping, and a boolean (patient) population basis. Both options are routine. The MADiE content does not describe how a stratifier's expected values are entered in test cases, and the VS Code checker does not check stratifiers, so the stratifier option is inferred; the five-group option follows test-case-files.md (one MeasureReport group per population criteria), so it is verified. The work is in the test cases and the group definitions, not in the logic: the strata are decided by the age and sex expressions (392-C3-04 covers the age date). The CQL population and group structure is recorded here once.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 1,
+          "note": "Four strata defined by four submission criteria; five performance rates"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd pages/MADiE.md Table 4-1",
+          "note": "Population Criteria (one or more groups), Population Basis, Scoring, Stratifier (optional); verified"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:madie test-case-files.md",
+          "note": "one MeasureReport group per population criteria (Group_1, Group_2...); a boolean basis uses count 1 or 0; verified"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:madie vscode.md",
+          "note": "measure observations and stratifiers aren't checked by the VS Code checker; no content found on stratifier expected values in MADiE test cases; inferred"
+        }
+      ],
+      "recommendation": "Author as one proportion group with a sex-by-age stratifier if the team can confirm MADiE test cases carry stratum expected values; otherwise use five groups. Confirm with CMS which rate is primary for eCQM reporting (the spec uses rate 5 for MIPS accountability)."
+    },
+    {
+      "id": "392-C4-02",
+      "criterion": "C4",
+      "severity": "trivial",
+      "confidence": "inferred",
+      "finding": "The measure is an inverse measure: a lower rate is better, and in the MIPS spec 'Performance Met' (G9408) is the event, tamponade or pericardiocentesis. In an eCQM the numerator is simply the patients with the event, and the improvement direction is set on the population criteria. MADiE has a required Population Criteria Improvement Notation field, which 'specifies whether an increase or decrease in score represents improvement', so the notation is set to decrease. The 'Performance Not Met' code and the reversed MIPS labels need no equivalent. The page 7 flow image appears to swap the two numerator outcomes for Submission Criteria Three; this does not affect any eCQM finding because the quality-data codes are replaced (392-C1-01) and the numerator follows the text on pages 2, 3 and 13.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 2,
+          "note": "INVERSE MEASURE: lower score is better; Performance Not Met is the better quality outcome"
+        },
+        {
+          "type": "madie",
+          "ref": "cql:cms-qmd pages/MADiE.md Table 4-1",
+          "note": "Population Criteria Improvement Notation (required): increase or decrease in score represents improvement; field opened, the list of allowed values was not shown, so 'decrease' is inferred"
+        }
+      ],
+      "recommendation": "Set improvement notation to decrease and name the numerator as the event."
+    },
+    {
+      "id": "392-C5-01",
+      "criterion": "C5",
+      "severity": "major",
+      "confidence": "inferred",
+      "finding": "The numerator depends on events in the 30 days after the ablation. A tamponade found on the table or before discharge is usually in the same EHR. A delayed tamponade, or one treated in another hospital's emergency department, will not be in the reporting system's data, and some intra-procedural complications are recorded only in a free-text procedure note. An eCQM calculated from one EHR would therefore under-count events, which makes an inverse measure look better than it is. This does not block conversion, and claims or health information exchange data could fill the gap. It is a non-technical data-source concern, carried here and named by 392-C2-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 3,
+          "note": "Numerator counts events within 30 days following the ablation, with no limit to the performing facility"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 3,
+          "note": "Rationale: tamponade is a serious complication, often treated surgically, that prolongs hospital stay; the spec does not limit the 30-day window to the performing facility"
+        }
+      ],
+      "recommendation": "Ask the steward whether claims or HIE data may be combined with EHR data, and state the limitation in the measure guidance."
+    },
+    {
+      "id": "392-C5-02",
+      "criterion": "C5",
+      "severity": "moderate",
+      "confidence": "unverified",
+      "finding": "The measure list marks this measure as having substantive changes for 2027, but the specification available is the 2026 version (v10.0, December 2025), which does not describe any 2027 change. The assessment may therefore not match the 2027 spec. This is not a technical issue and should be checked against the 2027 specification when it is available. The measure list flags this measure as substantively changed for 2027, so the risk is a flagged change of unknown content rather than a routine caveat; graded moderate for consistency with the other measures carrying that flag (144, 398, 453, 457).",
+      "evidence": [
+        {
+          "type": "other",
+          "ref": "reports/work/392-measure-info.json",
+          "note": "substantiveChanges2027 true (raw column 'Substantive changes to measures-2027' = X); no CMS eCQM ID"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_392_MIPSCQM.pdf",
+          "page": 1,
+          "note": "Version 10.0, December 2025, 2026 collection type"
+        }
+      ],
+      "recommendation": "Re-check the findings against the 2027 specification before starting work."
+    }
+  ],
+  "dataElements": [
+    {
+      "name": "Atrial fibrillation diagnosis",
+      "specRef": "Denominator, page 2",
+      "profile": "us-quality-core-condition-encounter-diagnosis / us-quality-core-condition-problems-health-concerns",
+      "element": "Condition.code (with onset[x] / recordedDate for timing)",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.117.1.7.1.202 (active, eCQM release; also contains flutter codes)"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "392-C1-02"
+      ]
+    },
+    {
+      "name": "Atrial fibrillation ablation procedure (ICD-10-PCS)",
+      "specRef": "Denominator, page 2",
+      "profile": "us-quality-core-procedure",
+      "element": "Procedure.code; Procedure.performed[x]",
+      "codeSystems": [
+        "ICD-10-PCS"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.117.1.7.1.203 (active, eCQM release; wider than the spec)"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "392-C1-02"
+      ]
+    },
+    {
+      "name": "Ablation procedure performed (CPT 93656)",
+      "specRef": "Denominator, page 3",
+      "profile": "us-quality-core-procedure",
+      "element": "Procedure.code; Procedure.performed[x]",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [
+        "none active (2.16.840.1.113762.1.4.1235.343 and .344 are retired)"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "392-C1-02"
+      ]
+    },
+    {
+      "name": "Age and sex",
+      "specRef": "Denominator and submission criteria, pages 1-2",
+      "profile": "us-quality-core-patient",
+      "element": "Patient.birthDate; Patient.gender (QDM maps Sex to the birthsex or us-core-sex extension)",
+      "codeSystems": [
+        "AdministrativeGender"
+      ],
+      "valueSets": [],
+      "status": "mapped"
+    },
+    {
+      "name": "Cardiac tamponade and/or pericardiocentesis",
+      "specRef": "Numerator and numerator options, page 3",
+      "profile": "us-quality-core-condition-encounter-diagnosis (tamponade) and us-quality-core-procedure (pericardiocentesis); optionally Procedure.complication or us-quality-core-adverseevent",
+      "element": "Condition.code with onset[x]/recordedDate; Procedure.code with performed[x]",
+      "codeSystems": [
+        "HCPCS (G9408, G9409: quality-data codes, not carried over)"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "392-C1-01",
+        "392-C2-01",
+        "392-C3-01"
+      ]
+    }
+  ],
+  "itemsToVerify": [
+    "Page 7 flow image for Submission Criteria Three maps the numerator outcomes opposite to pages 3 and 13 (extract discrepancy); not resolved by the measure owner, and it does not change any finding because the quality-data codes are replaced.",
+    "Substantive changes 2027: the measure list marks this measure as changed, and the 2027 spec was not available (392-C5-02).",
+    "MADiE 4.2.3 support for stratifier expected values in test cases and for the allowed values of Improvement Notation was not found in the madie skill content (392-C4-01, 392-C4-02, both inferred).",
+    "Which codes count as tamponade and pericardiocentesis, and whether day-0 events count as 'following' the ablation (392-C1-01, 392-C3-01): needs the measure steward.",
+    "Whether the spec's 'gender' (page 1) means administrative gender (Patient.gender) or sex (birthsex or us-core-sex extension): the strata count differently only for patients where they differ.",
+    "CMS1028 and CMS529 were read as cms-qmd pattern excerpts, not as full published CQL; the published eCQM logic was not opened."
+  ],
+  "scores": {
+    "overall": 75,
+    "band": "Moderate feasibility",
+    "classSetBy": [
+      "392-C2-01",
+      "392-C3-01"
+    ],
+    "workload": 35,
+    "flags": [
+      "392-C5-01"
+    ],
+    "blockedBy": [],
+    "byCriterion": {
+      "C1": 94,
+      "C2": 92,
+      "C3": 83,
+      "C4": 96,
+      "C5": 77
+    }
+  }
+}

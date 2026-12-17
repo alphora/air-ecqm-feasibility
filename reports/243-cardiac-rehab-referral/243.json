@@ -1,0 +1,683 @@
+{
+  "measure": {
+    "number": "243",
+    "title": "Cardiac Rehabilitation Patient Referral from an Outpatient Setting",
+    "shortName": "Cardiac Rehab Referral",
+    "steward": "American Heart Association",
+    "scoringType": "proportion",
+    "basis": "patient"
+  },
+  "source": {
+    "specFile": "2026_Measure_243_MIPSCQM.pdf",
+    "specYear": 2026,
+    "targetProgramYear": 2027,
+    "substantiveChangesInTargetYear": false,
+    "notes": "No CMS eCQM ID. C4 (no findings): proportion with denominator exceptions, patient basis (submitted once per patient, patient-process), one submission criteria and one strata, one performance rate, no risk adjustment, no stratification. MADiE accepts a Denominator Exception population (verified: cql:madie measure-cql.md PopulationType list) and boolean population basis (verified: test-case-files.md). That MADiE 4.2.3 offers the Proportion scoring type and a patient basis for US Quality Core is inferred (the skill does not list scoring types). MADiE needs VSAC FHIR value set URLs and does not check population return types for US Quality Core (verified). The Communication profile is out of conformance scope in US Quality Core (verified); the negation profiles ServiceNotRequested and TaskRejected are listed among MADiE test case profiles (verified)."
+  },
+  "environment": {
+    "usQualityCore": "0.5.0",
+    "madie": "4.2.3",
+    "vsacAvailable": true,
+    "aiModel": "claude-sonnet-5-5",
+    "runDate": "2026-12-17",
+    "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
+  },
+  "status": "assessed",
+  "summary": "This measure asks whether adult outpatients who recently had a heart attack, bypass, stent, valve surgery, heart transplant or chronic stable angina were referred to cardiac rehabilitation. It can be converted to an eCQM with moderate effort: the clinical data (diagnoses, procedures, referral orders, completed rehabilitation) all have a home in US Quality Core 0.5.0, and the measure type (proportion with exceptions, one patient-level rate) fits MADiE. The work is mostly in replacing the reporting-only codes (1460F, 4500F, 4510F) with real clinical value sets and in settling several choices with the steward: which exception reasons count, how the qualifying-event dates and 12-month windows are anchored, and how a patient who refuses a referral is classified. No finding blocks the conversion. The main practical risk, which does not affect the technical score, is that the clinician-patient conversation and the transmission of the referral are often documented only in notes.",
+  "findings": [
+    {
+      "id": "243-C1-01",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "Performance met (4500F, 'Referred to an outpatient cardiac rehabilitation program') and performance not met (4500F with 8P, 'not referred, reason not otherwise specified') are quality-data codes with no clinical meaning of their own and in no value set (0 value sets in VSAC for 4500F). The clinical data an eCQM needs is a referral order for cardiac rehabilitation (ServiceRequest, code from a referral value set). An active AHA value set, ReferralToCardiacRehab (2.16.840.1.113762.1.4.1178.21, version 20210406), holds SNOMED 704050007 'Referral to cardiac rehabilitation program' and 306322009 'Referral to cardiac rehabilitation nurse', so published value sets already cover the clinical data (it is not in the eCQM release, but it is an active published AHA set, and AHA is the measure steward). The 8P not-met code needs no data: it is the absence of a qualifying referral, after the exceptions are applied. The 1P/2P/3P modifiers are not codes; they are covered in 243-C1-02. The spec's numerator instructions allow home-based and virtual CR, which the program-level SNOMED code does not distinguish.",
+      "evidence": [
+        {
+          "type": "code",
+          "ref": "4500F",
+          "page": 3,
+          "note": "Performance met; no value set in VSAC (valuesets-for-code 4500F returned total 0)"
+        },
+        {
+          "type": "code",
+          "ref": "4500F with 8P",
+          "page": 3,
+          "note": "Performance not met; replaced by absence of referral"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1178.21",
+          "note": "ReferralToCardiacRehab, active, steward AHA; expand returned SNOMED 306322009 and 704050007 only"
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/243-terminology.json",
+          "note": "4500F K152/K153/K154/K155/K157: qualityDataCode true, valueSets total 0"
+        }
+      ],
+      "recommendation": "Retrieve USQualityCore.ServiceRequest against ReferralToCardiacRehab. Take the 8P path as 'no referral and no exception', not as data. Have the steward confirm that the referral to the CR nurse (306322009) is intended.",
+      "confidence": "verified"
+    },
+    {
+      "id": "243-C1-02",
+      "criterion": "C1",
+      "severity": "moderate",
+      "finding": "The three 4500F exception codes (1P medical, 2P patient, 3P system reason for not referring) are quality-data reporting modifiers. The spec gives no reasons at all, only the three categories, so which documented reasons count is a design decision for the steward. Published sets cover two categories: MedicalReason (2.16.840.1.113883.3.526.3.1007, active, 16 SNOMED codes such as 'Procedure contraindicated') and PatientReason (2.16.840.1.113883.3.526.3.1008, active, 27 codes including 'Procedure declined (situation)'). The system-reason set, SystemReason (2.16.840.1.113883.3.526.3.1009, 12 codes), is retired and covers nothing, so a system-reason value set would have to be authored from it. The generic sets are not specific to cardiac rehabilitation (for example the medical set is full of drug-treatment concepts), so the steward must decide whether to use them as they are or curate a CR-specific list. Where the reason lives (negation profile) is in 243-C2-02.",
+      "evidence": [
+        {
+          "type": "code",
+          "ref": "4500F with 1P/2P/3P",
+          "page": 3,
+          "note": "Medical, patient and system reason exceptions; spec lists no reasons"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1007",
+          "note": "MedicalReason, active, 16 codes (VSAC lookup this run)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1008",
+          "note": "PatientReason, active, 27 codes (VSAC lookup this run)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.526.3.1009",
+          "note": "SystemReason, retired (VSAC lookup this run); 12 codes could seed a new set"
+        }
+      ],
+      "recommendation": "Pick reason value sets per category with the steward. Bind the negation reason to them. Author a replacement system-reason set.",
+      "confidence": "verified"
+    },
+    {
+      "id": "243-C1-03",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "Previous cardiac rehabilitation completed (4510F) is a reporting-flag code in the CPT system (it looks like a Category II code; the spec does not say so). The clinical data is a completed cardiac rehabilitation Procedure. Two active AHA value sets named CardiacRehabilitation cover it: 2.16.840.1.113762.1.4.1178.39 (CPT 93797, 93798 and 4510F) and 2.16.840.1.113762.1.4.1178.40 (SNOMED 385980003 'Cardiac rehabilitation management', 395696000 to 395699007 phases 1 to 4, plus the same three CPT codes). Neither is in the eCQM release. Trimming 4510F itself (a quality-data code) and the phase 1 (inpatient) concept is authoring, not a design decision. What 'completed' means for the program is a logic question and is in 243-C3-03.",
+      "evidence": [
+        {
+          "type": "code",
+          "ref": "4510F",
+          "page": 3,
+          "note": "Previous cardiac rehabilitation for qualifying cardiac event completed; VSAC display name and CPT system (spec does not name the code system)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1178.40",
+          "note": "CardiacRehabilitation, active, AHA; SNOMED and CPT codes (expand this run)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1178.39",
+          "note": "CardiacRehabilitation, active, AHA; CPT only (expand this run)"
+        }
+      ],
+      "recommendation": "Reuse 1178.40 (drop 4510F and phase 1), or author a CR set with the steward.",
+      "confidence": "verified"
+    },
+    {
+      "id": "243-C1-04",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "The qualifying event 1460F ('Qualifying cardiac event/diagnosis in previous 12 months') is a reporting flag (a CPT Category II-style code; the spec does not name its system), listed in the denominator as an extra AND criterion. It stands for the patient having one of the qualifying diagnoses or procedures that the denominator already lists with ICD-10-CM and CPT codes. An eCQM needs no data for it beyond those value sets, so it is replaced by logic over data the measure already uses. The 12-month timing is a C3 issue (243-C3-01).",
+      "evidence": [
+        {
+          "type": "code",
+          "ref": "1460F",
+          "page": 2,
+          "note": "Qualifying cardiac event/diagnosis in previous 12 months; VSAC display name, CPT system; no value set in VSAC (valueSets total 0)"
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator Criteria (Eligible Cases)",
+          "page": 2,
+          "note": "1460F is an AND to the diagnosis/procedure lists"
+        }
+      ],
+      "recommendation": "Drop 1460F; derive the qualifying event from the diagnosis and procedure value sets.",
+      "confidence": "verified"
+    },
+    {
+      "id": "243-C1-05",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "The denominator's ICD-10-CM and CPT code lists (50 encounter codes, 13 chronic stable angina, 18 AMI, 10 CABG, 9 PCI, 48 cardiac valve surgery, 2 transplant) become value sets. The spec lists every code, so authoring exact value sets is minor. Existing sets help only partly: AcuteMyocardialInfarction (2.16.840.1.113883.3.666.5.623, active, eCQM release) matches 17 of 18 AMI codes, missing I25.2 'Old myocardial infarction', which the spec lists under 'acute' MI; the only eCQM-release set that contains all 13 angina codes, CardiacDisease (2.16.840.1.113762.1.4.1029.341), holds 273 codes and would count other patients; HeartTransplant (2.16.840.1.113762.1.4.1178.33, active, eCQM release) matches both transplant codes; PercutaneousCoronaryIntervention (2.16.840.1.113883.3.3157.2000.5, active, eCQM release) matches 8 of 9; CABGOrPCIProcedure (2.16.840.1.113762.1.4.1138.566, active, eCQM release) matches all 10 CABG codes but includes PCI. For the encounter codes, AHAASCVDEncounters (2.16.840.1.113762.1.4.1178.150, active, not in the eCQM release) matches 48 of 50 (missing G0438 and G0439). No active set covers the 48 valve-surgery codes: CardiacValveRepair (2.16.840.1.113762.1.4.1078.1188) and CardiacValveRepairCPT (2.16.840.1.113762.1.4.1078.1186) are retired. Reuse by element: eCQM-release value sets reach 80% or more for 6 of 12 elements with codes (encounter 90%, angina 100%, AMI 94%, CABG 100%, PCI 89%, transplant 100%), but AcuteMyocardialInfarction, HeartTransplant and PercutaneousCoronaryIntervention match in meaning (CABGOrPCIProcedure mixes CABG and PCI); valve surgery, 1460F, the referral, previous CR and the exception reasons have no eCQM-release coverage and need new or non-release sets. No direct-reference codes are used (every code sits in a list).",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator Criteria (Eligible Cases)",
+          "page": 2,
+          "note": "Explicit code lists for encounters, diagnoses and procedures"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.666.5.623",
+          "note": "AcuteMyocardialInfarction active; 17 of 18 AMI codes, I25.2 missing"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1029.341",
+          "note": "CardiacDisease active, eCQM release; 273 codes, contains all 13 angina codes (too broad)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1178.150",
+          "note": "AHAASCVDEncounters active; 48 of 50 encounter codes"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1078.1188",
+          "note": "CardiacValveRepair retired; covers nothing"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1178.33",
+          "note": "HeartTransplant active, eCQM release; both transplant codes"
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/243-terminology.json",
+          "note": "summary: 12 elements with codes, 6 at 80% or more eCQM-release coverage"
+        }
+      ],
+      "recommendation": "Author exact value sets from the spec's lists (valve surgery is new). Reuse HeartTransplant. Do not reuse CardiacDisease for angina.",
+      "confidence": "verified"
+    },
+    {
+      "id": "243-C2-01",
+      "criterion": "C2",
+      "severity": "moderate",
+      "finding": "A 'referral' is two steps: (1) documented communication between the clinician and the patient recommending CR, and (2A) an official referral order sent to the CR program or (2B) documented patient refusal. US Quality Core offers three homes that count different things. ServiceRequest holds both an order (intent order, step 2A) and a recommendation (intent plan or proposal, per the QDM 'Intervention, Recommended' mapping), and step 1 is literally 'recommend an outpatient CR program', so it is the most natural home for step 1 as well as 2A. Communication (topic, sent) holds the conversation itself, but that profile is out of scope for conformance because it carries no USCDI+ Quality flagged element. Procedure holds counseling or education delivered. 'Sent to the program' has no dedicated element in ServiceRequest beyond status and requester or performer, so whether a placed order counts as transmitted is a decision. Homes exist, so this is moderate, not major. Step 1 and the transmission are often documented only in notes or by fax: that capture gap is the major C5 flag 243-C5-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Definition: Referral",
+          "page": "2-3",
+          "note": "Two-step referral definition"
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-servicerequest",
+          "note": "Order (2A, intent order) and recommendation (step 1, intent plan); QDM mapping 'Intervention, Order' and 'Intervention, Recommended' both map to ServiceRequest (qdm-to-us-quality-core.md, opened this run)"
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-communication",
+          "note": "Step 1 alternative; usqualitycore skill lists Communication as out of scope for conformance (no USCDI+Q flagged element)"
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-procedure",
+          "note": "Counseling delivered, alternative for step 1"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_communication.md and pattern_procedures.md",
+          "note": "Opened this run: Communication vs Procedure for counseling; ServiceRequest ordered pattern"
+        }
+      ],
+      "recommendation": "Decide with the steward whether step 1 is a ServiceRequest (plan), a Communication or a Procedure, and what proves transmission. Use USQualityCore.ServiceRequest for the order.",
+      "confidence": "verified"
+    },
+    {
+      "id": "243-C2-02",
+      "criterion": "C2",
+      "severity": "moderate",
+      "finding": "The medical, patient and system reason exceptions (1P/2P/3P) need a negation profile, because the measure depends on a documented reason. US Quality Core offers more than one way to record 'referral not made': Service Not Requested (ServiceRequest with doNotPerform true and the reasonRefused extension bound to the Negation Reason value set), or Task Rejected with focus on the ServiceRequest (the proposal to refer was rejected, for example because the patient declined). The two count different records and the cms-qmd negation page says to union them where a measure accepts either. The reasonRefused binding is extensible, so the 243-C1-02 reason sets can be used. Absence of evidence is not enough here because a reason is required. Existing profiles hold all of it, so this is a design decision, not a gap. How a refusal is told apart from a patient-reason exception is in 243-C3-02.",
+      "evidence": [
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-servicenotrequested",
+          "note": "Opened this run: doNotPerform fixed true, reasonRefused 1..1, code.notDoneValueSet"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-taskrejected",
+          "note": "Rejected proposal, focus references the ServiceRequest (negation.md, pattern_negation.md)"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_negation.md and pattern_procedures.md 'Procedure not ordered'",
+          "note": "Opened this run: prohibition and rejected proposal are different statements; union where both accepted"
+        },
+        {
+          "type": "spec",
+          "ref": "Numerator Options",
+          "page": "3",
+          "note": "1P, 2P, 3P exception codes"
+        },
+        {
+          "type": "spec",
+          "ref": "Definition: Referral",
+          "page": "2-3",
+          "note": "2B patient refusal is part of the referral definition (starts on page 2)"
+        }
+      ],
+      "recommendation": "Choose ServiceNotRequested, TaskRejected or both, and record the choice in the measure's logic.",
+      "confidence": "verified"
+    },
+    {
+      "id": "243-C2-03",
+      "criterion": "C2",
+      "severity": "moderate",
+      "finding": "The qualifying diagnoses (chronic stable angina, AMI) are 'on date of encounter'. The cms-qmd 'Evidence of Diagnosis during an Encounter' pattern gives three clinical sources: ConditionEncounterDiagnosis linked to the encounter, ConditionProblemsHealthConcerns active on the encounter date, and Encounter.reasonCode, and shows a query searching all three. The billing-related pattern adds claim diagnoses, and this spec is a claims-origin, billing-style diagnosis (ICD-10-CM on the encounter date), so claim diagnoses are a fourth source. The sources count different patients (a problem-list item with no onset date, or an encounter diagnosis with no encounter link, is missed by one but not the other), so which to combine is a choice for the steward. The spec's wording most closely matches the encounter diagnosis.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator Criteria: Diagnosis ... on date of encounter",
+          "page": 2
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-encounter-diagnosis",
+          "note": "Condition.code, onset[x], recordedDate"
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-problems-health-concerns",
+          "note": "Alternative home"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_encounters.md 'Evidence of Diagnosis during an Encounter'",
+          "note": "Opened this run: three sources (encounter diagnosis, problem item, reasonCode) in one query"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_billingrelated.md",
+          "note": "Opened this run: claim diagnoses as a source, preferred where the measure accepts billing information"
+        }
+      ],
+      "recommendation": "Confirm with the steward which of the four sources to combine; start from the encounter-diagnosis and reasonCode pattern.",
+      "confidence": "verified"
+    },
+    {
+      "id": "243-C3-01",
+      "criterion": "C3",
+      "severity": "moderate",
+      "finding": "Qualifying event date and windows. The denominator instructions (page 2) say a qualifying event within 12 months of the encounter date, and the 1460F flag restates it, so the denominator window is clear: any qualifying event in the 12 months before the encounter, which a patient-based CQL expression tests with exists. What needs a decision is narrower. (1) The diagnoses (chronic stable angina, AMI) are tested 'on date of encounter' while procedures are tested within 12 months, and the AMI list includes I25.2 'Old myocardial infarction', which is not an acute event; an MI coded as an acute diagnosis only for a short time after the event may not carry an acute code on the encounter date. (2) The numerator window is anchored to the qualifying event, not the encounter: 'a referral to CR within the subsequent 12 months' of the diagnosis, a second qualifying event starts a new 12-month window, and elsewhere 'at least 1 referral made in the past 12 months should be captured'. The two statements disagree on the anchor (event versus now), and a referral made before the encounter (for example at hospital discharge) is allowed by one and not the other. The CQL needs the date of each qualifying event (diagnosis onset or recorded date, or procedure performed date) and a referral interval relative to the latest event. These are interval operations with known patterns, so moderate. No similar published logic was opened (no CMS ID; cms-qmd has no cardiac rehabilitation example). ",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator Instructions",
+          "page": 2,
+          "note": "Qualifying event within 12 months of date of encounter"
+        },
+        {
+          "type": "spec",
+          "ref": "Numerator Note",
+          "page": 3,
+          "note": "Referral within the subsequent 12 months; recurrent event starts a new 12-month period"
+        },
+        {
+          "type": "spec",
+          "ref": "Definition: Referral",
+          "page": "2-3",
+          "note": "At least 1 referral made in the past 12 months"
+        },
+        {
+          "type": "code",
+          "ref": "I25.2",
+          "page": 2,
+          "note": "Old myocardial infarction in the AMI list"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_encounters.md and pattern_conditions.md",
+          "note": "Opened this run: completed encounters in a period; prevalencePeriod()/relevantPeriod() and diagnosis date. Searched all cms-qmd pages and libraries for 'referral', 'rehab' and 'cardiac': no results. This measure has no CMS eCQM ID, so precedent-based claims are inferred."
+        }
+      ],
+      "recommendation": "Define with the steward the date of each qualifying event and the referral window relative to the latest event, including whether a referral before the encounter counts. Settle whether I25.2 stays under acute MI.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "243-C3-02",
+      "criterion": "C3",
+      "severity": "minor",
+      "finding": "The exception order is already fixed by the spec's flow (pages 8-10, steps 13-18): referred, then medical, patient, system reason, previous cardiac rehabilitation, then performance not met, so a patient with step 1 plus 2B (refusal documented) is numerator-met before the patient-reason exception (2P) is reached. The same patient is not counted twice. What remains is small: telling a documented patient refusal that meets the numerator (2B, which needs step 1, the documented recommendation) from a patient reason for not referring (2P, a denominator exception) when step 1 is absent. The logic needs an explicit rule for that case; the population ordering itself is standard proportion handling with a Denominator Exception.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator logic flow, steps 13-18",
+          "page": "8-10",
+          "note": "Referred, medical, patient, system, previous CR, then performance not met"
+        },
+        {
+          "type": "spec",
+          "ref": "Definition: Referral",
+          "page": "2-3",
+          "note": "Performance met by step 1 AND (2A OR 2B)"
+        },
+        {
+          "type": "spec",
+          "ref": "Numerator Options",
+          "page": 3,
+          "note": "2P patient reason is a denominator exception"
+        },
+        {
+          "type": "madie",
+          "ref": "PopulationType includes Denominator Exception (measure-cql.md Populations)",
+          "note": "Exception population exists for proportion measures"
+        }
+      ],
+      "recommendation": "State the rule for a patient who refuses without a documented recommendation, and confirm with the steward.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "243-C3-03",
+      "criterion": "C3",
+      "severity": "moderate",
+      "finding": "'Previous cardiac rehabilitation for qualifying cardiac event completed' (4510F) needs two things the data may not state: that rehabilitation was done for this qualifying event, and that the program was completed. The measure description says 'participated in' an early outpatient program, the exception says 'completed'. A Procedure with a CR code can hold the sessions (CPT 93797/93798 are per session; SNOMED 385980003 is management), and Procedure.reasonCode or basedOn can link to the event, so a faithful home exists and the finding is not major. But the logic must choose: any CR session since the event, a minimum number, or a documented completion; the spec gives no threshold. Linking by dates only (CR after the event) is the practical rule and may differ from the clinician's judgement.",
+      "evidence": [
+        {
+          "type": "code",
+          "ref": "4510F",
+          "page": 3,
+          "note": "Previous cardiac rehabilitation for qualifying event completed"
+        },
+        {
+          "type": "spec",
+          "ref": "Measure description",
+          "page": 1,
+          "note": "'have not already participated in an early outpatient CR program for the qualifying event/diagnosis'"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1178.40",
+          "note": "CR codes are per session (93797, 93798) and program-level SNOMED"
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-procedure",
+          "note": "Procedure status, performed[x], reasonCode, code (opened this run)"
+        }
+      ],
+      "recommendation": "Agree a rule: a completed CR procedure after the qualifying event, with a link or date test.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "243-C5-01",
+      "criterion": "C5",
+      "severity": "major",
+      "finding": "Step 1 of the referral (documented clinician-patient communication recommending cardiac rehabilitation), documented patient refusal, and transmission of the order to the CR program are usually recorded in visit notes or sent by fax or portal outside the EHR's structured order. Structured homes exist in US Quality Core (243-C2-01, 243-C2-02), so the C1-C4 findings stay moderate (ADR-0015), but the data is often held outside the EHR and rarely captured as structured data. This is the capture gap that 243-C2-01 and 243-C2-02 name; it is a flag and does not change the technical score.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Definition: Referral",
+          "page": 3,
+          "note": "Communication, order transmitted, refusal documented"
+        },
+        {
+          "type": "other",
+          "ref": "ADR-0015",
+          "note": "Data with a home but no capture is moderate at most in C1-C4; capture gap is a C5 flag"
+        }
+      ],
+      "recommendation": "Ask the steward and early implementers how step 1 and transmission are captured today.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "243-C5-02",
+      "criterion": "C5",
+      "severity": "minor",
+      "finding": "The spec is copyrighted by AACVPR, ACCF and AHA and states it is provided 'as is'. It carries CPT (AMA) codes and ICD-10 (WHO). The measure's intent depends on three organizations' approval to adapt it as an eCQM, and VSAC use of CPT needs a licence. No restriction on electronic use was found.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Copyright",
+          "page": 5,
+          "note": "AACVPR, ACCF and AHA; CPT is AMA; users should obtain licences"
+        }
+      ],
+      "recommendation": "Confirm steward agreement for an eCQM adaptation.",
+      "confidence": "inferred"
+    }
+  ],
+  "dataElements": [
+    {
+      "name": "Age 18 years or older",
+      "specRef": "p2 Denominator Criteria",
+      "profile": "US Quality Core Patient",
+      "element": "Patient.birthDate (ageInYearsAt encounter date)",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "mapped"
+    },
+    {
+      "name": "Outpatient encounter during the performance period",
+      "specRef": "p2 Denominator Criteria",
+      "profile": "US Quality Core Encounter",
+      "element": "Encounter.type / Encounter.class, Encounter.period, status",
+      "codeSystems": [
+        "CPT",
+        "HCPCS"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1178.150"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "243-C1-05"
+      ]
+    },
+    {
+      "name": "Chronic stable angina diagnosis",
+      "specRef": "p2",
+      "profile": "US Quality Core Condition Encounter Diagnosis (or Condition Problems and Health Concerns)",
+      "element": "Condition.code, onset[x], recordedDate",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "243-C1-05",
+        "243-C2-03",
+        "243-C3-01"
+      ]
+    },
+    {
+      "name": "Acute myocardial infarction diagnosis",
+      "specRef": "p2",
+      "profile": "US Quality Core Condition Encounter Diagnosis (or Condition Problems and Health Concerns)",
+      "element": "Condition.code, onset[x], recordedDate",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.666.5.623"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "243-C1-05",
+        "243-C2-03",
+        "243-C3-01"
+      ]
+    },
+    {
+      "name": "Coronary artery bypass graft surgery",
+      "specRef": "p2",
+      "profile": "US Quality Core Procedure",
+      "element": "Procedure.code, performed[x], status completed",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1138.566"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "243-C3-01"
+      ]
+    },
+    {
+      "name": "Percutaneous coronary intervention",
+      "specRef": "p2",
+      "profile": "US Quality Core Procedure",
+      "element": "Procedure.code, performed[x], status completed",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.3157.2000.5"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "243-C3-01"
+      ]
+    },
+    {
+      "name": "Cardiac valve surgery",
+      "specRef": "p2",
+      "profile": "US Quality Core Procedure",
+      "element": "Procedure.code, performed[x], status completed",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "243-C1-05",
+        "243-C3-01"
+      ]
+    },
+    {
+      "name": "Cardiac transplantation",
+      "specRef": "p2",
+      "profile": "US Quality Core Procedure",
+      "element": "Procedure.code, performed[x], status completed",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1178.33"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "243-C3-01"
+      ]
+    },
+    {
+      "name": "Qualifying cardiac event/diagnosis",
+      "specRef": "p2, p6",
+      "profile": null,
+      "element": null,
+      "codeSystems": [
+        "CPT Category II (1460F)"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "243-C1-04",
+        "243-C3-01"
+      ]
+    },
+    {
+      "name": "Referral to an outpatient cardiac rehabilitation program",
+      "specRef": "p2-3",
+      "profile": "US Quality Core ServiceRequest (order intent order; recommendation intent plan); Communication or Procedure (alternatives for step 1)",
+      "element": "ServiceRequest.code, intent, status, authoredOn; Communication.topic, sent",
+      "codeSystems": [
+        "SNOMED CT",
+        "CPT Category II (4500F)"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1178.21"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "243-C1-01",
+        "243-C2-01",
+        "243-C3-01",
+        "243-C5-01"
+      ]
+    },
+    {
+      "name": "Previous cardiac rehabilitation completed for qualifying cardiac event",
+      "specRef": "p3",
+      "profile": "US Quality Core Procedure",
+      "element": "Procedure.code, status completed, performed[x], reasonCode",
+      "codeSystems": [
+        "SNOMED CT",
+        "CPT",
+        "CPT Category II (4510F)"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1178.40"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "243-C1-03",
+        "243-C3-03"
+      ]
+    },
+    {
+      "name": "Documented medical, patient or system reason for not referring",
+      "specRef": "p3",
+      "profile": "US Quality Core Service Not Requested (or Task Rejected)",
+      "element": "ServiceRequest.doNotPerform, extension:reasonRefused, code.extension:notDoneValueSet",
+      "codeSystems": [
+        "SNOMED CT",
+        "CPT Category II (4500F + 1P/2P/3P)"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.526.3.1007",
+        "2.16.840.1.113883.3.526.3.1008",
+        "2.16.840.1.113883.3.526.3.1009"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "243-C1-02",
+        "243-C2-02",
+        "243-C3-02",
+        "243-C5-01"
+      ]
+    },
+    {
+      "name": "Patient not referred, reason not otherwise specified",
+      "specRef": "p3",
+      "profile": null,
+      "element": null,
+      "codeSystems": [
+        "CPT Category II (4500F + 8P)"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "243-C1-01"
+      ]
+    }
+  ],
+  "itemsToVerify": [
+    "That MADiE 4.2.3 offers the Proportion scoring type with a patient basis for US Quality Core 0.5.0 (inferred; the madie skill confirms the Denominator Exception population and boolean basis but not the scoring-type list).",
+    "Whether the 4500F, 4510F and 1460F codes are CPT Category II: the spec does not say so (extract note); the VSAC display names and CPT system are consistent.",
+    "Whether 306322009 'Referral to cardiac rehabilitation nurse' belongs in the referral value set (243-C1-01).",
+    "Whether the steward wants I25.2 (old MI) kept under acute MI, as the spec lists it (243-C1-05, 243-C3-01).",
+    "Which exception reasons count, and a replacement for the retired SystemReason set 2.16.840.1.113883.3.526.3.1009 (243-C1-02).",
+    "How the referral window is anchored and what completes cardiac rehabilitation (243-C3-01, 243-C3-03): the steward should confirm.",
+    "No published eCQM logic was opened for any C3 finding (no CMS ID): the C3 grades are inferred from cms-qmd patterns only."
+  ],
+  "scores": {
+    "overall": 71,
+    "band": "Moderate feasibility",
+    "classSetBy": [
+      "243-C1-02",
+      "243-C2-01",
+      "243-C2-02",
+      "243-C2-03",
+      "243-C3-01",
+      "243-C3-03"
+    ],
+    "workload": 63,
+    "flags": [
+      "243-C5-01"
+    ],
+    "blockedBy": [],
+    "byCriterion": {
+      "C1": 80,
+      "C2": 76,
+      "C3": 81,
+      "C4": 100,
+      "C5": 82
+    }
+  }
+}

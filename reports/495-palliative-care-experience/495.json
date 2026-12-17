@@ -1,0 +1,542 @@
+{
+  "measure": {
+    "number": "495",
+    "title": "Ambulatory Palliative Care Patients' Experience of Feeling Heard and Understood",
+    "shortName": "Palliative Care Experience",
+    "steward": "American Academy of Hospice and Palliative Medicine (AAHPM)",
+    "scoringType": "proportion",
+    "basis": "patient"
+  },
+  "source": {
+    "specFile": "2026_Measure_495_MIPSCQM.pdf",
+    "specYear": 2026,
+    "targetProgramYear": 2027,
+    "substantiveChangesInTargetYear": false,
+    "notes": "Spec version 10.0 (December 2025), a patient-reported outcome measure (PRO-PM) with four submission criteria and four performance rates. No CMS eCQM ID, so no published eCQM logic was opened (check 3 of the Grading Rules). The survey tool and response scale are in an appendix that is not in the spec document, and the spec allows 'or equivalent' quality data codes; the scale beyond 'Completely true' and any equivalent codes could not be checked. The AAHPM implementation guide was not opened. Survey results map directly to Observation Screening Assessment, so there is no C2 finding; the LOINC-coded observation requirement is charged once under 495-C1-02."
+  },
+  "environment": {
+    "usQualityCore": "0.5.0",
+    "madie": "4.2.3",
+    "vsacAvailable": true,
+    "aiModel": "claude-sonnet-5-5",
+    "runDate": "2026-12-17",
+    "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
+  },
+  "status": "assessed",
+  "summary": "This measure asks palliative care patients four survey questions about feeling heard and understood, and counts the share who gave the top answer, 'Completely true'. The data model can hold survey answers, but no standard codes exist for these questions, so new codes and an answer list must be requested. Four rates over one shared denominator can be built as four groups in the authoring tool, with the weighted average left to the program. The larger concerns are not technical: survey answers are not normally held in EHRs, and the survey is copyrighted by AAHPM and RAND, so vendors may need a licence. The conversion is technically moderate in effort, but it depends on new data capture and on steward decisions about the exclusion wording, which visits count and the specialty crosswalk.",
+  "findings": [
+    {
+      "id": "495-C1-01",
+      "criterion": "C1",
+      "severity": "moderate",
+      "finding": "The denominator uses three quality-data codes that stand in for clinical or administrative facts: M1365 (encounter with Hospice and Palliative Care Specialty Code 17), M1426 (telehealth encounter) and M1382 (encounter with place of service 11). An eCQM needs, respectively, the clinician's specialty (PractitionerRole.specialty, extensibly bound to the Healthcare Provider Taxonomy value set 2.16.840.1.114222.4.11.1066, a different code system from CMS specialty code 17), the encounter class (virtual, ActCode VR, which maps one to one) and the location type (Location.type, reached through Encounter.location.location). The specialty point is a design decision that counts different patients: Medicare specialty 17 has to be crosswalked to taxonomy codes, and the spec does not say which. That decision alone makes this finding moderate. The place of service point is an ambiguity for the steward, not a contradiction. Page 3 reads 'WITHOUT telehealth: M1426 OR place of service code 11: M1382 AND NOT', and the dangling 'AND NOT' leaves the sentence open to more than one reading. The page 13 flow resolves it: steps 6a and 7a treat telehealth and place of service 11 identically ('Yes, stop processing'), which excludes both, as 'WITHOUT A OR B' naturally reads. The oddity worth the steward's attention is that excluding place of service 11 (office) removes most office E/M visits from an ambulatory measure, so the steward should confirm that exclusion is intended. No published value set holds M1365, M1426 or M1382 (0 value sets each in the terminology file). All three codes exist in the VSAC HCPCS code system.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator criteria: M1365, M1426, M1382",
+          "page": 2,
+          "note": "Pages 2 and 3."
+        },
+        {
+          "type": "spec",
+          "ref": "Flow narrative steps 6a and 7a: telehealth Yes and place of service 11 Yes both 'stop processing'",
+          "page": 13
+        },
+        {
+          "type": "code",
+          "ref": "M1365, M1426, M1382 (HCPCS, system inferred)",
+          "note": "Each is in the VSAC HCPCS code system and in 0 value sets (reports/work/495-terminology.json)."
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.114222.4.11.1066",
+          "note": "HealthcareProviderTaxonomy, active; extensible binding of PractitionerRole.specialty in the US Quality Core PractitionerRole profile, opened this run."
+        },
+        {
+          "type": "code",
+          "ref": "VR (ActCode 'virtual')",
+          "note": "Defined in USQualityCoreCommon.cql line 30, opened this run; telehealth maps one to one."
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
+          "note": "Encounter.class (1..1, extensible to v3-ActEncounterCode) holds the class; Encounter.location.location references the Location."
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-location",
+          "note": "Location.type (0..*, USCDI+Q, extensible to v3-ServiceDeliveryLocationRoleType) holds a place of service type; opened this run."
+        }
+      ],
+      "recommendation": "Ask AAHPM/CMS to confirm that excluding place of service 11 encounters is intended. Define the specialty-17 crosswalk to taxonomy codes (or drop it and rely on the Z51.5 pathway) and get steward sign-off. Telehealth: use Encounter.class 'VR'; place of service: Location.type.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "495-C1-02",
+      "criterion": "C1",
+      "severity": "moderate",
+      "finding": "Sixteen survey-result M-codes are quality-data codes with no clinical equivalent in any published terminology: M1250/M1247/M1248/M1249 (top-box 'completely true' for Q1 to Q4), M1243/M1244/M1245/M1246 (any other response), M1239/M1240/M1241/M1242 (no response to the item) and the four denominator-exclusion codes M1252 (not returned or incomplete), M1253 (disavowal of care by the listed provider), M1254 (deceased when the survey reached the patient) and M1251 (proxy completed). An eCQM replaces them with LOINC-coded observations: one code per survey item (Q1 to Q4), a code for the disavowal screener item, and a value set of answer codes whose 'Completely true' member is the top-box value. Performance met, not met and the exception are then derived by logic, not coded. Where the data lives is a direct mapping, so there is no C2 finding. US Quality Core 0.5.0 maps Patient Care Experience obtained by survey to Observation Screening Assessment (category survey, LOINC-preferred code, value[x] CodeableConcept, effective[x], performer including RelatedPerson for a proxy, encounter, hasMember for a panel). QuestionnaireResponse is out of conformance scope in 0.5.0 but holds the same answers, so choosing Observation does not change which answers count. The requirement for LOINC-coded observations is charged here once, and not again under C2. No such codes were found. UTS searches of LOINC for 'feeling heard and understood', 'heard understood', 'felt heard', 'best interests', 'saw me as a person', 'palliative survey', 'palliative experience' and 'completely true' returned nothing relevant. Single-word searches for 'heard', 'understood' and 'palliative' returned unrelated items and the Functional Assessment of Chronic Illness Therapy palliative care questionnaire (71007-9), a different instrument. SNOMED searches for the same phrases also returned nothing. UTS requires every word to match, so a miss is strong but not conclusive: that no code exists is inferred. The answer scale beyond 'Completely true' is in an appendix not supplied with the spec, so the answer value set cannot be authored from the spec alone. 'No code exists' is moderate on its own: LOINC item and answer codes have to be requested, or a local code system defined, and the steward has to supply the full response scale. The data has a home, so this is not major (ADR-0015). Survey data held outside the EHR is carried by the C5 flag 495-C5-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator options and denominator exclusions with M-codes M1239 to M1254",
+          "page": 3,
+          "note": "Pages 3 to 5."
+        },
+        {
+          "type": "spec",
+          "ref": "Survey tool and recommended procedures are in an appendix of Quality ID 495 not included in this document",
+          "page": 1
+        },
+        {
+          "type": "code",
+          "ref": "M1239-M1254",
+          "note": "All 16 are in the VSAC HCPCS code system with 0 value sets (reports/work/495-terminology.json: qualityDataInEcqmValueSet 0)."
+        },
+        {
+          "type": "other",
+          "ref": "Search: uv run python scripts/vsac.py search '<phrase>' --system LOINC / SNOMED",
+          "note": "Phrases listed in the finding; no item-level or panel code for the Heard and Understood survey found. UTS search only, so the negative is not conclusive."
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+          "note": "Home for the responses (check 1). Observation.code is 'preferred' bound to us-core-survey-codes, so a non-LOINC code is permitted but not preferred; opened this run."
+        },
+        {
+          "type": "profile",
+          "ref": "qdm-to-us-quality-core.md, Patient Care Experience",
+          "note": "Maps survey-obtained care experience to Observation Screening Assessment; opened this run."
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-questionnaireresponse",
+          "note": "Alternative holder of the answers; out of conformance scope per pages/uscdiquality.md (opened this run)."
+        },
+        {
+          "type": "other",
+          "ref": "cms-qmd pattern_observations.md, Surveys and Assessments",
+          "note": "Check 2: pattern page exists. Check 3: no CMS eCQM ID, so no published logic opened."
+        }
+      ],
+      "recommendation": "Ask the steward for a LOINC request for the four items, the screener item and the answer list (or a published panel if one exists that this search missed). Until then define a local code system for the draft. Confirm the full response scale from the appendix and author an answer value set.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "495-C1-03",
+      "criterion": "C1",
+      "severity": "minor",
+      "finding": "The remaining denominator terminology is ordinary clinical terminology and needs value set authoring only. The eight E/M visit codes the spec lists (CPT 99202 to 99205 and 99212 to 99215) are all in the active eCQM-release value set ContactOrOfficeVisit (2.16.840.1.113762.1.4.1080.5), but that set holds 40 codes, including psychotherapy and audio-only visit codes the spec does not list, so it does not match the spec's concept. Author an 8-code value set from the spec's list (99211 is not listed by the spec). The palliative care diagnosis Z51.5 is in the active eCQM-release value set PalliativeCareDiagnosis (2.16.840.1.113883.3.464.1003.1167, 4 codes), which adds three SNOMED 'seen by palliative care' findings; use it, or a one-code set if the steward wants exactly Z51.5. By code membership only (the terminology file does not check whether a set's other codes match the spec's concept), 2 of the 13 data elements with codes have an eCQM-release value set holding at least 80% of their codes (visit, palliative diagnosis; the visit set fails the concept test above), and 11 need new work (the encounter-specialty, telehealth and place-of-service elements are covered in 495-C1-01 and the survey elements in 495-C1-02).",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "CPT 99202-99205, 99212-99215; ICD-10-CM Z51.5",
+          "page": 3,
+          "note": "Pages 2 and 3."
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1080.5",
+          "note": "ContactOrOfficeVisit, active, 40 codes (expanded this run); contains all 8 spec codes plus others."
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.464.1003.1167",
+          "note": "PalliativeCareDiagnosis, active, 4 codes including Z51.5 (expanded this run)."
+        }
+      ],
+      "recommendation": "Author the 8-code E/M visit value set; reuse PalliativeCareDiagnosis for Z51.5 if the three extra SNOMED findings are acceptable.",
+      "confidence": "verified"
+    },
+    {
+      "id": "495-C3-01",
+      "criterion": "C3",
+      "severity": "moderate",
+      "finding": "The populations are defined by survey results, which no clinical eCQM handles in this form. In CQL the denominator is the qualifying visit, the exclusions and exceptions come from survey observations found within 60 days after the visit, and each of the four numerators is a top-box test (value equals 'Completely true') on one item. That part uses a known pattern (cms-qmd Surveys and Assessments: observations filtered by code, status and effective date). Three judgement calls remain. (1) Wording of M1252, 'did not complete at least one of the four items and return the survey'. Read one way it excludes everyone who left any item blank, which makes the per-item exceptions M1239 to M1242 (no response to the item) unreachable, because the flow checks the exclusion first (page 13). Read the other way it excludes only patients who answered none. The two readings give different denominators and different exception counts. The four rates share one denominator under either reading. The steward should confirm which is meant; the second reading looks intended. (2) The survey must be tied to a visit and to the 'listed' provider. With several qualifying visits between January 1 and October 31 the 60-day window can match more than one visit, so a rule for which visit a survey belongs to is needed. (3) 'Deceased when the HU survey reached them' needs the date the survey was delivered, which is not an EHR data element. The closest is a comparison of Patient.deceasedDateTime with the response date, which is not the same. The spec also calls an individual score 'an average of the four top-box responses' (page 3), while its four stated performance rates are per item; the average is a program calculation, not measure logic. No clinician judgement, free text or risk adjustment is involved (the spec states none), and no survey sampling is described ('all valid HU survey results' are included). Similar logic: no CMS eCQM ID exists for this measure and no published eCQM or dQM was searched this run. Published eCQMs that score patient-reported instruments do exist (for example the PHQ-9-based depression remission measure, not opened), so a precedent for instrument-score logic may exist and none for survey-defined populations is known; both are inferred. Check 1: Screening Assessment holds the data. Check 2: a pattern page exists. Check 3: no published precedent opened. So moderate at most. The data has a home but is rarely in EHRs: the capture gap is the C5 flag 495-C5-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator exclusions M1252-M1251; numerator options",
+          "page": 3,
+          "note": "Pages 3 to 5."
+        },
+        {
+          "type": "spec",
+          "ref": "Flow narrative: exclusion checked before the numerator; deceased and proxy steps",
+          "page": 13,
+          "note": "Pages 13 and 14."
+        },
+        {
+          "type": "spec",
+          "ref": "Numerator instructions: individual score as the average of four top-box responses",
+          "page": 3
+        },
+        {
+          "type": "other",
+          "ref": "cms-qmd pattern_observations.md, Surveys and Assessments",
+          "note": "Opened this run; names Observation Screening Assessment, characterised by code, with an isSurvey() category helper."
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/495-measure-info.json",
+          "note": "cmsEcqmId is null. No published eCQM CQL was searched or opened; precedent is not searched, not shown absent."
+        }
+      ],
+      "recommendation": "Ask the steward to resolve the M1252 wording, to say which visit a survey belongs to when a patient has several, and to define 'deceased when the survey reached them' in terms of recorded dates. Write one shared denominator and four numerators, each a top-box test on one item code. Search published eCQMs that score patient-reported instruments before confirming that no similar logic exists.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "495-C4-01",
+      "criterion": "C4",
+      "severity": "moderate",
+      "finding": "The spec calls the four performance rates 'strata' (page 1), but they are four numerators over one denominator, not subdivisions of one population. A MADiE stratifier would subdivide a single population, which is not what the spec means. The faithful form is one measure with four population criteria (groups), each a patient-based proportion with the shared Initial Population, Denominator, Denominator Exclusion, Denominator Exception and its own Numerator. Reading 'four strata' as four groups is a design decision with a known pattern: MADiE's field model offers one or more population criteria, each with its own scoring, population basis, improvement notation and measure type (including patient-reported outcome), and its test case format supports several groups (Group_1, Group_2 and so on, matched in order). That four groups are supported follows from the skill documentation of MADiE (verified there); that 4.2.3 specifically accepts them, with a Denominator Exception, is inferred and untested. US Quality Core measures get no population return-type check in MADiE, so the patient basis must be checked by hand. Improvement notation is increase. Supplemental data and risk adjustment are not needed (none described). The weighted average used for accountability reporting, the 'most advantageous quality data code' rule and the survey minimums (495-C5-03) are program-level reporting rules outside the measure artifact. They are recorded but not graded here.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Four strata, four performance rates",
+          "page": 1
+        },
+        {
+          "type": "madie",
+          "ref": "cms-qmd MADiE.md Table 4-1 (MADiE field mapping): Population Criteria, Scoring, Population Basis, Measure Type (patient-reported outcome), Stratifier",
+          "note": "Opened this run; describes MADiE generally, not 4.2.3 specifically."
+        },
+        {
+          "type": "madie",
+          "ref": "madie skill test-case-files.md: one MeasureReport group per population criteria (Group_1, Group_2, ...)",
+          "note": "Opened this run; confirms several groups per measure in test cases."
+        },
+        {
+          "type": "madie",
+          "ref": "madie skill measure-cql.md: no return-type check for US Quality Core measures",
+          "note": "Opened this run."
+        }
+      ],
+      "recommendation": "Author one measure with four proportion groups over the shared denominator. Confirm in a 4.2.3 test environment that four groups with exceptions run. Leave the program-level reporting rules to CMS.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "495-C5-01",
+      "criterion": "C5",
+      "severity": "major",
+      "finding": "Flag: the survey responses an eCQM would read are not normally held in EHRs today. Under the rubric a severe C5 finding needs data no EHR can hold, meaning data the model cannot represent or that is structurally unobtainable. That does not apply here: Observation Screening Assessment can hold the item, the coded answer, the respondent (including a proxy), the response date and the encounter (495-C1-02), so the data has a home and the gap is capture, not representation (ADR-0015). The gap is a major flag, not a block. Evidence that capture sits outside the EHR today: the spec says 'Although the implementation guide recommends a survey vendor, this is not required for MIPS reporting' (page 2), which concerns reporting, not where administration happens. The survey tool and administration procedures are in an appendix that was not supplied (page 1). The four denominator exclusions (not returned, disavowal, deceased when the survey reached the patient, proxy) describe events in the survey process. How responses reach an EHR is not described in the spec, so any interface or filing workflow is not established by it. For an eCQM the responses would have to arrive in the EHR as coded observations, which is new data capture. This is the major C5 flag that 495-C1-02 and 495-C3-01 name.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "'Although the implementation guide recommends a survey vendor, this is not required for MIPS reporting'",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Survey tool and recommended survey administration procedures are in an appendix of Quality ID 495",
+          "page": 1
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator exclusions describe survey events: not returned, disavowal, deceased when the survey reached them, proxy",
+          "page": 3
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+          "note": "The model can hold item, answer, performer, effective date and encounter, so the data has a home."
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/495-measure-info.json collectionTypes",
+          "note": "Only mipsCqm is true; eCQM is not an existing collection type for this measure."
+        }
+      ],
+      "recommendation": "Before conversion decide how survey responses reach the EHR (interface, filing workflow or registry feed) and who owns the respondent and delivery dates. Treat the capture work as outside the technical score.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "495-C5-02",
+      "criterion": "C5",
+      "severity": "major",
+      "finding": "Flag: the survey is a copyrighted instrument. The Measure is jointly copyrighted in 2021 by AAHPM and RAND Health. It may be reproduced and distributed for noncommercial purposes, but any commercial use (sale, licence or distribution for commercial gain, or incorporation into a product or service sold for commercial gain) needs a licence agreement between the user, AAHPM and RAND. An eCQM that tells EHR vendors to build the four survey items into questionnaires inside commercial products is such an incorporation. Whether a federal measure release counts as noncommercial for vendors is a legal question this assessment cannot settle. This is not severe: AAHPM is the sole steward and 'encourages use of the Measure by any and all health care professionals', noncommercial use needs no licence, and nothing in the copyright text forbids eCQM use. The terms for vendors have to be settled before release. The spec also carries an AMA copyright notice for the CPT codes used.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Copyright: AAHPM and RAND Health; noncommercial reproduction permitted; commercial use requires a licence agreement",
+          "page": 6,
+          "note": "Pages 5 and 6."
+        },
+        {
+          "type": "spec",
+          "ref": "AAHPM sole steward and encourages use of the Measure",
+          "page": 6
+        },
+        {
+          "type": "spec",
+          "ref": "CPT only copyright 2025 American Medical Association",
+          "page": 1
+        }
+      ],
+      "recommendation": "Ask AAHPM and RAND for written terms covering EHR vendors who embed the four items, and decide whether the instrument text is distributed with the measure or only referenced by code.",
+      "confidence": "inferred"
+    },
+    {
+      "id": "495-C5-03",
+      "criterion": "C5",
+      "severity": "minor",
+      "finding": "A steward question: the survey protocol the measure depends on is not in the spec supplied. Timing, mode of administration, languages, proxy rules and how the 'listed provider' is named on the survey are in the appendix and the AAHPM implementation guide, neither of which was available. The spec also sets a reporting threshold of 12 surveys for individual clinicians and 38 for groups, applied per site or location (page 2), which decides whether a result is submitted at all and is not patient-level logic. An eCQM keeps the measure's intent (the denominator is respondents either way, since M1252 already excludes patients with no returned survey), but the steward must say which protocol elements become measure requirements and whether the thresholds apply to an EHR-derived rate. The 2027 spec has no substantive changes (measure-list file).",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Survey tool and recommended administration procedures are in an appendix; implementation guide referenced",
+          "page": 1
+        },
+        {
+          "type": "spec",
+          "ref": "Minimum 12 or 38 surveys per site or location",
+          "page": 2
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/495-measure-info.json",
+          "note": "substantiveChanges2027 is false and new2027 is false."
+        }
+      ],
+      "recommendation": "Obtain the appendix and implementation guide and have the steward list which protocol elements and thresholds the eCQM assumes.",
+      "confidence": "inferred"
+    }
+  ],
+  "dataElements": [
+    {
+      "name": "Age 18 years and older on date of encounter",
+      "specRef": "page 2",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-patient",
+      "element": "Patient.birthDate",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "mapped"
+    },
+    {
+      "name": "Ambulatory palliative care visit (CPT E/M 99202-99205, 99212-99215)",
+      "specRef": "pages 2, 3",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
+      "element": "Encounter.type",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [
+        "New 8-code E/M visit value set from the spec's list (495-C1-03); ContactOrOfficeVisit 2.16.840.1.113762.1.4.1080.5 is not cover"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "495-C1-03"
+      ]
+    },
+    {
+      "name": "Palliative care diagnosis (Z51.5)",
+      "specRef": "page 2",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-encounter-diagnosis",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113883.3.464.1003.1167"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "495-C1-03"
+      ]
+    },
+    {
+      "name": "Hospice and Palliative Care Specialty Code 17 encounter (M1365)",
+      "specRef": "page 2",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-practitionerrole",
+      "element": "PractitionerRole.specialty",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [
+        "2.16.840.1.114222.4.11.1066"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "495-C1-01"
+      ]
+    },
+    {
+      "name": "Encounter conducted via telehealth (M1426)",
+      "specRef": "pages 2, 3",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
+      "element": "Encounter.class",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "495-C1-01"
+      ]
+    },
+    {
+      "name": "Encounter with place of service code 11 (M1382)",
+      "specRef": "page 3",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
+      "element": "Encounter.location.location",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "495-C1-01"
+      ]
+    },
+    {
+      "name": "HU survey completion and return within 60 days (M1252)",
+      "specRef": "page 3",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+      "element": "Observation (category survey) effective[x], status",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "495-C1-02",
+        "495-C3-01"
+      ]
+    },
+    {
+      "name": "Disavowal of care by the listed provider (M1253)",
+      "specRef": "page 3",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+      "element": "Observation.code / value[x]",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "495-C1-02"
+      ]
+    },
+    {
+      "name": "Deceased when the HU survey reached the patient (M1254)",
+      "specRef": "page 3",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-patient",
+      "element": "Patient.deceased[x]",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "495-C1-02",
+        "495-C3-01"
+      ]
+    },
+    {
+      "name": "Proxy-completed HU survey (M1251)",
+      "specRef": "page 3",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+      "element": "Observation.performer (RelatedPerson)",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "495-C1-02"
+      ]
+    },
+    {
+      "name": "HU survey Q1 response: felt heard and understood",
+      "specRef": "pages 3, 4",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+      "element": "Observation.value[x] (CodeableConcept), Observation.code",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "495-C1-02",
+        "495-C3-01"
+      ]
+    },
+    {
+      "name": "HU survey Q2 response: best interests first",
+      "specRef": "page 4",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+      "element": "Observation.value[x] (CodeableConcept), Observation.code",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "495-C1-02",
+        "495-C3-01"
+      ]
+    },
+    {
+      "name": "HU survey Q3 response: saw me as a person",
+      "specRef": "page 4",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+      "element": "Observation.value[x] (CodeableConcept), Observation.code",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "495-C1-02",
+        "495-C3-01"
+      ]
+    },
+    {
+      "name": "HU survey Q4 response: understood what is important to me",
+      "specRef": "page 5",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-screening-assessment",
+      "element": "Observation.value[x] (CodeableConcept), Observation.code",
+      "codeSystems": [
+        "HCPCS"
+      ],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": [
+        "495-C1-02",
+        "495-C3-01"
+      ]
+    }
+  ],
+  "itemsToVerify": [
+    "495-C1-02: the full response scale of the HU survey and any LOINC panel or item codes (the UTS search found none, which is not conclusive; confirm directly in LOINC and with AAHPM). The survey appendix is not in the spec document.",
+    "495-C1-02: the spec allows 'M1250 or equivalent' and similar quality data codes; the 'equivalent' codes are not listed and could not be checked.",
+    "495-C1-01: the crosswalk from Medicare specialty code 17 to Healthcare Provider Taxonomy codes, and whether excluding place of service 11 office encounters is intended (page 13 flow excludes them).",
+    "495-C3-01: the intended reading of M1252 and how the exclusion interacts with the per-item exceptions; published eCQMs that score patient-reported instruments were not searched.",
+    "495-C4-01: that MADiE 4.2.3 accepts four population criteria with a Denominator Exception on a US Quality Core measure (inferred from skill documentation, not tested in MADiE).",
+    "495-C5-02: legal reading of the AAHPM/RAND commercial-use terms for EHR vendors (inferred, needs the steward or counsel).",
+    "495-C5-01 and 495-C5-03: how survey results reach EHRs in practice and the survey protocol; the AAHPM implementation guide and survey appendix were not opened."
+  ],
+  "scores": {
+    "overall": 75,
+    "band": "Moderate feasibility",
+    "classSetBy": [
+      "495-C1-01",
+      "495-C1-02",
+      "495-C3-01",
+      "495-C4-01"
+    ],
+    "workload": 35,
+    "flags": [
+      "495-C5-01",
+      "495-C5-02"
+    ],
+    "blockedBy": [],
+    "byCriterion": {
+      "C1": 81,
+      "C2": 100,
+      "C3": 92,
+      "C4": 92,
+      "C5": 67
+    }
+  }
+}

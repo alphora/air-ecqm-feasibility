@@ -1,0 +1,289 @@
+{
+  "measure": {
+    "number": "351",
+    "title": "Total Knee or Hip Replacement: Venous Thromboembolic and Cardiovascular Risk Evaluation",
+    "shortName": "TKR THR Risk Evaluation",
+    "steward": "American Association of Hip and Knee Surgeons (AAHKS)",
+    "scoringType": "proportion",
+    "basis": "episode"
+  },
+  "source": {
+    "specFile": "2026_Measure_351_MIPSCQM.pdf",
+    "specYear": 2026,
+    "targetProgramYear": 2027,
+    "substantiveChangesInTargetYear": false,
+    "notes": "The measure has no CMS eCQM ID, so no published eCQM logic was available to open. The spec names no denominator exclusions or exceptions: the Performance Not Met option says 'reason not given', so no negation-rationale profile is needed. The measure is marked NOT TELEHEALTH ELIGIBLE (page 1)."
+  },
+  "environment": {
+    "usQualityCore": "0.5.0",
+    "madie": "4.2.3",
+    "vsacAvailable": true,
+    "aiModel": "claude-sonnet-5-5",
+    "runDate": "2026-12-17",
+    "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
+  },
+  "status": "assessed",
+  "summary": "This measure asks whether patients having a total knee or hip replacement were evaluated for blood-clot and cardiovascular risk factors (such as prior DVT, PE, heart attack, arrhythmia or stroke) in the 30 days before surgery. The surgical procedures and the 30-day window can be expressed in an eCQM without difficulty, and MADiE can handle a procedure-based proportion measure. The main work is replacing the two reporting-only G-codes (G9298 and G9299) with real clinical data: a coded pre-operative risk assessment, which needs a new value set and a decision on what counts as an evaluation. The larger concern is not technical. Most EHRs record these risk checks in narrative notes rather than as a coded assessment, so conversion would need new structured documentation, and this is flagged for CMS and the steward.",
+  "findings": [
+    {
+      "id": "351-C1-01",
+      "criterion": "C1",
+      "severity": "moderate",
+      "confidence": "verified",
+      "finding": "G9298 (Performance Met) and G9299 (Performance Not Met) are HCPCS quality-data codes that report the result of the measure; neither belongs to any VSAC value set. An eCQM must read the underlying clinical data instead: a coded pre-operative assessment of venous thromboembolic (VTE) and cardiovascular risk, performed in the 30 days before the procedure, with Performance Not Met being the absence of such a record (the spec gives no reason or exception). No active published value set covers this: the terminology file finds no value set for either code and no candidate for the data element. The only related value set found, VTERiskAssessment (2.16.840.1.113883.3.117.1.7.1.357, one LOINC code 72136-5), is retired and covers VTE only, so it can seed a new value set but covers nothing. Codes that could seed one exist in the code systems (for example SNOMED 443749004 'Assessment of risk of venous thromboembolism', SNOMED 441829007 'Assessment for risk of cardiovascular disease', SNOMED 448236008 'Revised cardiac risk index' (assessment scale), LOINC 72136-5). A design decision is needed because the spec gives only examples ('e.g., history of DVT, PE, MI, arrhythmia and stroke') and does not say which assessments, instruments or documentation count, or whether one evaluation must cover both VTE and cardiovascular risk (one value set or two). Different choices count different patients, so the steward should sign off. Whether EHRs record such an evaluation as structured data at all is carried by the major C5 flag 351-C5-01. Which profile holds it is recorded in 351-C2-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator Options: G9298, G9299",
+          "page": 2,
+          "note": "Quality-data codes; numerator text gives only 'e.g.' examples of risk factors"
+        },
+        {
+          "type": "code",
+          "ref": "G9298",
+          "note": "HCPCS quality-data code; terminology file: in HCPCS code system, in no value set, no eCQM-release value set"
+        },
+        {
+          "type": "code",
+          "ref": "G9299",
+          "note": "HCPCS quality-data code; terminology file: in HCPCS code system, in no value set, no eCQM-release value set"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.117.1.7.1.357",
+          "note": "VTERiskAssessment: value_set_status retired (checked with scripts/vsac.py valueset); expands to one LOINC code 72136-5; VTE only, no cardiovascular coverage"
+        },
+        {
+          "type": "code",
+          "ref": "SNOMED 443749004; 441829007; 448236008; LOINC 72136-5",
+          "note": "Found with scripts/vsac.py search; valuesets-for-code in the ecqm-update-2026-05-14 library returns no value set for 443749004 and 72136-5. Without the library filter, 443749004 and 441829007 appear only in broad procedure-code sets (Procedure, SCTProcedures), 443749004 also in WomenSHealthTechnologyCRNPostOperativeComplications, and 72136-5 in ScreeningAndAssessmentSurveyCodes and the retired VTERiskAssessment; none is a risk-evaluation set"
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/351-terminology.json",
+          "note": "dataElements: 'Venous thromboembolic and cardiovascular risk factor evaluation' has no candidate value sets, bestEcqmCoverage 0.0"
+        }
+      ],
+      "recommendation": "Author a pre-operative VTE and cardiovascular risk assessment value set (or one per domain), seeded from the retired VTERiskAssessment set and the SNOMED and LOINC codes above. Have the steward (AAHKS) decide which assessments count and whether both domains must be covered. Express Performance Not Met as the absence of a qualifying record."
+    },
+    {
+      "id": "351-C1-02",
+      "criterion": "C1",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "The denominator lists five CPT codes (27438, 27442, 27446, 27447, 27130). The spec determines them, but no active published value set matches. The only active eCQM-release value set containing any of them is PrimaryTHAProcedure (2.16.840.1.113883.3.464.1003.198.12.1006), which holds 27130 together with many ICD-10-PCS and SNOMED codes that the spec does not list, so it does not cover the spec's concept. The sets that appear to cover the five codes in the terminology file (TestDiabetesCodes at 100%, ElectiveProcedure, KneeJointSurgery, KneeJointSurgeryCPT) are all retired. The total knee value sets that contain 27447 (PrimaryTKAProcedure and TotalKneeReplacement) are retired. A new value set is authored from the five spec codes. The codes are used through a value set, not by direct reference.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator Criteria (Eligible Cases): CPT 27438, 27442, 27446, 27447, 27130",
+          "page": 2
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.464.1003.198.12.1006",
+          "note": "PrimaryTHAProcedure: active, in eCQM release; contains 27130 plus codes the spec does not list (ICD-10-PCS, SNOMED)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.464.1003.198.12.1007",
+          "note": "PrimaryTKAProcedure: retired (checked with scripts/vsac.py valueset); also 2.16.840.1.113883.3.464.1003.198.11.1011 (retired) and TotalKneeReplacement 2.16.840.1.113883.3.1434.1000.1101 (retired)"
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/351-terminology.json",
+          "note": "Procedure data element: TestDiabetesCodes (2.16.840.1.113762.1.4.1235.1) shows 5/5 = 100% coverage but is a retired non-eCQM test set; ElectiveProcedure (2.16.840.1.113762.1.4.1182.399 and .400, 4/5), KneeJointSurgery (2.16.840.1.113762.1.4.1078.800, 3/5) and KneeJointSurgeryCPT (2.16.840.1.113762.1.4.1078.798, 3/5) are also retired (all checked with scripts/vsac.py valueset); none is in the eCQM release; bestEcqmCoverage 0.2. No active set covers the five codes"
+        }
+      ],
+      "recommendation": "Create one value set of the five CPT codes. Consider whether the steward would add ICD-10-PCS or SNOMED equivalents, since eCQM data may carry the procedure under other code systems."
+    },
+    {
+      "id": "351-C2-01",
+      "criterion": "C2",
+      "severity": "moderate",
+      "confidence": "verified",
+      "finding": "The risk evaluation is an assessment that something was evaluated, not a measured result, and US Quality Core 0.5.0 offers two homes that count different data. The QDM mapping puts 'Assessment, Performed' on Simple Observation (or Observation Screening Assessment for an instrument), with the evaluation as Observation.code and the presence or absence of risk as Observation.value[x], status final, amended or corrected, and effective[x] as the timing. But the candidate SNOMED concepts such as 443749004 are procedure-class concepts that would be recorded as a Procedure, while LOINC 72136-5 is an observation code. A source system may store the evaluation in either, so the logic must choose one or union both, and the choice decides which patients meet the numerator. The two-profile union is a known pattern (for example the pregnancy-status example in pattern_observations). No negation profile is needed: Performance Not Met is 'reason not given', so absence of a record (not exists over the positive profile) is enough under the cms-qmd negation pattern. The steward signs off on the choice alongside 351-C1-01. The choice falls away if the steward limits the assessment value set to observation-class codes (for example LOINC and assessment-scale codes), in which case Simple Observation or Screening Assessment alone is the home.",
+      "evidence": [
+        {
+          "type": "profile",
+          "ref": "US Quality Core Simple Observation / Observation Screening Assessment",
+          "note": "qdm-to-us-quality-core.md: 'Assessment, Performed' maps to Simple Observation (general use case), Observation Screening Assessment for instruments; negation via Observation Cancelled only if a reason is required"
+        },
+        {
+          "type": "profile",
+          "ref": "US Quality Core Procedure",
+          "note": "qdm-to-us-quality-core.md: 'Procedure, Performed' maps to Procedure (code, status completed, performed[x]); alternative home for procedure-class evaluation codes"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_negation.md",
+          "note": "Absence of evidence ('not exists' over the positive profile) when no reason is part of measure intent; the spec's Performance Not Met says 'reason not given'"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_observations.md",
+          "note": "Simple Observations pattern; Pregnancy Status section unions several representations (Observation, lab, Condition) for a concept recorded in several ways"
+        },
+        {
+          "type": "spec",
+          "ref": "Numerator; Performance Not Met",
+          "page": 2
+        }
+      ],
+      "recommendation": "Retrieve both USQualityCore.SimpleObservation (and ObservationScreeningAssessment if an instrument is accepted) and USQualityCore.Procedure for the assessment value set, and union them, unless the steward restricts the evaluation to one representation."
+    },
+    {
+      "id": "351-C3-01",
+      "criterion": "C3",
+      "severity": "trivial",
+      "confidence": "inferred",
+      "finding": "The numerator is a look-back relative to each denominator procedure: the evaluation must fall within 30 days before the procedure. The window is anchored on the procedure's performed[x], which may be a dateTime or a Period, so the logic converts it to an interval and tests that the evaluation's effective time falls in [procedure start minus 30 days, procedure start). This is routine timing, and the same-day boundary is a single parameter to document. The real subtlety is that Observation.effective may be date-only, so 'same day but before the procedure' cannot be tested for such records; the steward should say whether a date-only evaluation on the day of the procedure counts. The cms-qmd material shows comparable timing relationships but is an analogy, not a look-back precedent: CQMCommon relates an ED visit to an encounter with 'ends 1 hour or less on or before start of', and pattern_procedures retrieves completed Procedures with a status test. This measure has no CMS eCQM ID, so no published logic was opened and the precedent claim is inferred. No pattern was found for a pre-procedure risk evaluation specifically.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator: within 30 days prior to the procedure",
+          "page": 2
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd libraries/CQMCommon.cql line 55",
+          "note": "Opened in this run: 'EDVisit.period ends 1 hour or less on or before start of TheEncounter.period'; an encounter-relationship analogy for relative timing, not a look-back precedent"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_procedures.md",
+          "note": "Opened in this run: Procedure performed pattern with status = 'completed'; ServiceRequest and Procedure status not fixed by the profile"
+        },
+        {
+          "type": "other",
+          "ref": "No CMS eCQM ID",
+          "note": "measure-info has no eCQM ID, so no published eCQM CQL was available; precedent is inferred"
+        }
+      ],
+      "recommendation": "Define the window as an Interval over Procedure.performed (using toInterval) in the Inferences layer, and document with the steward how a date-only evaluation on the procedure date is treated."
+    },
+    {
+      "id": "351-C5-01",
+      "criterion": "C5",
+      "severity": "major",
+      "confidence": "inferred",
+      "finding": "The numerator needs a discrete record that the pre-operative evaluation for VTE and cardiovascular risk happened, including when no risk factor was found. US Quality Core can hold such a record (351-C2-01), but EHRs usually document this check in narrative pre-operative or anesthesia notes, or by another clinician or organisation, and not as a coded assessment. Today the measure is reported by clinician attestation through a G-code. An eCQM would depend on new structured documentation of the evaluation, or the measure would undercount. This is a capture and workflow concern, not a technical one, so it is a flag for CMS and the steward. It is the flag named in 351-C1-01. What is lost in eCQM form: under MIPS a procedure with neither G-code is dropped as Data Completeness Not Met, whereas an eCQM counts an undocumented evaluation as Performance Not Met. The spec's sample calculation divides 60 by 70 (85.71%), not 60 by 80 (75%), so the eCQM form would materially lower apparent performance wherever the evaluation exists only in narrative notes.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator: evaluated for presence or absence of risk factors; Measure Submission (quality data codes)",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Flow Narrative step 8: Data Completeness Not Met, 'the Quality Data Code or equivalent was not submitted'",
+          "page": 5,
+          "note": "Read from the page 5 narrative text; page 4 is the image-only flow diagram (viewed per the extract notes, showing only G9298 and G9299)"
+        },
+        {
+          "type": "spec",
+          "ref": "Sample Calculations: Performance Rate = 60 / 70 = 85.71%; Data Completeness = 70 / 80 = 87.50%",
+          "page": 6,
+          "note": "Cases with neither code are excluded from the rate under MIPS; an eCQM would count them as Performance Not Met (60 / 80 = 75%)"
+        },
+        {
+          "type": "spec",
+          "ref": "Clinical Quality Measure Flow (image-only page)",
+          "page": 4
+        }
+      ],
+      "recommendation": "Ask the steward whether structured documentation of the pre-operative risk evaluation can be expected, and whether a derived alternative (for example a coded history reviewed within 30 days) would be acceptable to count."
+    },
+    {
+      "id": "351-C5-02",
+      "criterion": "C5",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "The measure title and description say 'total knee or total hip replacement', but the denominator CPT list includes codes that are not total replacements: 27438 (arthroplasty of the patella with prosthesis), 27442 (femoral condyles or tibial plateau) and 27446 (medial or lateral compartment). The spec determines the codes, so conversion is not blocked, but the steward should confirm that partial and patellar arthroplasty are meant to be counted before the list is carried forward.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Description; Denominator Criteria",
+          "page": 2
+        },
+        {
+          "type": "code",
+          "ref": "CPT 27438, 27442, 27446",
+          "note": "Displays from VSAC (terminology file): patellar arthroplasty; femoral condyles or tibial plateau(s); medial OR lateral compartment"
+        }
+      ],
+      "recommendation": "Confirm the intended procedure list with AAHKS."
+    }
+  ],
+  "dataElements": [
+    {
+      "name": "Age",
+      "specRef": "Denominator Criteria (page 2): all patients, regardless of age",
+      "profile": "US Quality Core Patient",
+      "element": "Patient.birthDate",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "mapped",
+      "findingIds": []
+    },
+    {
+      "name": "Total knee or total hip replacement procedure",
+      "specRef": "Denominator Criteria (page 2): CPT 27438, 27442, 27446, 27447, 27130 during the performance period",
+      "profile": "US Quality Core Procedure",
+      "element": "Procedure.code; Procedure.performed[x]; Procedure.status",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [],
+      "status": "partial",
+      "findingIds": [
+        "351-C1-02",
+        "351-C5-02"
+      ]
+    },
+    {
+      "name": "Venous thromboembolic and cardiovascular risk factor evaluation",
+      "specRef": "Numerator (page 2): G9298, G9299, within 30 days prior to the procedure",
+      "profile": "US Quality Core Simple Observation (or Procedure for procedure-class codes)",
+      "element": "Observation.code; Observation.value[x]; Observation.effective[x]; Observation.status",
+      "codeSystems": [
+        "HCPCS",
+        "SNOMED CT",
+        "LOINC"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "351-C1-01",
+        "351-C2-01",
+        "351-C3-01",
+        "351-C5-01"
+      ]
+    }
+  ],
+  "itemsToVerify": [
+    "MADiE 4.2.3: that Procedure is offered as a population basis for a US Quality Core 0.5.0 proportion measure (inferred; the madie skill confirms episode counting but not the dropdown). When building, set the basis to Procedure and test a patient with two procedures and one with an evaluation on the 31st day before.",
+    "351-C3-01: no published eCQM logic was opened (the measure has no CMS eCQM ID); the look-back and procedure-timing precedent is cms-qmd library content only.",
+    "351-C1-01: candidate SNOMED and LOINC codes were found by search only; the steward must decide which assessments count and whether a separate cardiovascular value set is needed.",
+    "351-C5-01: that EHRs seldom hold the evaluation as a structured assessment is domain reasoning, not checked against a source."
+  ],
+  "scores": {
+    "overall": 76,
+    "band": "Moderate feasibility",
+    "classSetBy": [
+      "351-C1-01",
+      "351-C2-01"
+    ],
+    "workload": 20,
+    "flags": [
+      "351-C5-01"
+    ],
+    "blockedBy": [],
+    "byCriterion": {
+      "C1": 89,
+      "C2": 92,
+      "C3": 99,
+      "C4": 100,
+      "C5": 82
+    }
+  }
+}

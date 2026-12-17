@@ -1,0 +1,615 @@
+{
+  "measure": {
+    "number": "490",
+    "title": "Appropriate Intervention of Immune-Related Diarrhea and/or Colitis in Patients Treated with Immune Checkpoint Inhibitors",
+    "shortName": "ICI Colitis Intervention",
+    "steward": "Society for Immunotherapy of Cancer (SITC)",
+    "scoringType": "proportion",
+    "basis": "episode"
+  },
+  "source": {
+    "specFile": "2026_Measure_490_MIPSCQM.pdf",
+    "specYear": 2026,
+    "targetProgramYear": 2027,
+    "substantiveChangesInTargetYear": false,
+    "notes": "No CMS eCQM ID (measure list: 'N/A'), so no published eCQM logic was opened; precedent claims are inferred and a published-eCQM search was not done. substantiveChanges2027 is false in 490-measure-info.json. Basis is episode, proportion with one population and one stratum; denominator exclusion M1182, denominator exception M1184, no stratification, not an inverse measure. eCQM-release value set coverage (>=80% of a data element's codes): cancer diagnosis 100% (2.16.840.1.113762.1.4.1272.44), encounters 96.55% (OutpatientClinicalEncounters 2.16.840.1.113762.1.4.1160.24 covers 28 of 29 codes; the missing one is CPT 98016, brief virtual check-in, which is in other eCQM-release value sets); the ICI, grade, IBD, medication and reason elements have 0% because they rest on quality-data codes M1180 to M1185 (2 of 8 data elements with codes meet 80%). C4: no finding. Checked against the cql:madie skill (fqm-execution citations), not run in MADiE 4.2.3: the Denominator Exclusion, Denominator Exception and Numerator population types are supported for US Quality Core measures, and an episode-based group treats each resource a population definition returns as an episode with the population rules applied per episode, so a Condition-based population basis expresses the episode basis; MADiE does not check return types for US Quality Core measures, so the basis must be checked by hand. Grade routing: the severity grade is charged once, in 490-C2-01 (the model can hold it, so not major under ADR-0015), with its capture gap as the major C5 flag 490-C5-01; C1-01 covers only the diagnosis codes and C3 does not charge grading again. No C1-C4 finding is major. Spec ambiguity: the numerator instruction 'Diarrhea is not attributed to immune checkpoint inhibitor mucosal inflammation' reads as an exception-type condition for non-ICI diarrhea and is not tied to any quality-data code; the attribution decision is charged in 490-C1-01. The measure covers grades 2 to 4 only (the spec defines no grade 5)."
+  },
+  "environment": {
+    "usQualityCore": "0.5.0",
+    "madie": "4.2.3",
+    "vsacAvailable": true,
+    "aiModel": "claude-sonnet-5-5",
+    "runDate": "2026-12-17",
+    "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
+  },
+  "status": "assessed",
+  "summary": "Measure 490 checks that patients with cancer on an immune checkpoint inhibitor who develop grade 2 to 4 diarrhea or colitis have the inhibitor held and are given corticosteroids or immunosuppressants. It can be built as an electronic measure, because the grade can be stored in the patient's record and the drugs, holds and reasons have standard places to live, but a diagnosis code alone would wrongly count mild grade 1 cases. The main technical work is choosing how the grade is recorded, building lists of codes for the drugs and diagnoses, defining episodes from onset to resolution, and setting time windows the spec leaves open; none of it is a blocker, and the authoring tool supports the episode, exclusion and exception structure. The biggest risk is practical: clinicians often record the grade and the decision to hold treatment in notes rather than coded fields, so this is flagged for the steward. SITC owns the measure and requires a licence for commercial use.",
+  "findings": [
+    {
+      "id": "490-C1-01",
+      "criterion": "C1",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "M1181 ('grade 2 or above diarrhea and/or grade 2 or above colitis') is a quality-data code with no ICD-10 or other codes in the spec, which defines the events only by clinical text. An eCQM needs diagnosis value sets for diarrhea and colitis, and the spec does not say which diagnoses count. Active published sets exist but are broad: DiarrheaICD10CM has 3 codes (K59.1, P78.3, R19.7) and ColitisICD10CM has 87 codes that include infectious colitis (A04.71, A09), Crohn's disease (K50.x) and ulcerative colitis (K51.00 to K51.919), so ColitisICD10CM overlaps the M1182 IBD exclusion and would need those codes removed or excluded. ICD-10-CM does have a coded attribution route: a diarrhea or colitis code plus T45.AX5 ('Adverse effect of immune checkpoint inhibitors and immunostimulant drugs', with seventh-character variants), which sits in no VSAC value set. Other routes are SNOMED 1345085000 ('Immune checkpoint inhibitor therapy induced enterocolitis') and the USCDI+Q-flagged AdverseEvent.suspectEntity.instance. The title, the page 1 implementation note ('each occurrence of immune-related diarrhea and/or colitis') and the numerator instruction suggest attribution matters, but the denominator text does not require it. Whether to count any diarrhea or colitis, or only ICI-attributed events, changes which patients are in the denominator, so the steward must decide. The grade half of M1181 is charged once, in 490-C2-01, and is not repeated here.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 4,
+          "note": "M1181 listed in denominator criteria with no codes; numerator instructions page 4 include 'Diarrhea is not attributed to immune checkpoint inhibitor mucosal inflammation'"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 2,
+          "note": "Denominator definitions describe diarrhea and colitis grades in clinical text only"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1146.56",
+          "note": "DiarrheaICD10CM, active (CSTE, v20240619); expands to K59.1, P78.3, R19.7 (vsac.py valueset, expand)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1146.3401",
+          "note": "ColitisICD10CM, active (CSTE, v20260714); 87 codes including A04.71, A09, K50.00 (vsac.py expand)"
+        },
+        {
+          "type": "code",
+          "ref": "M1181",
+          "note": "Quality-data code; in no value set (terminology file: qualityDataInEcqmValueSet 0 of 6)",
+          "page": 4
+        },
+        {
+          "type": "other",
+          "ref": "vsac.py search SNOMED 'immune checkpoint inhibitor'; search ICD10CM; valuesets-for-code T45.AX5",
+          "note": "SNOMED: 1345085000 'Immune checkpoint inhibitor therapy induced enterocolitis', 870400009/870398005 'Immune checkpoint inhibitor'. ICD-10-CM: T45.1X5 'Adverse effect of antineoplastic and immunosuppressive drugs'; T45.AX5 and T45.AX5A/D/S 'Adverse effect of immune checkpoint inhibitors and immunostimulant drugs'; Z92.26 'Personal history of immune checkpoint inhibitor therapy'. valuesets-for-code T45.AX5 returns 0 value sets. No ICD-10-CM code states that a colitis is immune-related by itself."
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 1,
+          "note": "Implementation Considerations: submitted once for each occurrence of 'immune-related diarrhea and/or colitis'"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 5,
+          "note": "Rationale: occurrence of diarrhea and colitis 'is many times not immune-related'"
+        }
+      ],
+      "recommendation": "Ask SITC whether the denominator counts any grade 2 or above diarrhea or colitis in a patient on an ICI, or only events attributed to the ICI. If attribution is required, choose between a diagnosis plus T45.AX5x, SNOMED 1345085000, or AdverseEvent.suspectEntity. Then author the diagnosis value sets from the active CSTE sets, remove codes that overlap the IBD exclusion, and record the choice."
+    },
+    {
+      "id": "490-C1-02",
+      "criterion": "C1",
+      "severity": "moderate",
+      "confidence": "verified",
+      "finding": "M1180 (on ICI therapy) and M1183/M1185 (ICI held plus corticosteroids or immunosuppressants prescribed or administered, or not) are replaced by medication data. Three value sets are needed. (1) ICI: the spec names 9 drugs (pembrolizumab, nivolumab, cemiplimab, atezolizumab, avelumab, durvalumab, ipilimumab, tremelimumab, relatlimab), so the codes are determined; no active class-level ICI set was found by code search of the ingredient codes (not by set name) (the Pembrolizumab set 2.16.840.1.113762.1.4.1260.496 and AllAntineoplasticAgents are retired, and the active SystemicCancerDirectedTherapy set covers all anticancer drugs). The rationale says the measure covers 'all FDA approved' ICIs, updated annually, so the list needs a maintenance owner. (2) Corticosteroids and (3) immunosuppressants are given as examples only ('include but are not limited to'), so which drugs and routes count is a design decision. The active CSTE sets do not fit as published: CorticosteroidsRXNORM has 2,438 codes including topical gels and ophthalmic products, while the spec describes oral or intravenous use; ImmunosuppressantsRXNORM has 2,769 codes and includes 6 of the 9 named ICIs (ipilimumab, pembrolizumab, nivolumab, atezolizumab, cemiplimab and the nivolumab/relatlimab combination; avelumab, durvalumab and tremelimumab are absent), so an ICI order would count as immunosuppressant therapy. M1185 is the complement of the numerator and needs no data.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 2,
+          "note": "ICI definition lists the named drugs by class"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 4,
+          "note": "Corticosteroids: 'Examples include but are not limited to methylprednisolone, prednisone, or dexamethasone'; route oral or intravenous. Immunosuppressants: 'Include but are not limited to vedolizumab or anti-TNF agent such as infliximab'"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 5,
+          "note": "Rationale: 'includes all FDA approved Immune Checkpoint Inhibitors and is updated annually'; numerator options M1183, M1184, M1185"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1260.496",
+          "note": "Pembrolizumab (CancerLinQ), status retired (vsac.py valueset); contains RxNorm 1547545"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1260.101",
+          "note": "SystemicCancerDirectedTherapy, active; contains the ICI ingredients but is not class-specific"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1146.3123",
+          "note": "ImmunosuppressantsRXNORM, active; 2,769 codes; expansion contains ipilimumab 1094833, pembrolizumab 1547545, nivolumab 1597876, atezolizumab 1792776, cemiplimab 2058826 and nivolumab / relatlimab 2596775 (and their products), plus vedolizumab and infliximab codes; avelumab, durvalumab and tremelimumab not found"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1146.3122",
+          "note": "CorticosteroidsRXNORM, active; 2,438 codes; expansion contains methylprednisolone topical gel, ophthalmic dexamethasone/tobramycin and budesonide oral products"
+        },
+        {
+          "type": "other",
+          "ref": "vsac.py search RXNORM / valuesets-for-code",
+          "note": "ingredient codes 1547545, 1597876, 1094833, 1792776, 2596773 (relatlimab) looked up; no active class-level ICI value set found by code search"
+        }
+      ],
+      "recommendation": "Author an ICI value set from the named drugs (ingredient level, with products) and agree an annual update process. Ask SITC which corticosteroid and immunosuppressant drugs and routes count; start from the active CSTE sets, restrict to oral and intravenous routes and remove the ICI ingredients from the immunosuppressant set."
+    },
+    {
+      "id": "490-C1-03",
+      "criterion": "C1",
+      "severity": "minor",
+      "confidence": "inferred",
+      "finding": "The denominator exclusion M1182 (pre-existing inflammatory bowel disease, with ulcerative colitis and Crohn's disease as examples) is a quality-data code. The clinical data is an IBD diagnosis, and the spec names ulcerative colitis and Crohn's disease, so the codes are determined. The active InflammatoryBowelDiseaseICD10CM set (42 codes) does not cover it as published: it holds all of K50 (Crohn's disease) but only K51.80 to K51.919, and omits the main ulcerative colitis codes K51.00 to K51.019 (pancolitis), K51.30 to K51.319 (rectosigmoiditis) and K51.50 to K51.519 (left-sided colitis), 21 codes in all. Those 21 codes are in ColitisICD10CM, so with the two published sets a patient with pre-existing ulcerative pancolitis would be counted as ICI colitis and not excluded. K51.2x and K51.4x are in neither set. The value set must be extended from ICD-10-CM K51 (authoring from codes the spec's examples determine, so minor). The 'pre-existing' timing is charged in 490-C3-02.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 4,
+          "note": "Denominator exclusion: 'Patients not eligible due to pre-existing inflammatory bowel disease (IBD) (e.g., ulcerative colitis, Crohn's disease): M1182'"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1146.3102",
+          "note": "InflammatoryBowelDiseaseICD10CM, active (CSTE, v20260221); 42 codes: K50.x plus K51.80 to K51.919 only; lacks K51.00-K51.019, K51.30-K51.319 and K51.50-K51.519, which are in ColitisICD10CM (vsac.py valueset, expand, compared by code)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1078.879",
+          "note": "InflammatoryBowelDisease (Optum), retired; covers nothing"
+        },
+        {
+          "type": "code",
+          "ref": "M1182",
+          "note": "Quality-data code; in no value set (terminology file)",
+          "page": 4
+        }
+      ],
+      "recommendation": "Extend InflammatoryBowelDiseaseICD10CM from ICD-10-CM K51: add K51.0x, K51.2x, K51.3x and K51.5x (and K51.4x if the steward agrees), and use the extended set as the M1182 exclusion."
+    },
+    {
+      "id": "490-C1-04",
+      "criterion": "C1",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "M1184 (documented medical reason for not prescribing or administering corticosteroids or immunosuppressants) lists nine example reasons (allergy, intolerance, infectious etiology, pancreatic insufficiency, hyperthyroidism, prior bowel surgery, celiac disease, receiving other medication, awaiting work-up) and ends with 'other medical reasons/contraindication'. The spec does not fix the codes, and the US Quality Core negation profiles bind the reason to the extensible us-quality-core-negation-reason set, which may also hold non-medical reasons such as patient refusal that must not count as an exception (content not opened). The numerator instruction 'Diarrhea is not attributed to immune checkpoint inhibitor mucosal inflammation' reads like a further exception-type reason, so 'not attributed to the ICI' is a candidate reason. Which reason codes count is a design decision for the steward. The negation profile that carries the reason is charged in 490-C2-03.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 5,
+          "note": "Denominator Exception text with 'e.g.' list and 'other medical reasons/contraindication' (M1184)"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-medicationnotrequested",
+          "note": "MedicationRequest.reasonCode 1..1, extensible binding to us-quality-core-negation-reason"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-medicationadministrationnotdone",
+          "note": "MedicationAdministration.statusReason 1..*, extensible binding to us-quality-core-negation-reason"
+        },
+        {
+          "type": "code",
+          "ref": "M1184",
+          "note": "Quality-data code; in no value set (terminology file)",
+          "page": 5
+        }
+      ],
+      "recommendation": "Define a 'medical reason for no corticosteroid or immunosuppressant' value set with SITC, using the negation-reason set as a starting point (value set content not opened in this run)."
+    },
+    {
+      "id": "490-C2-01",
+      "criterion": "C2",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "Root cause of the grading issue, charged once here. The CTCAE-style grade (grade 2 to 4 diarrhea or colitis) can be held by US Quality Core 0.5.0, so the changed-meaning route to major does not apply (ADR-0015), but the model offers several homes that count different sets and the steward must choose. (a) Condition Problems and Health Concerns: `Condition.code` (diarrhea or colitis) with `Condition.severity` (USCDI+Q flagged, so servers must support it; preferred binding to condition-severity, so a SNOMED CTCAE grade concept such as 446421000124109 'grade 2' can be used). (b) AdverseEvent: `event` plus `severity`, but severity has a REQUIRED binding to mild/moderate/severe, so CTCAE grade codes cannot be used; moderate and severe would stand for grade 2 and grades 3 to 4 under the general CTCAE meaning (domain knowledge, not in the spec), and `AdverseEvent.severity` is not a USCDI+Q flagged element. (c) Simple Observation, with Observation.code = SNOMED 1041571000124107 'Common terminology criteria for adverse events grade' (observable entity; the CTCAE assessment scale is 711434002) and the grade concept as the value; no LOINC code was found. Each faithful route counts grade 2 or above events. The spec defines grades 2 to 4 only; grade 5 (death) is not read in. The route that does NOT is a plain diarrhea or colitis diagnosis with no grade: it would count grade 1 events the spec excludes. The spec's own rationale says 16% of pembrolizumab patients have diarrhea of any grade but about 1% grade 3 to 4, and a plain diagnosis counts all grades while the spec counts grade 2 or above (the figures do not quantify grade 1 against grade 2 and above). The spec's grade definitions (4 to 6 stools above baseline, limiting instrumental ADL, abdominal pain with mucus or blood) cannot be computed from structured data, because baseline stool frequency and ADL limits are not captured; the grade is a clinician judgement that CQL can only read as a recorded value. Condition.severity holds one value, so a change of grade within an episode needs separate Condition records (see 490-C3-01). Major checks: (1) profiles and elements exist (Condition.severity, AdverseEvent.severity, Simple Observation) so no-home fails; (2) no cms-qmd pattern page covers graded severity (grep of pattern_conditions, pattern_observations, pattern_negation found none), so there is no published pattern to cite; (3) no CMS eCQM ID, published eCQM logic not searched. Because a faithful route exists, this is moderate; the capture gap is carried by the major C5 flag 490-C5-01. A C3 finding is not raised for the same decision.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 2,
+          "note": "Definitions: grade 2 to 4 diarrhea (stools above baseline, ostomy output, ADL limits) and grade 2 to 4 colitis (abdominal pain, mucus or blood, peritoneal signs)"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 5,
+          "note": "Rationale: pembrolizumab 16% diarrhea of any grade, 1% grade 3 to 4; 'Proper grading of diarrhea is essential'"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-condition-problems-health-concerns",
+          "note": "Condition.severity 0..1, USCDI+Q flagged, preferred binding condition-severity (profile element table, opened)"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-condition-encounter-diagnosis",
+          "note": "Condition.severity 0..1, preferred binding condition-severity, not flagged"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-adverseevent",
+          "note": "AdverseEvent.severity 0..1, required binding adverse-event-severity (mild|moderate|severe); AdverseEvent is an in-scope profile but event, category, date/detected/recordedDate and suspectEntity.instance are the flagged elements, not severity"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-simple-observation",
+          "note": "Observation.value[x] CodeableConcept can carry a grade value; Observation.code preferred binding observation-codes, so SNOMED 1041571000124107 is allowed"
+        },
+        {
+          "type": "other",
+          "ref": "qdm-to-us-quality-core.md (Adverse Event)",
+          "note": "QDM severity maps to AdverseEvent.severity; page says most adverse event information is more identifiable as conditions, simple observations or specific observation profiles; 'Adverse Event Degree of Harm' is listed out of scope for conformance in uscdiquality.md"
+        },
+        {
+          "type": "other",
+          "ref": "vsac.py search SNOMED 'Common Terminology Criteria for Adverse Events'",
+          "note": "446411000124101, 446421000124109, 446431000124107, 446441000124102, 446451000124100 are CTCAE grade 1 to 5 concepts; 1041571000124107 'Common terminology criteria for adverse events grade' (observable entity) and 711434002 (CTCAE) can serve as Observation.code; valuesets-for-code on grade 1 and grade 2 (446411000124101, 446421000124109) shows only generic sets (Problem, SCTFindings, ClinicalFindingNNDSS); no CTCAE-specific active value set found by code search; LOINC searches for CTCAE, diarrhea grade and colitis grade returned nothing"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_conditions.md, pattern_observations.md, pattern_negation.md",
+          "note": "searched for severity, grade and adverse; no pattern page covers graded severity or adverse events"
+        }
+      ],
+      "recommendation": "Have SITC and the measure developer choose Condition.severity with SNOMED CTCAE grade concepts (or moderate/severe) as the single representation, and write the grade value set (grade 2 to 4, separately for diarrhea and colitis). Do not allow an ungraded diagnosis to qualify. Raise with the US Quality Core team whether AdverseEvent.severity should accept CTCAE grades."
+    },
+    {
+      "id": "490-C2-02",
+      "criterion": "C2",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "'Immune checkpoint inhibitor therapy held' has no single home in US Quality Core. The candidates count different things: a MedicationRequest for the ICI with status on-hold, stopped or cancelled; a MedicationAdministration with status on-hold or not-done (the not-done profile needs a reason); or no ICI dose given when one was due, which needs a schedule that is not in the data. The spec does not define 'held', its duration or how it is documented. The QDM mapping notes that MedicationAdministration status on-hold or stopped can indicate adverse events. The steward must say which records count, and the hold must be tied to the grade 2 or above episode (timing in 490-C3-02). Whether a hold is recorded as coded data at all is a capture question carried by major flag 490-C5-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 4,
+          "note": "Numerator instruction: 'Immune checkpoint inhibitors should be held for patients who have grade 2 or above diarrhea and/or grade 2 or above colitis'"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 5,
+          "note": "M1183 'Documentation of immune checkpoint inhibitor therapy held and corticosteroids or immunosuppressants prescribed or administered'; M1185 'therapy not held'"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-medicationadministrationnotdone",
+          "note": "status fixed not-done; statusReason 1..*"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-medicationrequest",
+          "note": "status values include on-hold, stopped, cancelled"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_medications.md",
+          "note": "status predicates isOnHold(), isStopped(), isNotDone() exist; no pattern for 'therapy held' as a clinical concept"
+        }
+      ],
+      "recommendation": "Ask SITC to define 'held' in terms of order or administration records (for example an ICI MedicationRequest placed on-hold or stopped after the episode begins) and test the choice with test cases."
+    },
+    {
+      "id": "490-C2-03",
+      "criterion": "C2",
+      "severity": "moderate",
+      "confidence": "verified",
+      "finding": "The denominator exception (M1184) needs a documented reason for not prescribing or administering, so it needs the negation profiles: Medication Not Requested (doNotPerform true, reasonCode) for the order side and MedicationAdministration Not Done (statusReason) for the administration side, because the numerator is 'prescribed or administered'. This is the known negation-rationale pattern. The reason codes are charged in 490-C1-04.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 5,
+          "note": "Denominator Exception M1184: documentation of medical reason(s) for not prescribing or administering"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-medicationnotrequested",
+          "note": "MedicationRequest.doNotPerform fixed true; reasonCode 1..1"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-medicationadministrationnotdone",
+          "note": "status not-done; statusReason 1..*"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_negation.md",
+          "note": "use a negation profile only when the reason is part of measure intent, as here"
+        }
+      ],
+      "recommendation": "Use MedicationNotRequested and MedicationAdministrationNotDone with the reason value set from 490-C1-04, restricted to the corticosteroid and immunosuppressant value sets."
+    },
+    {
+      "id": "490-C3-01",
+      "criterion": "C3",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The measure is episode-based: an episode is 'onset of grade 2 or above diarrhea or grade 2 colitis or above until resolution', and it is submitted once per occurrence. The CQL has to build episodes from Condition (or AdverseEvent) records: onset from `Condition.onset[x]`, end from `abatement[x]` or `clinicalStatus` (cms-qmd's `prevalencePeriod()` is the published pattern for onset to abatement). The spec does not say what 'resolution' means (abatement of the condition, or return to grade 1 or below). Diarrhea and colitis may overlap and recur months after ICI therapy stops, so the logic has to decide when overlapping or repeated records are one episode or several. A grade rising from 2 to 3 inside one episode must not create a second episode, but `Condition.severity` holds one value, so grade changes appear as separate or overwritten records. The denominator also requires a qualifying encounter in the performance period; which encounter anchors an episode is not stated. Similar logic: onset/abatement pattern read in cms-qmd; published eCQM episode logic not searched.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 2,
+          "note": "Definition of Episode"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 1,
+          "note": "Reporting frequency: once per episode; 'submitted once for each occurrence of immune-related diarrhea and/or colitis during the performance period'"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 5,
+          "note": "Rationale: diarrhea and colitis may recur months after discontinuation and mimic IBD"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_conditions.md",
+          "note": "Onset, abatement and prevalence period: prevalencePeriod() and relevantPeriod() are the retrospective patterns; nothing on episode merging"
+        },
+        {
+          "type": "other",
+          "ref": "published eCQM precedent",
+          "note": "not searched; no CMS eCQM ID for this measure"
+        }
+      ],
+      "recommendation": "Define episode start (first grade 2 or above record), end (abatement or return to grade 1) and the merge rule for recurrences with SITC. Because Condition.severity has no timestamp, carry the grade 2 start date with a separate Condition per grade (each with its own onset) or with a dated grade Observation, and take the episode from that record. Use that resource as the population basis so each episode is one record."
+    },
+    {
+      "id": "490-C3-02",
+      "criterion": "C3",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The spec gives no time windows, and four relationships need one. (1) 'On ICI therapy': how recently an ICI order or administration must have occurred relative to the onset (ICIs are given every few weeks, so a status of active or a recent infusion must be chosen). (2) The 'held' and the corticosteroid or immunosuppressant actions relative to the episode onset: any time in the episode, or within a number of days. (3) 'Pre-existing' IBD: how far back the diagnosis must be recorded. (4) Exceptions are 'determined at the time of the denominator eligible encounter', which ties a reason to an encounter date. Each choice changes which episodes meet the numerator or exception, so SITC should sign off.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 4,
+          "note": "'Denominator Exception(s) are determined at the time of the denominator eligible encounter'; numerator has no window; IBD is 'pre-existing'"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 2,
+          "note": "'Patients on immune checkpoint inhibitor therapy' with no lookback"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_medications.md",
+          "note": "'Medication in use' and status-based patterns exist; windows are left to the measure"
+        }
+      ],
+      "recommendation": "Agree an ICI exposure lookback, an intervention window measured from episode onset, and an IBD lookback, then record them as measure parameters."
+    },
+    {
+      "id": "490-C5-01",
+      "criterion": "C5",
+      "severity": "major",
+      "confidence": "inferred",
+      "finding": "Flag carrying the capture gap for 490-C2-01 and 490-C2-02. The measure depends on a clinician-assigned CTCAE-style grade of diarrhea or colitis, and on a documented 'ICI held' decision. US Quality Core can hold both, so they are not technical blockers, but they are usually recorded in oncology notes, toxicity flowsheets or free text rather than as coded Condition.severity or order status. An eCQM reading only coded data may find few eligible episodes, or none at sites that do not record the grade. Practices might need a new structured toxicity-grade field in the oncology workflow. Structured exception reasons (M1184) and attribution of the event to the ICI are also usually free text in notes, so the same gap applies to 490-C1-04 and 490-C1-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 2,
+          "note": "Grades defined by clinical descriptions (stools above baseline, ADL limits, symptoms)"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 5,
+          "note": "Rationale stresses that proper grading is essential, implying it is a clinical assessment step"
+        },
+        {
+          "type": "other",
+          "ref": "qdm-to-us-quality-core.md (Adverse Event)",
+          "note": "page states much adverse event detail sits in risk-management systems or unstructured progress notes rather than coded EHR data"
+        },
+        {
+          "type": "profile",
+          "ref": "us-quality-core-condition-problems-health-concerns",
+          "note": "Condition.severity is flagged USCDI+Q, which requires servers to support it but not to populate it"
+        }
+      ],
+      "recommendation": "Ask SITC and oncology EHR users how often CTCAE grades and ICI holds are recorded as coded data. Consider a pilot at sites with structured toxicity documentation before wider use."
+    },
+    {
+      "id": "490-C5-02",
+      "criterion": "C5",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "SITC holds the copyright. The measure may be reproduced without modification for noncommercial use, but commercial use (sale, licence or incorporation into a product sold for gain) needs a licence agreement and prior written approval from SITC. An eCQM built into commercial EHR products may count as commercial use, and the spec also carries CPT and ICD-10 notices. Whether CMS already holds the needed permission is not stated.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 6,
+          "note": "Copyright section: commercial uses require a licence agreement with SITC and prior written approval; contact info@sitcancer.org"
+        },
+        {
+          "type": "spec",
+          "ref": "2026_Measure_490_MIPSCQM.pdf",
+          "page": 6,
+          "note": "CPT copyright 2004-2025 AMA; ICD-10 copyright WHO"
+        }
+      ],
+      "recommendation": "Confirm the SITC licence terms with CMS before converting, and that the converted CQL counts as 'without modification'."
+    }
+  ],
+  "dataElements": [
+    {
+      "name": "Patient age (18 years and older on the date of the encounter)",
+      "specRef": "Denominator criteria, page 2",
+      "profile": "US Quality Core Patient",
+      "element": "Patient.birthDate",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "mapped"
+    },
+    {
+      "name": "Cancer diagnosis on the date of the encounter",
+      "specRef": "Denominator criteria, pages 2-4 (1,293 ICD-10-CM codes)",
+      "profile": "US Quality Core Condition Problems and Health Concerns / Condition Encounter Diagnosis",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1272.44",
+        "2.16.840.1.113883.3.526.3.1010"
+      ],
+      "status": "mapped"
+    },
+    {
+      "name": "Patient encounter during the performance period",
+      "specRef": "Denominator criteria, page 4 (29 CPT/HCPCS codes)",
+      "profile": "US Quality Core Encounter",
+      "element": "Encounter.type",
+      "codeSystems": [
+        "CPT",
+        "HCPCS"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1160.24"
+      ],
+      "status": "mapped"
+    },
+    {
+      "name": "Patients on immune checkpoint inhibitor therapy (M1180)",
+      "specRef": "Denominator criteria; definitions, page 2",
+      "profile": "US Quality Core MedicationRequest / MedicationAdministration",
+      "element": "medication[x]",
+      "codeSystems": [
+        "RxNorm"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "490-C1-02",
+        "490-C3-02"
+      ]
+    },
+    {
+      "name": "Grade 2 or above diarrhea and/or colitis (M1181)",
+      "specRef": "Denominator criteria, page 4; grade definitions, page 2",
+      "profile": "US Quality Core Condition Problems and Health Concerns (alternative: AdverseEvent, Simple Observation)",
+      "element": "Condition.code with Condition.severity",
+      "codeSystems": [
+        "ICD-10-CM",
+        "SNOMED CT"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1146.56",
+        "2.16.840.1.113762.1.4.1146.3401"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "490-C1-01",
+        "490-C2-01",
+        "490-C3-01"
+      ]
+    },
+    {
+      "name": "Pre-existing inflammatory bowel disease (M1182, denominator exclusion)",
+      "specRef": "Denominator exclusion, page 4",
+      "profile": "US Quality Core Condition Problems and Health Concerns",
+      "element": "Condition.code",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1146.3102"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "490-C1-03",
+        "490-C3-02"
+      ]
+    },
+    {
+      "name": "ICI therapy held and corticosteroids or immunosuppressants prescribed or administered (M1183)",
+      "specRef": "Numerator, pages 4-5",
+      "profile": "US Quality Core MedicationRequest, MedicationAdministration (ICI held: status on-hold/stopped/not-done)",
+      "element": "MedicationRequest.status; MedicationAdministration.status; medication[x]",
+      "codeSystems": [
+        "RxNorm"
+      ],
+      "valueSets": [
+        "2.16.840.1.113762.1.4.1146.3122",
+        "2.16.840.1.113762.1.4.1146.3123"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "490-C1-02",
+        "490-C2-02",
+        "490-C3-02"
+      ]
+    },
+    {
+      "name": "Medical reason for not prescribing or administering (M1184, denominator exception)",
+      "specRef": "Numerator options, page 5",
+      "profile": "US Quality Core Medication Not Requested; MedicationAdministration Not Done",
+      "element": "MedicationRequest.reasonCode; MedicationAdministration.statusReason",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "490-C1-04",
+        "490-C2-03"
+      ]
+    },
+    {
+      "name": "ICI not held and/or no corticosteroid or immunosuppressant, reason not given (M1185, performance not met)",
+      "specRef": "Numerator options, page 5",
+      "profile": null,
+      "element": null,
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "490-C1-02"
+      ]
+    }
+  ],
+  "itemsToVerify": [
+    "490-C2-01: the crosswalk of AdverseEvent.severity moderate/severe to CTCAE grade 2 and grades 3 to 4 is domain knowledge, not from the spec or the profile; the SNOMED CTCAE grade concepts were found by code search only, not in a purpose-built active value set. Also: the IBD value set extension in 490-C1-03 was found by comparing code lists, not by a steward-approved definition.",
+    "490-C1-04: the content of the us-quality-core-negation-reason value set was not opened; confirm it can carry the spec's medical reasons and excludes patient-choice reasons.",
+    "490-C5-01: how often EHRs record CTCAE grades and ICI holds as coded data is not sourced; confirm with oncology practices.",
+    "490-C5-02: confirm with CMS and SITC whether an eCQM counts as commercial use under the SITC licence.",
+    "Ask SITC what the numerator instruction 'Diarrhea is not attributed to immune checkpoint inhibitor mucosal inflammation' means and whether attribution to the ICI is required in the denominator.",
+    "MADiE 4.2.3 claims (episode basis, exclusion and exception populations) were checked against the cql:madie skill's cited fqm-execution code, not by running MADiE.",
+    "Published eCQM precedent (episode logic, adverse events) was not searched; no CMS eCQM ID exists for this measure."
+  ],
+  "scores": {
+    "overall": 71,
+    "band": "Moderate feasibility",
+    "classSetBy": [
+      "490-C1-01",
+      "490-C1-02",
+      "490-C1-04",
+      "490-C2-01",
+      "490-C2-02",
+      "490-C2-03",
+      "490-C3-01",
+      "490-C3-02"
+    ],
+    "workload": 67,
+    "flags": [
+      "490-C5-01"
+    ],
+    "blockedBy": [],
+    "byCriterion": {
+      "C1": 73,
+      "C2": 76,
+      "C3": 84,
+      "C4": 100,
+      "C5": 77
+    }
+  }
+}

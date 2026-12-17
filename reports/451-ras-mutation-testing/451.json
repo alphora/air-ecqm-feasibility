@@ -1,0 +1,504 @@
+{
+  "measure": {
+    "number": "451",
+    "title": "RAS (KRAS and NRAS) Gene Mutation Testing Performed for Patients with Metastatic Colorectal Cancer who Receive Anti-epidermal Growth Factor Receptor (EGFR) Monoclonal Antibody Therapy",
+    "shortName": "RAS Mutation Testing",
+    "steward": "American Society of Clinical Oncology (ASCO)",
+    "scoringType": "proportion",
+    "basis": "patient"
+  },
+  "source": {
+    "specFile": "2026_Measure_451_MIPSCQM.pdf",
+    "specYear": 2026,
+    "targetProgramYear": 2027,
+    "substantiveChangesInTargetYear": false,
+    "notes": "Spec is version 10.0 (December 2025). CBE 1859; no CMS eCQM ID, so no published eCQM logic was opened and precedent claims are inferred. VSAC checked this run with vsac.py (valueset, expand, search and valuesets-for-code); vsac.py cannot discover value sets by name, so sets were found by code lookup. US Quality Core 0.5.0 has no genomics profile: a search of its pages found no mention of genomic, molecular or genetic results; a RAS test result is held as a Laboratory Result Observation with a LOINC code. As read here, the numerator needs only that a resulted test exists before initiation of therapy, not the mutation result; the G9840 wording is ambiguous (451-C1-05) and ASCO is to confirm. C4 (no finding): the measure is a patient-based proportion with one group and one performance rate, and no stratification, risk adjustment, exclusion, exception or supplemental data; 'one strata defined by a single submission criteria' means a single group. MADiE 4.2.3 supports this (verified from cql:madie test-case-files.md, a proportion measure with one group and a boolean basis, and cql:cms-qmd MADiE.md, where stratifiers are optional); no MADiE session was run. G9840 and G9841 disappear in an eCQM, because performance not met is the absence of numerator data."
+  },
+  "environment": {
+    "usQualityCore": "0.5.0",
+    "madie": "4.2.3",
+    "vsacAvailable": true,
+    "aiModel": "claude-sonnet-5-5",
+    "runDate": "2026-12-17",
+    "cqfSkills": "a6b3099869600092f627635b53745a4bf787afb4"
+  },
+  "status": "assessed",
+  "summary": "Measure 451 checks whether adults with metastatic colorectal cancer who receive cetuximab or panitumumab had RAS (KRAS and NRAS) gene mutation testing before treatment started. It can be written as an eCQM: US Quality Core has a place for every piece of data, and the genetic test is held as an ordinary laboratory result with a LOINC code, because, as read here (ASCO to confirm), only whether the test was done matters, not its result. The main work is replacing the MIPS quality-reporting codes with clinical data, which needs steward decisions on how metastatic disease at diagnosis is recorded and which genetic tests (KRAS only, KRAS and NRAS, sequencing panels) count. The logic must compare the test date with the first dose, which is routine to write but has several timing choices. The biggest concern is data availability, not the model: gene test results and cancer stage are often kept in reference laboratory, pathology or registry systems and may not appear as coded data in the reporting clinician's EHR, which this assessment flags as a major non-technical concern.",
+  "findings": [
+    {
+      "id": "451-C1-01",
+      "criterion": "C1",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "The spec lists its own codes for two clinical concepts: 11 ICD-10-CM colon, rectum and rectosigmoid cancer codes (C18.0, C18.2 to C18.9, C19, C20) and 8 CPT office-visit E/M codes (99202 to 99205, 99212 to 99215). No active published value set matches either list exactly. The diagnosis codes all sit in the active eCQM-release value set MalignantNeoplasmOfColon (2.16.840.1.113883.3.464.1003.108.12.1001), but that set is much broader (134 codes): it adds SNOMED codes, C18.1, C21.x, C78.5 (secondary neoplasm of large intestine) and Z85.038 and Z85.048 (personal history of colon cancer), so using it would count patients with a history of colon cancer and not only an initial diagnosis. The 'Cancer' sets (2.16.840.1.113762.1.4.1272.44 and 2.16.840.1.113883.3.526.3.1010) are for all cancers. For encounters, the active ContactOrOfficeVisit set (2.16.840.1.113762.1.4.1080.5) holds all 8 codes but is broader: it also holds psychotherapy and preventive-visit codes and the audio-only visit codes 98008 to 98015, 99211 and 99421 to 99423. Audio-only visits are telehealth, which this measure excludes, so reusing the set interacts with 451-C1-02 and 451-C3-02. Because the spec lists the codes, the work is authoring two small value sets from those lists, not a design decision. Reuse: the encounter data element has an active eCQM-release value set with 100% code coverage (broader than the spec); the diagnosis element has 100% code coverage only by sets that are too broad, so it needs a new set. The spec omits C18.1 (appendix of cecum) and the conversion should keep the spec's list as printed unless ASCO says otherwise. No direct-reference codes: every code is used through a list.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator Criteria: ICD-10-CM C18.x, C19, C20 list and CPT 99202-99215 list",
+          "page": 2
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.464.1003.108.12.1001",
+          "note": "active NCQA, eCQM release, vsac.py expand: 134 codes incl. C18.1, C21.2, C21.8, C78.5, Z85.038, Z85.048"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1080.5",
+          "note": "active ContactOrOfficeVisit; vsac.py expand: 40 codes, covers all 8 spec codes but is broader, incl. 90791-90839, 98008-98015 (audio-only), 99211, 99421-99423, G0402, G0438, G0439; active ContactOrOfficeVisit; covers all 8 CPT codes but is broader"
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/451-terminology.json: Initial colon or rectal cancer diagnosis and Patient encounters each have 100% code coverage by eCQM-release sets; code membership only, not concept match"
+        }
+      ],
+      "recommendation": "Author a colorectal cancer value set from the 11 listed codes and an office-visit value set from the 8 listed CPT codes (or reuse ContactOrOfficeVisit if the steward accepts its extra codes)."
+    },
+    {
+      "id": "451-C1-02",
+      "criterion": "C1",
+      "severity": "trivial",
+      "confidence": "verified",
+      "finding": "M1426 (encounter conducted via telehealth) is a quality-reporting marker, not a clinical fact. An eCQM would use Encounter.class with the virtual class code, which maps one-to-one to the spec's concept and needs no new value set. M1426 is in no VSAC value set (0 found). How the exclusion is applied is in 451-C3-02.",
+      "evidence": [
+        {
+          "type": "code",
+          "ref": "M1426",
+          "note": "quality-data code; terminology file: 0 value sets"
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator Criteria 'WITHOUT Encounters conducted via telehealth: M1426'",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Telehealth: 'NOT TELEHEALTH ELIGIBLE ... encounters conducted via telehealth should be removed from the denominator'",
+          "page": 1
+        },
+        {
+          "type": "other",
+          "ref": "cql:usqualitycore resources/libraries/USQualityCoreCommon.cql line 30: code \"virtual\": 'VR' from ActCode display 'Virtual'",
+          "note": "opened in this run"
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_encounters.md line 43: [USQualityCore.Encounter: class ~ USQualityCoreCommon.\"virtual\"]",
+          "note": "opened in this run"
+        }
+      ],
+      "recommendation": "Use the virtual encounter class in the denominator; no new terminology."
+    },
+    {
+      "id": "451-C1-03",
+      "criterion": "C1",
+      "severity": "moderate",
+      "confidence": "verified",
+      "finding": "G9838 ('patient has metastatic disease at diagnosis') stands for a clinical judgment. The eCQM needs clinical data, and the spec does not say which. The denominator instructions say the intent is 'newly-diagnosed stage IV patients or patients who have distant metastases at the time of colon cancer diagnosis', so three representations are plausible and they do not count the same patients. Active published value sets already exist for each: (1) stage IV recorded as a stage (Condition.stage.summary, or a stage observation): CancerStage4 (ASCO, 2.16.840.1.113883.3.1444.5.240, active, 5 codes: SNOMED 258228008 'Stage 4' and four AJCC stage-qualifier codes), CancerStageIV (ASCO, 2.16.840.1.113762.1.4.1116.146, active, 2 codes: 258228008 and 1222837003) and StageIVCancer (AHRQ, 2.16.840.1.113762.1.4.1299.2, active, 12 codes); (2) the AJCC M category M1: StageIVCancer also holds the AJCC cM1 codes (1229903009, 1229904003, 1229907005, 1229910003), and SNOMED 399409002 'Distant metastasis present' is in no oncology-specific active set; (3) a secondary malignant neoplasm diagnosis with onset at or near the cancer diagnosis: MetastaticCancer (ASCO, 2.16.840.1.113762.1.4.1116.349, active, 53 ICD-10-CM codes including C77.x, C78.x and C79.x) and SecondaryCancer (ASCO, 2.16.840.1.113883.3.1444.5.253, active, 1028 SNOMED codes). The retired sets (PatientMetastaticAtDiagnosis 2.16.840.1.113762.1.4.1116.396, which holds only G9838, Metastatic_CRC_Cancer_StageGroup .1260.393 and StageIVColonCancer .1116.40) cover nothing. So the terminology exists; the work is choosing between readings that count different patients. Option 1 counts only patients whose stage was recorded as IV; option 2 needs the M category recorded; option 3 also counts metastases that appeared later unless onset is checked against the diagnosis date, and counts any primary site's metastases unless tied to the colorectal diagnosis. US Quality Core can hold all three (Condition Problems and Health Concerns code and stage, and Simple Observation or Observation Clinical Result), so this is one design decision about which data counts and which element holds it, recorded here once and not as a separate C2 finding. Needs steward sign-off. The capture gap (stage is often held in registries and notes) is carried by flag 451-C5-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator: 'Patient has metastatic disease at diagnosis: G9838'; Denominator Instructions on newly-diagnosed stage IV or distant metastases at diagnosis",
+          "page": 2
+        },
+        {
+          "type": "code",
+          "ref": "G9838",
+          "note": "quality-data code; only a retired CancerLinQ value set holds it (2.16.840.1.113762.1.4.1116.396)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1299.2",
+          "note": "active AHRQ StageIVCancer, 12 codes: stage IV and AJCC cM1 codes 1229903009, 1229904003, 1229907005, 1229910003; covers options 1 and 2; vsac.py valueset and expand"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.1444.5.240",
+          "note": "active ASCO CancerStage4, 5 codes; option 1"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1116.146",
+          "note": "active ASCO CancerStageIV, 2 codes; option 1"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1116.349",
+          "note": "active ASCO MetastaticCancer, 53 ICD-10-CM codes including C77, C78, C79; option 3"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.1444.5.253",
+          "note": "active ASCO SecondaryCancer, 1028 SNOMED codes; option 3"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1260.393",
+          "note": "retired CancerLinQ Metastatic_CRC_Cancer_StageGroup: SNOMED 258228008 only; covers nothing"
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-problems-health-concerns",
+          "note": "Condition.code, Condition.stage.summary, Condition.stage.assessment opened this run"
+        },
+        {
+          "type": "other",
+          "ref": "vsac.py search SNOMED 'distant metastasis present': 399409002 found, in no oncology-specific active value set (5 general sets only); search 'metastatic colorectal': nothing found; vsac.py cannot discover value sets by name, so sets were found by code lookup (valuesets-for-code)"
+        }
+      ],
+      "recommendation": "Ask ASCO whether 'at diagnosis' means recorded stage IV, M1, or any secondary neoplasm at the time of diagnosis. Then reuse the matching active value set for the chosen representation and add a rule for the time of recording."
+    },
+    {
+      "id": "451-C1-04",
+      "criterion": "C1",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "G9839 ('anti-EGFR monoclonal antibody therapy') is a quality-reporting code that stands for receiving a drug. The spec determines the drugs: 'Anti-EGFR monoclonal antibody includes cetuximab or panitumumab', so the eCQM needs an RxNorm value set of those two ingredients and their clinical drugs and brands (Erbitux, Vectibix). No active published value set exists. All matches are retired CancerLinQ sets: Anti_EGFR_therapy_CRC (2.16.840.1.113762.1.4.1260.404, retired, 24 RxNorm codes covering cetuximab, panitumumab, Erbitux and Vectibix), Cetuximab_therapy (.1260.420, retired, 12 codes) and EGFRInhibitor (.1116.272, retired, 12 codes). A retired set covers nothing but can seed the new one. UTS search of RxNorm for 'cetuximab' and 'panitumumab' found the ingredient codes 318341 and 263034. Since the spec names the two drugs, authoring the set is not a design decision (the word 'includes' leaves a small residual question about other agents, which does not arise in colorectal cancer). Reuse: no eCQM-release value set covers this data element.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Definition: 'Anti-EGFR monoclonal antibody includes cetuximab or panitumumab'",
+          "page": 2
+        },
+        {
+          "type": "code",
+          "ref": "G9839",
+          "note": "quality-data code; terminology file: only a retired CancerLinQ set holds it (2.16.840.1.113762.1.4.1116.397)"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1260.404",
+          "note": "retired CancerLinQ Anti_EGFR_therapy_CRC, 24 RxNorm codes; vsac.py valueset and expand"
+        },
+        {
+          "type": "other",
+          "ref": "vsac.py search RXNORM 'cetuximab' (318341) and 'panitumumab' (263034); valuesets-for-code found only retired oncology sets plus general ingredient sets"
+        }
+      ],
+      "recommendation": "Author an anti-EGFR value set from RxNorm cetuximab and panitumumab (ingredient and descendants), seeded from the retired Anti_EGFR_therapy_CRC set."
+    },
+    {
+      "id": "451-C1-05",
+      "criterion": "C1",
+      "severity": "moderate",
+      "confidence": "verified",
+      "finding": "G9840 (performance met) and G9841 (performance not met) report the outcome. The clinical data an eCQM needs is a resulted laboratory observation for KRAS and NRAS mutation testing, coded in LOINC, dated before the first anti-EGFR administration. The spec does not determine which LOINC codes count, so a design decision is needed. (1) The only active RAS-specific set found by code search is ASCO's KRASMutationTesting (2.16.840.1.113883.3.1444.3.291, v20251123): 5 LOINC codes (21702-6, 21703-4, 75974-6, 82535-6, 83059-6), all KRAS and none NRAS. (2) The retired CancerLinQ set KRASAndNRASGeneMutationTest (2.16.840.1.113762.1.4.1116.398) has 12 entries, including NRAS 21720-8 and 83060-4, but 6 of them are LOINC part or answer codes (LP...) that cannot be a test result code; the retired RASGenes set (.1260.81) holds only the combined panel 81420-2 (KRAS and NRAS gene mutations found). The retired KRAS_gene set (2.16.840.1.113762.1.4.1260.398, CancerLinQ, 5 codes: 21702-6, 21703-4, 21719-0, 21720-8, 75974-6) holds both KRAS and NRAS test codes with no part codes, so it is the better seed. NRAS 21719-0 is in no active RAS-specific set found. A new set must choose: whether KRAS and NRAS must each be tested (the measure says 'KRAS and NRAS') or one combined code suffices, whether next-generation sequencing (VCF) and tumour-profiling panels count, and whether liquid-biopsy (blood) tests count when the spec says DNA from the colon tumour specimen. (3) The spec defines the test by codon coverage (codons 12 and 13 of exon 2, 59 and 61 of exon 3, 117 and 146 of exon 4); a LOINC code does not say which codons an assay covered, so the steward has to accept coverage by test type, or the report would have to carry it as a component. (4) The G9840 instruction reads 'if the report indicates a mutation within codons ... where KRAS or NRAS gene was detected', which read literally requires a detected mutation. Under that reading a wild-type (negative) result would fit neither G9840 nor G9841 (which applies only 'in the absence of any documentation'), which cannot be intended, and the rationale, which aims to halt anti-EGFR therapy in mutated patients, would be inverted by requiring a positive result. The title, numerator and rationale all say 'testing performed', so it is read here as describing assay scope, not a positive result. That reading is not settled: ASCO to confirm. On that reading only that a test was done is needed, not the mutation result. Reuse: no eCQM-release value set covers the testing data element. The capture gap (results held in laboratory systems) is carried by flag 451-C5-01. vsac.py cannot discover value sets by name, so an active set with other codes could exist.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator: 'RAS (KRAS and NRAS) gene mutation testing performed before initiation of anti-EGFR MoAb'; Definition of RAS mutation testing (codons, other alterations excluded, most recent test)",
+          "page": 2
+        },
+        {
+          "type": "spec",
+          "ref": "Numerator Instructions: G9840 'if the report indicates a mutation within codons ... where KRAS or NRAS gene was detected in the DNA extracted from the colon tumor specimen'; G9841 when no documentation",
+          "page": 3
+        },
+        {
+          "type": "code",
+          "ref": "G9840",
+          "note": "quality-data code; only retired value set 2.16.840.1.113762.1.4.1116.399"
+        },
+        {
+          "type": "code",
+          "ref": "G9841",
+          "note": "quality-data code; only retired value set 2.16.840.1.113762.1.4.1116.400"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113883.3.1444.3.291",
+          "note": "active ASCO KRASMutationTesting, 5 LOINC codes, KRAS only"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1116.398",
+          "note": "retired CancerLinQ KRASAndNRASGeneMutationTest, 12 entries; can seed a new set"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1260.81",
+          "note": "retired CancerLinQ RASGenes: 81420-2 only"
+        },
+        {
+          "type": "other",
+          "ref": "vsac.py search LOINC: 'KRAS gene mutation' 20 hits, 'NRAS gene mutation' 12 hits, 'RAS gene mutation analysis' 0 hits; valuesets-for-code 21702-6, 21719-0, 81420-2"
+        },
+        {
+          "type": "value-set",
+          "ref": "2.16.840.1.113762.1.4.1260.398",
+          "note": "retired CancerLinQ KRAS_gene, 5 LOINC codes incl. NRAS 21719-0 and 21720-8; best seed"
+        }
+      ],
+      "recommendation": "Ask ASCO which LOINC test types satisfy the numerator, how codon coverage is to be shown, and to confirm the G9840 reading. Author one value set (KRAS and NRAS codes, or a combined-panel code), seeded from the retired KRAS_gene set."
+    },
+    {
+      "id": "451-C3-01",
+      "criterion": "C3",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The numerator is a timing relationship between two events: a resulted RAS test must exist before the initiation of anti-EGFR therapy. In CQL this is the first completed MedicationAdministration of cetuximab or panitumumab in the spec's window (December 1 of the prior year to December 31 of the performance period), and a final laboratory Observation (KRAS and NRAS) whose effective time is before the start of that first administration. The test has no look-back limit, so any earlier test counts. Design decisions that change who is counted: (1) which time on the test counts (collection time Observation.effective[x] or result time Observation.issued: a test collected before therapy but resulted after it); (2) how 'initiation' is found when therapy started before the window (cetuximab and panitumumab are IV drugs given in a clinic, so MedicationAdministration is the faithful source and an order alone does not show the drug was given); (3) the spec says 'if multiple RAS mutation tests have been performed, refer to the most recent test results', and it is unclear whether a most-recent test after initiation cancels an earlier qualifying one (the title and numerator suggest not, since the aim is testing before treatment); (4) KRAS and NRAS tests may be separate Observations, so 'both tested' needs two existence checks (see 451-C1-05). The capture gap for these results is carried by flag 451-C5-01. All of these use known patterns: a 'before start of' comparison, first-event selection with a retrieve and sort, and `[USQualityCore.Observation...]` lab retrieves with status final. The cql:cms-qmd pages pattern_observations.md (Laboratory Result) and pattern_medications.md (Medication administered) describe the retrieves. This measure has no CMS eCQM ID, so no published logic was opened and no precedent is claimed; none was searched for beyond the cms-qmd pattern pages.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator and Definition: performed before initiation; 'most recent test results'; Denominator Instructions on the anti-EGFR therapy window",
+          "page": 2
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_observations.md 'Laboratory Result' and pattern_medications.md 'Medication administered': opened this run",
+          "note": "retrieves and status tests exist; no pattern for comparing a lab with the first administration of a drug"
+        },
+        {
+          "type": "other",
+          "ref": "Measure list: CMS eCQM ID 'N/A' (reports/work/451-measure-info.json cmsEcqmId null)",
+          "note": "no published eCQM logic to cite; precedent claims are inferred"
+        }
+      ],
+      "recommendation": "Define 'initiation' as the first completed administration in the window and test date as Observation.effective[x]. Write the test as an existence check over the combined value set, and have the steward confirm the 'most recent test' wording."
+    },
+    {
+      "id": "451-C3-02",
+      "criterion": "C3",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The denominator has several qualifiers that need design decisions in CQL. (1) 'Initial' diagnosis: the diagnosis must fall between December 1 of the prior year and November 30 of the performance period and be the initial colon or rectal cancer diagnosis, so the logic has to pick a diagnosis date (onset, asserted date or encounter diagnosis) and exclude later or recurrent coding; this is a window offset from the measurement period. (2) 'At least two patient encounters with the same reporting provider or group, not on the same day': eCQMs usually work at the patient and facility level, and the Encounter participant or service provider has to be used to apply the provider or group condition; this depends on how reporting entities map to Encounter.participant or Encounter.serviceProvider. (3) The telehealth exclusion removes encounters, not patients, so the two-encounter count has to be taken after removing virtual encounters. (4) Age 18 or over on the encounter date. Each of these is routine in itself and the cms-qmd pattern pages cover diagnosis during an encounter (pattern_encounters.md) and history of a condition (pattern_conditions.md), but the combination has no published example found in this run. This measure has no CMS eCQM ID, so no precedent is cited.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator Criteria, Denominator Note (two encounters, same provider or group, not same day) and Denominator Instructions (diagnosis window)",
+          "page": 2
+        },
+        {
+          "type": "other",
+          "ref": "cql:cms-qmd pattern_conditions.md 'Diagnosis date and relevant period' and pattern_encounters.md 'Diagnosis during an encounter': opened this run (headings and patterns read)"
+        },
+        {
+          "type": "other",
+          "ref": "No CMS eCQM ID; no published logic opened",
+          "note": "precedent claims inferred"
+        }
+      ],
+      "recommendation": "Fix the diagnosis date rule and the provider or group attribution rule with the steward before writing the logic."
+    },
+    {
+      "id": "451-C5-01",
+      "criterion": "C5",
+      "severity": "major",
+      "confidence": "inferred",
+      "finding": "Two kinds of data the measure depends on are often held outside the EHR of the clinician reporting the measure. (a) The numerator needs a coded, resulted KRAS and NRAS laboratory result before the first anti-EGFR dose. In practice these are often in a molecular pathology or reference laboratory system, a send-out PDF report, a next-generation sequencing report, or free text in a pathology or oncology note, and many are not discrete observations with LOINC codes. (b) The denominator needs metastatic disease at diagnosis (stage IV, M category or a secondary neoplasm, see 451-C1-03). Stage is often held in cancer registries, pathology reports and oncology notes, as in report 450 for the same kind of data. US Quality Core 0.5.0 has a home for both (Laboratory Result Observation, and Condition code or stage or an Observation), so this is not a gap in the model, but an EHR that does not hold the data as coded values shows the patient as 'not performed' (which the spec also scores as performance not met when there is no documentation) or leaves the patient out of the denominator. This is a capture gap carried as a flag for 451-C1-03 and 451-C1-05 (ADR-0015); it needs new capture, such as laboratory interfaces or registry feeds, and does not change the technical score. Checks run for the C1 to C3 findings: US Quality Core 0.5.0 has no genomics profile (a search of the profile list and pages found none; its homes are Laboratory Result Observation, Observation Clinical Result, Simple Observation); cql:cms-qmd has the Laboratory Result and Clinical Result observation patterns; and there is no CMS eCQM ID, so no published logic was opened.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Numerator Instructions: 'In the absence of any documentation ... submit G9841'; report must show codons and DNA from the colon tumor specimen",
+          "page": 3
+        },
+        {
+          "type": "profile",
+          "ref": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-lab",
+          "note": "Laboratory Result Observation: code (LOINC), value[x], effective[x], issued, status; opened this run. A search of cql:usqualitycore pages for genom/molecular/genetic found no genomics profile"
+        },
+        {
+          "type": "other",
+          "ref": "Where genomic results live is domain knowledge, not checked against a source",
+          "note": "inferred"
+        },
+        {
+          "type": "spec",
+          "ref": "Denominator: metastatic disease at diagnosis (G9838)",
+          "page": 2
+        }
+      ],
+      "recommendation": "Confirm with ASCO and pilot sites whether KRAS and NRAS results and stage arrive as coded values. If not, plan laboratory interfaces, registry or structured pathology feeds."
+    },
+    {
+      "id": "451-C5-02",
+      "criterion": "C5",
+      "severity": "moderate",
+      "confidence": "inferred",
+      "finding": "The anti-EGFR infusions are given in oncology infusion centres, so the clinician with the two office visits (often a gastroenterologist, surgeon or primary oncology clinic) may not hold the administration record, and the eCQM would miss the therapy start date or the patient. The reporting entity's two encounters 'with the same provider or group' may also not be where the drug is given. This is a data availability concern, not a technical one. Capture of stage and test results is covered by 451-C5-01.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Denominator: anti-EGFR therapy (G9839), two encounters with the same provider or group; Denominator Instructions on the therapy window",
+          "page": 2
+        },
+        {
+          "type": "other",
+          "ref": "Infusion-centre capture is domain knowledge, not checked against a source",
+          "note": "inferred"
+        }
+      ],
+      "recommendation": "Check capture of infusions and the provider or group link with pilot sites before committing to a source."
+    },
+    {
+      "id": "451-C5-03",
+      "criterion": "C5",
+      "severity": "minor",
+      "confidence": "verified",
+      "finding": "The measure is copyrighted by ASCO and the spec contains CPT codes owned by the AMA, so commercial or product use needs licences. It is CBE-endorsed (CBE 1859) with no CMS eCQM ID. The measure list shows no substantive 2027 change. The spec states the measure is not telehealth eligible, which is handled in 451-C1-02. It is not an inverse measure (higher is better), and no licensed instrument is used. The measure is flagged as a core measure.",
+      "evidence": [
+        {
+          "type": "spec",
+          "ref": "Copyright: (c) 2025 American Society of Clinical Oncology; CPT only copyright AMA; commercial use needs an ASCO licence",
+          "page": 4
+        },
+        {
+          "type": "spec",
+          "ref": "Header: Quality ID #451 (CBE 1859); Telehealth statement",
+          "page": 1
+        },
+        {
+          "type": "other",
+          "ref": "reports/work/451-measure-info.json: substantiveChanges2027 false, new2027 false, cmsEcqmId null"
+        }
+      ],
+      "recommendation": "Confirm licensing with ASCO before publication as an eCQM."
+    }
+  ],
+  "dataElements": [
+    {
+      "name": "Patient age 18 or over on date of encounter",
+      "specRef": "Denominator Criteria (p. 2)",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-patient",
+      "element": "Patient.birthDate",
+      "codeSystems": [],
+      "valueSets": [],
+      "status": "mapped"
+    },
+    {
+      "name": "Initial colon or rectal cancer diagnosis (ICD-10-CM)",
+      "specRef": "Denominator Criteria (p. 2)",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-encounter-diagnosis and http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-problems-health-concerns",
+      "element": "Condition.code; Condition.onset[x]; Condition.recordedDate. The CQL unions the two diagnosis profiles (encounter diagnosis and problems and health concerns)",
+      "codeSystems": [
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "New value set from the 11 listed codes"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "451-C1-01"
+      ]
+    },
+    {
+      "name": "Patient encounters (two, CPT E/M)",
+      "specRef": "Denominator Criteria and Note (p. 2)",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
+      "element": "Encounter.type; Encounter.period; Encounter.participant; Encounter.serviceProvider",
+      "codeSystems": [
+        "CPT"
+      ],
+      "valueSets": [
+        "ContactOrOfficeVisit 2.16.840.1.113762.1.4.1080.5 (covers all 8 codes, broader) or a new set from the 8 codes"
+      ],
+      "status": "mapped",
+      "findingIds": [
+        "451-C1-01"
+      ]
+    },
+    {
+      "name": "Encounter conducted via telehealth (M1426)",
+      "specRef": "Denominator Criteria (p. 2)",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-encounter",
+      "element": "Encounter.class (virtual)",
+      "codeSystems": [
+        "ActCode"
+      ],
+      "valueSets": [],
+      "status": "quality-data-code",
+      "findingIds": [
+        "451-C1-02"
+      ]
+    },
+    {
+      "name": "Metastatic disease at diagnosis (G9838)",
+      "specRef": "Denominator Criteria and Instructions (p. 2)",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-condition-problems-health-concerns",
+      "element": "Condition.code (secondary neoplasm) or Condition.stage.summary (stage IV); alternatives: Simple Observation or Observation Clinical Result value for AJCC M category",
+      "codeSystems": [
+        "SNOMED CT",
+        "ICD-10-CM"
+      ],
+      "valueSets": [
+        "StageIVCancer 2.16.840.1.113762.1.4.1299.2 (active; stage IV and AJCC cM1)",
+        "CancerStage4 2.16.840.1.113883.3.1444.5.240 and CancerStageIV 2.16.840.1.113762.1.4.1116.146 (active; stage IV)",
+        "MetastaticCancer 2.16.840.1.113762.1.4.1116.349 (active; ICD-10-CM secondary neoplasms) and SecondaryCancer 2.16.840.1.113883.3.1444.5.253 (active; SNOMED)",
+        "Choose per 451-C1-03"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "451-C1-03",
+        "451-C5-01"
+      ]
+    },
+    {
+      "name": "Anti-EGFR monoclonal antibody therapy (G9839)",
+      "specRef": "Denominator Criteria and Definition (p. 2). MedicationAdministration is the faithful home because cetuximab and panitumumab are IV drugs given in a clinic; MedicationRequest would count orders for drugs never given",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-medicationadministration",
+      "element": "MedicationAdministration.medication[x]; effective[x]; status",
+      "codeSystems": [
+        "RxNorm"
+      ],
+      "valueSets": [
+        "New value set (cetuximab, panitumumab), seeded from retired Anti_EGFR_therapy_CRC 2.16.840.1.113762.1.4.1260.404"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "451-C1-04",
+        "451-C3-01"
+      ]
+    },
+    {
+      "name": "RAS (KRAS and NRAS) gene mutation testing before anti-EGFR therapy (G9840, G9841)",
+      "specRef": "Numerator, Definition and Instructions (pp. 2-3)",
+      "profile": "http://fhir.org/guides/onc/us-quality-core/StructureDefinition/us-quality-core-observation-lab",
+      "element": "Observation.code; Observation.status; Observation.effective[x]; Observation.issued; Observation.value[x]. A DiagnosticReport (lab) can group the results; the Observation carries the coded test",
+      "codeSystems": [
+        "LOINC"
+      ],
+      "valueSets": [
+        "New value set; active ASCO KRASMutationTesting 2.16.840.1.113883.3.1444.3.291 is KRAS only; retired KRAS_gene 2.16.840.1.113762.1.4.1260.398 can seed"
+      ],
+      "status": "quality-data-code",
+      "findingIds": [
+        "451-C1-05",
+        "451-C3-01",
+        "451-C5-01"
+      ]
+    }
+  ],
+  "itemsToVerify": [
+    "Whether ASCO intends 'at diagnosis' to mean recorded stage IV, AJCC M1 or any secondary neoplasm at diagnosis (451-C1-03).",
+    "Whether the G9840 wording ('if the report indicates a mutation within codons ...') means a positive mutation is required or only that the assay covers those codons; this assessment reads it as testing performed (451-C1-05).",
+    "Which KRAS and NRAS LOINC codes count (KRAS only, NRAS only, combined 81420-2, sequencing panels, blood versus tumour tissue), and how codon coverage is shown (451-C1-05).",
+    "Whether a test after initiation of therapy can cancel an earlier qualifying test under the 'most recent test results' rule (451-C3-01).",
+    "Whether the C18.1 omission from the spec's ICD-10-CM list is intended (451-C1-01).",
+    "Whether KRAS and NRAS results and stage are held as discrete coded data in EHRs, and where infusions are recorded: domain knowledge, not checked (451-C5-01, 451-C5-02).",
+    "No CMS eCQM ID, so no published precedent was opened; all precedent claims are inferred (451-C3-01, 451-C3-02).",
+    "The Observation Lab Result profile's extensible binding to us-core-laboratory-test-codes and acceptance of NGS (VCF) result codes was not checked in detail (451-C1-05).",
+    "MADiE claims come from cql:madie and cql:cms-qmd skill content; no MADiE session was run (source notes)."
+  ],
+  "scores": {
+    "overall": 74,
+    "band": "Moderate feasibility",
+    "classSetBy": [
+      "451-C1-03",
+      "451-C1-05",
+      "451-C3-01",
+      "451-C3-02"
+    ],
+    "workload": 39,
+    "flags": [
+      "451-C5-01"
+    ],
+    "blockedBy": [],
+    "byCriterion": {
+      "C1": 77,
+      "C2": 100,
+      "C3": 84,
+      "C4": 100,
+      "C5": 74
+    }
+  }
+}

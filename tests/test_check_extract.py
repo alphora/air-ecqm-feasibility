@@ -95,6 +95,19 @@ class ErrorTests(TempRepoCase):
         errors, _ = self.check(extract)
         self.assertAny(errors, "$.codes[0].id")
 
+    def test_code_id_may_exceed_three_digits(self):
+        """ADR-0016: specs with more than 999 codes use K1000 and up."""
+        extract = make_extract()
+        extract["codes"][3]["id"] = "K1000"
+        extract["submissionCriteria"][0]["populations"][1]["codeIds"] = ["K003", "K1000"]
+        self.assertEqual(self.check(extract), ([], []))
+
+    def test_code_id_under_three_digits_is_an_error(self):
+        extract = make_extract()
+        extract["codes"][0]["id"] = "K01"
+        errors, _ = self.check(extract)
+        self.assertAny(errors, "$.codes[0].id")
+
     def test_number_mismatch(self):
         errors, _ = self.check(make_extract(), stem="002-extract")
         self.assertAny(errors, "does not match file name")

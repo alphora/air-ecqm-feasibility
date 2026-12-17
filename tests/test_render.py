@@ -44,6 +44,28 @@ class InlineTests(unittest.TestCase):
     def test_bare_url_wrapped(self):
         self.assertEqual(inline(f"see {self.URL} here"), f"see <{self.URL}> here")
 
+    def test_bare_email_wrapped(self):
+        """markdownlint MD034: a licensing contact address must not render bare."""
+        self.assertEqual(
+            inline("contact measurement@asco.org for terms"),
+            "contact <measurement@asco.org> for terms",
+        )
+        self.assertEqual(inline("info@sitcancer.org"), "<info@sitcancer.org>")
+
+    def test_email_already_wrapped_or_linked_is_left_alone(self):
+        for text in (
+            "<measurement@asco.org>",
+            "<mailto:measurement@asco.org>",
+            "see [ASCO](mailto:measurement@asco.org)",
+            "use `measurement@asco.org` here",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(inline(text), text)
+
+    def test_non_email_at_signs_untouched(self):
+        self.assertEqual(inline("adverse-event-severity@4.0.1"), "adverse-event-severity@4.0.1")
+        self.assertEqual(inline("version 0.5.0 @ 2026"), "version 0.5.0 @ 2026")
+
     def test_trailing_punctuation_left_outside(self):
         for punct in (".", ",", ";", ":", "?", "!"):
             with self.subTest(punct=punct):
